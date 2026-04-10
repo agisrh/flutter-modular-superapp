@@ -1,0 +1,13 @@
+name: super_app
+packages:
+  - apps/*
+  - packages/**
+
+scripts:
+  gen:
+    run: melos exec -c 1 -- "dart run build_runner build --delete-conflicting-outputs"
+    description: Run build_runner build for all packages.
+  
+  bootstrap:
+    run: melos bootstrap
+    description: Bootstrap all packages.

@@ -1,0 +1,42 @@
+name: superapp
+description: "A new Flutter project."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.10.1
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  
+  # Internal Packages
+  core_config:
+    path: ../../packages/core/core_config
+  core_ui:
+    path: ../../packages/core/core_ui
+  core_api:
+    path: ../../packages/core/core_api
+  auth:
+    path: ../../packages/features/auth
+  home:
+    path: ../../packages/features/home
+  profile:
+    path: ../../packages/features/profile
+
+  # External Libraries
+  go_router: ^12.0.0
+  get_it: ^7.6.0
+  injectable: ^2.4.0
+  flutter_bloc: ^8.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^2.0.0
+  injectable_generator: ^2.6.0
+  build_runner: ^2.4.0
+
+flutter:
+  uses-material-design: true

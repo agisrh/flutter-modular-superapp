@@ -1,0 +1,44 @@
+enum Flavor {
+  development,
+  staging,
+  production,
+}
+
+class AppEnv {
+  // Namespaced Configs
+  static const storage = _StorageConfig();
+  static const api = _ApiConfig();
+  static const features = _FeatureConfig();
+
+  // Flavor helper
+  static Flavor get flavor {
+    final name = String.fromEnvironment('FLAVOR');
+    return Flavor.values.firstWhere(
+      (e) => e.name == name,
+      orElse: () => Flavor.development,
+    );
+  }
+}
+
+class _StorageConfig {
+  const _StorageConfig();
+  String get localBox => const String.fromEnvironment('LOCAL_STORAGE');
+}
+
+class _ApiConfig {
+  const _ApiConfig();
+  static const _base = String.fromEnvironment('BASE_URL');
+
+  String baseUrl({String version = 'v1'}) {
+    return "$_base/$version/";
+  }
+}
+
+class _FeatureConfig {
+  const _FeatureConfig();
+
+  // Flag for bypassing login/UI during prototype
+  bool get isDemoMode => const bool.fromEnvironment('DEMO_MODE');
+
+  // Can add more feature flags here (e.g., enableAnalytics, useMockService)
+}

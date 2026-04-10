@@ -1,0 +1,37 @@
+# Flutter/Dart
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+.metadata
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# Generated files (Code Generation)
+# Sebaiknya tidak di-commit agar repo tetap bersih, 
+# team developer lain tinggal lari 'melos run gen'
+*.g.dart
+*.config.dart
+*.freezed.dart
+
+# Melos
+.melos/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+*.iws
+
+# OS Specific
+.DS_Store
+Thumbs.db
+
+# Environment Configs
+# PENTING: Jangan hapus ini agar file sensitif tidak bocor ke Git
+apps/main_app/configs/*.json
+!apps/main_app/configs/example.json
+
+# Log
+*.log
