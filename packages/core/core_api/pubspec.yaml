@@ -13,6 +13,7 @@ dependencies:
   get_it: ^7.6.0
   injectable: ^2.4.0
   dartz: ^0.10.1
+  equatable: ^2.0.5
 
   # Internal Packages
   core_config:

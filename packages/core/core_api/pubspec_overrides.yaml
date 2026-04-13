@@ -1,4 +1,6 @@
-# melos_managed_dependency_overrides: core_config
+# melos_managed_dependency_overrides: core_config,core_storage
 dependency_overrides:
   core_config:
     path: ../core_config
+  core_storage:
+    path: ../core_storage

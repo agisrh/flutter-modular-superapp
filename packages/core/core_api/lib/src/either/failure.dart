@@ -1,12 +1,17 @@
+import 'package:equatable/equatable.dart';
+
 /// Base class for all failures in the application.
 /// 
 /// Failures are used at the domain and presentation layers to represent 
 /// error states without using exceptions.
-abstract class Failure {
+abstract class Failure extends Equatable {
   final String message;
   final int? statusCode;
 
   const Failure(this.message, {this.statusCode});
+
+  @override
+  List<Object?> get props => [message, statusCode];
 
   @override
   String toString() => 'Failure(message: $message, statusCode: $statusCode)';
@@ -16,6 +21,9 @@ abstract class Failure {
 class ServerFailure extends Failure {
   final dynamic data;
   const ServerFailure(super.message, {super.statusCode, this.data});
+
+  @override
+  List<Object?> get props => [message, statusCode, data];
 }
 
 /// Represents failures related to network connectivity.
