@@ -3,6 +3,7 @@ import 'package:get_it/get_it.dart';
 import 'package:core_api/core_api.dart';
 import 'package:injectable/injectable.dart';
 import 'package:core_config/core_config.dart';
+import 'package:core_storage/core_storage.dart';
 
 import 'injection.config.dart';
 
@@ -15,7 +16,11 @@ Future<void> configureDependencies() async {
 
   // Initialize Core Modules with environment that suits
   initCoreConfigModule(serviceLocator, environment: env);
+  initCoreStorageModule(serviceLocator, environment: env);
   initCoreApiModule(serviceLocator, environment: env);
+
+  // Initialize Local Storage
+  await serviceLocator<AppStorage>().init();
 
   // Initialize Firebase (Hybrid Strategy)
   await serviceLocator<FirebaseInitializer>().init(serviceLocator);

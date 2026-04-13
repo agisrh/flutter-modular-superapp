@@ -16,6 +16,8 @@ dependencies:
   # Internal Packages
   core_config:
     path: ../core_config
+  core_storage:
+    path: ../core_storage
   firebase_messaging: ^16.1.3
 
 dev_dependencies:

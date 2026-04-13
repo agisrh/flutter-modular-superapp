@@ -18,6 +18,10 @@ dependencies:
     path: ../../packages/core/core_ui
   core_api:
     path: ../../packages/core/core_api
+  core_storage:
+    path: ../../packages/core/core_storage
+  shared_models:
+    path: ../../packages/shared/shared_models
   auth:
     path: ../../packages/features/auth
   home:

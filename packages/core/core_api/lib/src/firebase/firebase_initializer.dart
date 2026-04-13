@@ -5,9 +5,9 @@ import 'package:core_config/core_config.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:core_api/src/services/notification_service.dart';
 
-import 'firebase_options_development.dart' as dev_options;
 import 'firebase_options_staging.dart' as stg_options;
 import 'firebase_options_production.dart' as prd_options;
+import 'firebase_options_development.dart' as dev_options;
 
 @lazySingleton
 class FirebaseInitializer {
@@ -20,7 +20,8 @@ class FirebaseInitializer {
     }
 
     try {
-      dev.log("Initializing Firebase for flavor: ${AppEnv.flavor.name}", name: "FirebaseInitializer");
+      dev.log("Initializing Firebase for flavor: ${AppEnv.flavor.name}",
+          name: "FirebaseInitializer");
 
       if (Firebase.apps.isEmpty) {
         FirebaseOptions options;

@@ -1,17 +1,24 @@
 import 'dart:developer' as dev;
 import 'package:injectable/injectable.dart';
+import 'package:core_storage/core_storage.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 
 @lazySingleton
 class NotificationService {
   final FirebaseMessaging _fcm = FirebaseMessaging.instance;
+  final AppStorage _storage;
+
+  NotificationService(this._storage);
 
   /// Get FCM Token for this device.
   /// Can be used to send notifications to specific devices.
   Future<String?> getToken() async {
     try {
       final token = await _fcm.getToken();
-      dev.log("FCM Token: $token", name: "NotificationService");
+      if (token != null) {
+        _storage.fcmToken = token;
+        dev.log("FCM Token saved to storage: ${_storage.fcmToken}", name: "NotificationService");
+      }
       return token;
     } catch (e) {
       dev.log("Error getting FCM Token: $e", name: "NotificationService", error: e);
