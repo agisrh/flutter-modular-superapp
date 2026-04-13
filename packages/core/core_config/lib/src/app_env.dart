@@ -40,5 +40,8 @@ class _FeatureConfig {
   // Flag for bypassing login/UI during prototype
   bool get isDemoMode => const bool.fromEnvironment('DEMO_MODE');
 
+  // Flag for toggling Firebase initialization
+  bool get isFirebaseEnabled => const bool.fromEnvironment('FIREBASE_ENABLED');
+
   // Can add more feature flags here (e.g., enableAnalytics, useMockService)
 }

@@ -11,3 +11,7 @@ scripts:
   bootstrap:
     run: melos bootstrap
     description: Bootstrap all packages.
+
+  update-firebase:
+    run: melos exec -c 1 -- "flutter pub add firebase_core firebase_analytics firebase_messaging"
+    description: Update Firebase dependencies to the latest version across all packages.

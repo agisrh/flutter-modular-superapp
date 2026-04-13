@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "345828572366",
+    "project_id": "flutter-flavor-stg-1103",
+    "storage_bucket": "flutter-flavor-stg-1103.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:345828572366:android:dff4daada4facd718b249f",
+        "android_client_info": {
+          "package_name": "id.kalogistik.superapp.stg"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA07ubqEB4tYL0TpPxJn-6SK_QVqn6v-xY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

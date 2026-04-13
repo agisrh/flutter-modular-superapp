@@ -1,5 +1,5 @@
 # Uncomment this line to define a global platform for your project
-# platform :ios, '13.0'
+platform :ios, '15.0'
 
 # CocoaPods analytics sends network stats synchronously affecting flutter build latency.
 ENV['COCOAPODS_DISABLE_STATS'] = 'true'
@@ -45,5 +45,25 @@ end
 post_install do |installer|
   installer.pods_project.targets.each do |target|
     flutter_additional_ios_build_settings(target)
+
+    # Exclude GoogleService-Info.plist from Pods Copy Resources.
+    # We have a custom Run Script that copies the correct flavor's plist.
+    target.build_phases.each do |phase|
+      next unless phase.respond_to?(:files)
+      phase.files.each do |file|
+        next unless file.display_name == 'GoogleService-Info.plist'
+        file.settings = file.settings.merge('ATTRIBUTES' => ['CodeSignOnCopy'])
+        phase.remove_file_reference(file.file_ref)
+      end
+    end
+  end
+
+  # Workaround for CocoaPods flavor xcconfig mismatch
+  require 'fileutils'
+  pod_runner_dir = File.join('Pods', 'Target Support Files', 'Pods-Runner')
+  if Dir.exist?(pod_runner_dir)
+    FileUtils.cp(File.join(pod_runner_dir, 'Pods-Runner.debug-development.xcconfig'), File.join(pod_runner_dir, 'Pods-Runner.debug.xcconfig')) rescue nil
+    FileUtils.cp(File.join(pod_runner_dir, 'Pods-Runner.release-development.xcconfig'), File.join(pod_runner_dir, 'Pods-Runner.release.xcconfig')) rescue nil
+    FileUtils.cp(File.join(pod_runner_dir, 'Pods-Runner.profile-development.xcconfig'), File.join(pod_runner_dir, 'Pods-Runner.profile.xcconfig')) rescue nil
   end
 end
