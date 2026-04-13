@@ -12,7 +12,7 @@ class AppEnv {
 
   // Flavor helper
   static Flavor get flavor {
-    final name = String.fromEnvironment('FLAVOR');
+    const name = String.fromEnvironment('FLAVOR');
     return Flavor.values.firstWhere(
       (e) => e.name == name,
       orElse: () => Flavor.development,

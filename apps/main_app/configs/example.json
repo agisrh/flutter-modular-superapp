@@ -1,4 +1,5 @@
 {
+  "FLAVOR": "development",
   "BASE_URL": "https://api-dev.kalogistik.id",
   "LOCAL_STORAGE": "superapp_dev_box",
   "DEMO_MODE": true
