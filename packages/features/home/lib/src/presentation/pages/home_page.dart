@@ -1,5 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:auth/auth.dart';
+import 'package:get_it/get_it.dart';
 import 'package:core_ui/core_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -16,9 +18,12 @@ class HomePage extends StatelessWidget {
         actions: [
           IconButton(
             icon: const Icon(LucideIcons.logOut),
-            onPressed: () {
-              // Handle Logout logic could be added here
-              context.go('/login');
+            onPressed: () async {
+              // Handle Logout logic
+              await GetIt.I<AuthRepository>().logout();
+              if (context.mounted) {
+                context.go('/login');
+              }
             },
           ),
         ],

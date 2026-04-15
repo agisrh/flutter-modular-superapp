@@ -10,7 +10,7 @@ class CoreAuthInterceptor extends Interceptor {
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
-    final token = _storage.authToken;
+    final token = _storage.accessToken;
     final language = _storage.language;
 
     if (token.isNotEmpty) {
@@ -20,5 +20,15 @@ class CoreAuthInterceptor extends Interceptor {
     options.headers['Accept-Language'] = language;
 
     super.onRequest(options, handler);
+  }
+
+  @override
+  void onError(DioException err, ErrorInterceptorHandler handler) {
+    if (err.response?.statusCode == 401) {
+      // Handle unauthorized (session expired)
+      _storage.logout();
+      // Optional: Broadcase logout or refresh token logic
+    }
+    super.onError(err, handler);
   }
 }

@@ -18,6 +18,7 @@ dependencies:
   # Internal Packages
   core_config:
     path: ../core_config
+  flutter_secure_storage: ^10.0.0
 
 dev_dependencies:
   flutter_test:

@@ -10,11 +10,15 @@ abstract class AppStorage {
   Future<void> init();
 
   /// Clears authentication data and session-related information.
-  void logout();
+  Future<void> logout();
 
-  /// The authentication token used for API requests.
-  String get authToken;
-  set authToken(String value);
+  /// The primary authentication token used for API requests.
+  String get accessToken;
+  set accessToken(String value);
+
+  /// The token used to refresh the session.
+  String get refreshToken;
+  set refreshToken(String value);
 
   /// Firebase Cloud Messaging token for push notifications.
   String get fcmToken;
@@ -29,38 +33,79 @@ abstract class AppStorage {
   set themeMode(String value);
 }
 
-/// Hive-based implementation of [AppStorage].
+/// Hybrid implementation of [AppStorage] using Hive and Secure Storage.
 @LazySingleton(as: AppStorage)
 class AppStorageImpl implements AppStorage {
-  final LocalStorageProvider _storage;
+  final LocalStorageProvider _hive;
+  final LocalStorageProvider _secure;
 
-  AppStorageImpl(this._storage);
+  // In-memory cache for asynchronous secure storage values.
+  String? _accessTokenCache;
+  String? _refreshTokenCache;
+
+  AppStorageImpl(
+    this._hive,
+    @Named('secure') this._secure,
+  );
 
   @override
-  Future<void> init() => _storage.init();
+  Future<void> init() async {
+    // Initialize both storage providers in parallel.
+    await Future.wait([
+      _hive.init(),
+      _secure.init(),
+    ]);
 
-  @override
-  void logout() {
-    authToken = '';
+    // Pre-load secure tokens into memory cache for synchronous access.
+    final tokens = await Future.wait<dynamic>([
+      _secure.get('accessToken') as Future<dynamic>,
+      _secure.get('refreshToken') as Future<dynamic>,
+    ]);
+    _accessTokenCache = tokens[0] as String?;
+    _refreshTokenCache = tokens[1] as String?;
   }
 
   @override
-  String get authToken => _storage.get('authToken') ?? '';
-  @override
-  set authToken(String value) => _storage.put('authToken', value);
+  Future<void> logout() async {
+    // Clear in-memory cache
+    _accessTokenCache = null;
+    _refreshTokenCache = null;
+
+    // Clear persistent secure storage
+    await Future.wait<dynamic>([
+      _secure.delete('accessToken') as Future<dynamic>,
+      _secure.delete('refreshToken') as Future<dynamic>,
+    ]);
+  }
 
   @override
-  String get fcmToken => _storage.get('fcmToken') ?? '';
+  String get accessToken => _accessTokenCache ?? '';
   @override
-  set fcmToken(String value) => _storage.put('fcmToken', value);
+  set accessToken(String value) {
+    _accessTokenCache = value;
+    _secure.put('accessToken', value);
+  }
 
   @override
-  String get language => _storage.get('language') ?? 'id';
+  String get refreshToken => _refreshTokenCache ?? '';
   @override
-  set language(String value) => _storage.put('language', value);
+  set refreshToken(String value) {
+    _refreshTokenCache = value;
+    _secure.put('refreshToken', value);
+  }
 
   @override
-  String get themeMode => _storage.get('themeMode') ?? 'system';
+  String get fcmToken => _hive.get('fcmToken') ?? '';
   @override
-  set themeMode(String value) => _storage.put('themeMode', value);
+  set fcmToken(String value) => _hive.put('fcmToken', value);
+
+  @override
+  String get language => _hive.get('language') ?? 'id';
+  @override
+  set language(String value) => _hive.put('language', value);
+
+  @override
+  String get themeMode => _hive.get('themeMode') ?? 'system';
+  @override
+  set themeMode(String value) => _hive.put('themeMode', value);
 }

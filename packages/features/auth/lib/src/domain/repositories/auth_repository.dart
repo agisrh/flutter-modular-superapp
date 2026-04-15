@@ -11,4 +11,7 @@ abstract class AuthRepository {
     required String password,
     int? expiresInMins = 60,
   });
+
+  /// Clears the user session and logs out.
+  Future<void> logout();
 }
