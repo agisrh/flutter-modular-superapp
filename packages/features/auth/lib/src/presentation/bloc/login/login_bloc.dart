@@ -1,6 +1,8 @@
 import 'package:core_api/core_api.dart'; // Provides Failure, SubmissionStatus, etc.
+import 'package:demo_mode/demo_mode.dart';
 import 'package:equatable/equatable.dart';
 import 'package:injectable/injectable.dart';
+import 'package:core_config/core_config.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:auth/src/domain/entities/user_entity.dart';
 import 'package:auth/src/domain/usecases/login_usecase.dart';
@@ -12,7 +14,7 @@ part 'login_state.dart';
 class LoginBloc extends Bloc<LoginEvent, LoginState> {
   final LoginUseCase _loginUseCase;
 
-  LoginBloc(this._loginUseCase) : super(const LoginState()) {
+  LoginBloc(this._loginUseCase) : super(LoginState.initial()) {
     on<LoginUsernameChanged>(_onUsernameChanged);
     on<LoginPasswordChanged>(_onPasswordChanged);
     on<LoginSubmitted>(_onSubmitted);
@@ -23,16 +25,14 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
     LoginUsernameChanged event,
     Emitter<LoginState> emit,
   ) {
-    emit(state.copyWith(
-        username: event.username, submissionStatus: const InitialStatus()));
+    emit(state.copyWith(username: event.username, submissionStatus: const InitialStatus()));
   }
 
   void _onPasswordChanged(
     LoginPasswordChanged event,
     Emitter<LoginState> emit,
   ) {
-    emit(state.copyWith(
-        password: event.password, submissionStatus: const InitialStatus()));
+    emit(state.copyWith(password: event.password, submissionStatus: const InitialStatus()));
   }
 
   void _onStatusReset(

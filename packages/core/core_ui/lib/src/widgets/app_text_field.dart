@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 class AppTextField extends StatefulWidget {
   final String label;
   final String? placeholder;
+  final String? initialValue;
   final TextEditingController? controller;
   final bool isPassword;
   final Widget? prefixIcon;
@@ -26,6 +27,7 @@ class AppTextField extends StatefulWidget {
     super.key,
     required this.label,
     this.placeholder,
+    this.initialValue,
     this.controller,
     this.isPassword = false,
     this.prefixIcon,
@@ -75,6 +77,7 @@ class _AppTextFieldState extends State<AppTextField> {
         ),
         const SizedBox(height: 8),
         TextFormField(
+          initialValue: widget.initialValue,
           controller: widget.controller,
           obscureText: _obscureText,
           onChanged: widget.onChanged,

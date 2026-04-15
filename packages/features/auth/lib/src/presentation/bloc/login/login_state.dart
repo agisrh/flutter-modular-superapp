@@ -12,6 +12,18 @@ class LoginState extends Equatable {
     this.submissionStatus = const InitialStatus(),
   });
 
+  /// Factory constructor to handle environment-specific initialization,
+  /// such as pre-filling credentials for Demo Mode.
+  factory LoginState.initial() {
+    if (AppEnv.features.isDemoMode) {
+      return const LoginState(
+        username: DemoData.username,
+        password: DemoData.password,
+      );
+    }
+    return const LoginState();
+  }
+
   /// Helper to check if the current input is valid.
   bool get isFormValid => username.isNotEmpty && password.isNotEmpty;
 

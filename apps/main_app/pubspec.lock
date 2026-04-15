@@ -236,6 +236,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.10.1"
+  demo_mode:
+    dependency: "direct overridden"
+    description:
+      path: "../../packages/dev/demo_mode"
+      relative: true
+    source: path
+    version: "0.0.1"
   dio:
     dependency: transitive
     description:
