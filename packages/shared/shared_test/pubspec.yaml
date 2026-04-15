@@ -1,0 +1,21 @@
+name: shared_test
+description: "A shared testing package containing common mocks and helpers for SuperApp."
+version: 0.0.1
+publish_to: 'none'
+
+environment:
+  sdk: '>=3.1.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  mocktail: ^1.0.3
+  bloc_test: ^9.1.7
+  
+  # Internal Packages to be Mocked
+  core_api:
+    path: ../../core/core_api
+  core_storage:
+    path: ../../core/core_storage
+  auth:
+    path: ../../features/auth

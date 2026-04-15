@@ -21,10 +21,16 @@ scripts:
   test:
     run: dart run melos exec -c 1 -- "flutter test"
     description: Run all unit and widget tests across all packages.
+    packageFilters:
+      dirExists:
+        - test
 
   test:coverage:
     run: dart run melos exec -c 1 -- "flutter test --coverage"
     description: Run tests with coverage report generation per package.
+    packageFilters:
+      dirExists:
+        - test
 
   # ------------------------------------------------------------------
   # Code Quality

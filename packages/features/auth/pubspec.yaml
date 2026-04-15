@@ -31,3 +31,5 @@ dev_dependencies:
   flutter_lints: ^2.0.0
   injectable_generator: ^2.6.0
   build_runner: ^2.4.0
+  shared_test:
+    path: ../../shared/shared_test
