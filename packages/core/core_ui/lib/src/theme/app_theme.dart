@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use
+
 import 'app_colors.dart';
 import 'app_typography.dart';
 import 'theme_extensions.dart';
@@ -23,6 +25,13 @@ class AppTheme {
         elevation: 0,
         centerTitle: true,
       ),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: AppColors.grey900,
+        contentTextStyle: AppTypography.textTheme.bodyMedium?.copyWith(
+          color: AppColors.white,
+        ),
+        behavior: SnackBarBehavior.floating,
+      ),
       extensions: [
         const AppCustomColors(
           success: AppColors.success,
@@ -42,16 +51,29 @@ class AppTheme {
         brightness: Brightness.dark,
         primary: AppColors.primary,
         secondary: AppColors.secondary,
+        surface: AppColors.darkSurface,
+        onSurface: AppColors.white,
+        background: AppColors.darkBackground,
+        onBackground: AppColors.white,
       ),
+      scaffoldBackgroundColor: AppColors.darkBackground,
+      dividerColor: AppColors.darkBorder,
       textTheme: AppTypography.textTheme.apply(
-        bodyColor: AppColors.grey100,
+        bodyColor: AppColors.grey200,
         displayColor: AppColors.white,
       ),
       appBarTheme: const AppBarTheme(
-        backgroundColor: AppColors.grey900,
+        backgroundColor: AppColors.darkSurface,
         foregroundColor: AppColors.white,
         elevation: 0,
         centerTitle: true,
+      ),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: AppColors.darkSurfaceVariant,
+        contentTextStyle: AppTypography.textTheme.bodyMedium?.copyWith(
+          color: AppColors.white,
+        ),
+        behavior: SnackBarBehavior.floating,
       ),
       extensions: [
         const AppCustomColors(

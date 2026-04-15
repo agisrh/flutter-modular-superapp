@@ -1,14 +1,21 @@
 import 'dart:developer' as dev;
+import 'package:meta/meta.dart';
 import 'package:injectable/injectable.dart';
 import 'package:core_storage/core_storage.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 
 @lazySingleton
 class NotificationService {
-  final FirebaseMessaging _fcm = FirebaseMessaging.instance;
+  FirebaseMessaging? _fcmOverride;
   final AppStorage _storage;
 
   NotificationService(this._storage);
+
+  /// Allows injecting a mock [FirebaseMessaging] instance for testing.
+  @visibleForTesting
+  void setFcmForTesting(FirebaseMessaging fcm) => _fcmOverride = fcm;
+
+  FirebaseMessaging get _fcm => _fcmOverride ?? FirebaseMessaging.instance;
 
   /// Get FCM Token for this device.
   /// Can be used to send notifications to specific devices.
@@ -17,11 +24,13 @@ class NotificationService {
       final token = await _fcm.getToken();
       if (token != null) {
         _storage.fcmToken = token;
-        dev.log("FCM Token saved to storage: ${_storage.fcmToken}", name: "NotificationService");
+        dev.log("FCM Token saved to storage: ${_storage.fcmToken}",
+            name: "NotificationService");
       }
       return token;
     } catch (e) {
-      dev.log("Error getting FCM Token: $e", name: "NotificationService", error: e);
+      dev.log("Error getting FCM Token: $e",
+          name: "NotificationService", error: e);
       return null;
     }
   }
@@ -38,8 +47,10 @@ class NotificationService {
 
       if (settings.authorizationStatus == AuthorizationStatus.authorized) {
         dev.log("Notification Permission Granted", name: "NotificationService");
-      } else if (settings.authorizationStatus == AuthorizationStatus.provisional) {
-        dev.log("Notification Permission Provisionally Granted", name: "NotificationService");
+      } else if (settings.authorizationStatus ==
+          AuthorizationStatus.provisional) {
+        dev.log("Notification Permission Provisionally Granted",
+            name: "NotificationService");
       } else {
         dev.log("Notification Permission Denied", name: "NotificationService");
       }
@@ -55,7 +66,8 @@ class NotificationService {
       await _fcm.subscribeToTopic(topic);
       dev.log("Subscribed to topic: $topic", name: "NotificationService");
     } catch (e) {
-      dev.log("Error subscribing to topic $topic: $e", name: "NotificationService", error: e);
+      dev.log("Error subscribing to topic $topic: $e",
+          name: "NotificationService", error: e);
     }
   }
 
@@ -65,7 +77,8 @@ class NotificationService {
       await _fcm.unsubscribeFromTopic(topic);
       dev.log("Unsubscribed from topic: $topic", name: "NotificationService");
     } catch (e) {
-      dev.log("Error unsubscribing from topic $topic: $e", name: "NotificationService", error: e);
+      dev.log("Error unsubscribing from topic $topic: $e",
+          name: "NotificationService", error: e);
     }
   }
 

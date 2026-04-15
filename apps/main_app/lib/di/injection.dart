@@ -9,7 +9,8 @@ import 'injection.config.dart';
 
 final GetIt serviceLocator = GetIt.instance;
 
-@InjectableInit(initializerName: 'init', preferRelativeImports: true, asExtension: true)
+@InjectableInit(
+    initializerName: 'init', preferRelativeImports: true, asExtension: true)
 Future<void> configureDependencies() async {
   // Get environment name (development, staging, or production)
   final String env = AppEnv.flavor.name;
@@ -22,8 +23,8 @@ Future<void> configureDependencies() async {
   // Initialize Local Storage
   await serviceLocator<AppStorage>().init();
 
-  // Initialize Firebase (Hybrid Strategy)
-  await serviceLocator<FirebaseInitializer>().init(serviceLocator);
+  // Initialize Firebase (dependencies resolved via DI)
+  await serviceLocator<FirebaseInitializer>().init();
 
   // Initialize Feature Modules
   initAuthModule(serviceLocator, environment: env);

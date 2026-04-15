@@ -1,6 +1,6 @@
-import 'package:dio_api_services/dio_api_services.dart';
-import 'package:core_storage/core_storage.dart';
 import 'package:injectable/injectable.dart';
+import 'package:core_storage/core_storage.dart';
+import 'package:dio_api_services/dio_api_services.dart';
 
 @lazySingleton
 class CoreAuthInterceptor extends Interceptor {
@@ -18,7 +18,7 @@ class CoreAuthInterceptor extends Interceptor {
     }
 
     options.headers['Accept-Language'] = language;
-    
+
     super.onRequest(options, handler);
   }
 }

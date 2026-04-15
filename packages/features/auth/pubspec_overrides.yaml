@@ -1,0 +1,10 @@
+# melos_managed_dependency_overrides: core_api,core_config,core_storage,core_ui
+dependency_overrides:
+  core_api:
+    path: ../../core/core_api
+  core_config:
+    path: ../../core/core_config
+  core_storage:
+    path: ../../core/core_storage
+  core_ui:
+    path: ../../core/core_ui

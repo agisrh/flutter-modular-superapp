@@ -1,4 +1,4 @@
-# melos_managed_dependency_overrides: core_config,core_ui,auth,core_api,home,profile,core_storage,shared_models
+# melos_managed_dependency_overrides: auth,core_api,core_config,core_storage,core_ui,home,shared_models
 dependency_overrides:
   auth:
     path: ../../packages/features/auth
@@ -12,7 +12,5 @@ dependency_overrides:
     path: ../../packages/core/core_ui
   home:
     path: ../../packages/features/home
-  profile:
-    path: ../../packages/features/profile
   shared_models:
     path: ../../packages/shared/shared_models

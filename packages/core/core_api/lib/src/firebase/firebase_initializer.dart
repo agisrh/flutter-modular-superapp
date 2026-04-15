@@ -1,53 +1,88 @@
 import 'dart:developer' as dev;
-import 'package:get_it/get_it.dart';
+import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:core_config/core_config.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:core_api/src/services/notification_service.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 
+import '../services/notification_service.dart';
 import 'firebase_options_staging.dart' as stg_options;
 import 'firebase_options_production.dart' as prd_options;
 import 'firebase_options_development.dart' as dev_options;
 
 @lazySingleton
 class FirebaseInitializer {
-  final _features = AppEnv.features;
+  final NotificationService _notificationService;
 
-  Future<void> init(GetIt serviceLocator) async {
-    if (!_features.isFirebaseEnabled) {
-      dev.log("Firebase is disabled via configuration", name: "FirebaseInitializer");
+  FirebaseInitializer(this._notificationService);
+
+  /// Initializes Firebase and sets up services (Crashlytics & Push Notifications).
+  ///
+  /// This method is safe to call multiple times. It handles:
+  /// 1. Basic Firebase app initialization with flavor-specific options.
+  /// 2. Crashlytics setup if enabled via [AppEnv.features.isCrashlyticsEnabled].
+  /// 3. Push notification permission and token retrieval.
+  Future<void> init() async {
+    if (!AppEnv.features.isFirebaseEnabled) {
+      dev.log("Firebase is disabled via configuration",
+          name: "FirebaseInitializer");
       return;
     }
 
     try {
-      dev.log("Initializing Firebase for flavor: ${AppEnv.flavor.name}",
-          name: "FirebaseInitializer");
+      dev.log(
+        "Initializing Firebase for flavor: ${AppEnv.flavor.name}",
+        name: "FirebaseInitializer",
+      );
 
       if (Firebase.apps.isEmpty) {
-        FirebaseOptions options;
+        final FirebaseOptions options;
         switch (AppEnv.flavor) {
           case Flavor.development:
             options = dev_options.DefaultFirebaseOptions.currentPlatform;
-            break;
           case Flavor.staging:
             options = stg_options.DefaultFirebaseOptions.currentPlatform;
-            break;
           case Flavor.production:
             options = prd_options.DefaultFirebaseOptions.currentPlatform;
-            break;
         }
-
         await Firebase.initializeApp(options: options);
       }
 
       dev.log("Firebase initialized successfully", name: "FirebaseInitializer");
 
-      // Setup Messaging
-      final notificationService = serviceLocator<NotificationService>();
-      await notificationService.requestPermissions();
-      await notificationService.getToken();
+      // Setup Crashlytics
+      _setupCrashlytics();
+
+      // Setup push notifications after Firebase is ready
+      await _notificationService.requestPermissions();
+      await _notificationService.getToken();
     } catch (e) {
-      dev.log("Failed to initialize Firebase: $e", name: "FirebaseInitializer", error: e);
+      dev.log("Failed to initialize Firebase: $e",
+          name: "FirebaseInitializer", error: e);
+    }
+  }
+
+  void _setupCrashlytics() {
+    final isEnabled = AppEnv.features.isCrashlyticsEnabled;
+
+    if (isEnabled) {
+      dev.log("Enabling Firebase Crashlytics", name: "FirebaseInitializer");
+
+      // Default to true in non-debug mode, or let the flag decide
+      FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(true);
+
+      // Pass all uncaught "fatal" errors from the framework to Crashlytics
+      FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterError;
+
+      // Pass all uncaught asynchronous errors that aren't handled by the Flutter framework to Crashlytics
+      PlatformDispatcher.instance.onError = (error, stack) {
+        FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+        return true;
+      };
+    } else {
+      dev.log("Firebase Crashlytics is disabled via configuration",
+          name: "FirebaseInitializer");
+      FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(false);
     }
   }
 }

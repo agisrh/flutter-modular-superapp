@@ -1,7 +1,7 @@
-import 'package:dio_api_services/dio_api_services.dart';
-import 'package:core_config/core_config.dart';
 import 'package:injectable/injectable.dart';
-import '../interceptors/auth_interceptor.dart';
+import 'package:core_config/core_config.dart';
+import 'package:dio_api_services/dio_api_services.dart';
+import 'package:core_api/src/interceptors/auth_interceptor.dart';
 
 @lazySingleton
 class CoreApiService {
@@ -19,10 +19,16 @@ class CoreApiService {
   /// Perform a network request using the underlying DioApiService.
   Future<Response> call(
     String url, {
-    MethodRequest method = MethodRequest.post,
+    MethodRequest method = MethodRequest.POST,
     Map<String, dynamic>? queryParameters,
     dynamic request,
     Options? options,
+    bool logRequestUrl = false,
+    bool logRequestHeader = false,
+    bool logRequestBody = false,
+    bool logResponseBody = true,
+    bool logResponseHeader = false,
+    bool logResponseError = true,
   }) {
     return _service.call(
       url,
@@ -30,6 +36,12 @@ class CoreApiService {
       queryParameters: queryParameters,
       request: request,
       options: options,
+      logRequestUrl: logRequestUrl,
+      logRequestHeader: logRequestHeader,
+      logRequestBody: logRequestBody,
+      logResponseBody: logResponseBody,
+      logResponseHeader: logResponseHeader,
+      logResponseError: logResponseError,
     );
   }
 }

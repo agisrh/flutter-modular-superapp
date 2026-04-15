@@ -1,5 +1,5 @@
 /// Base class for all technical exceptions in the application layer.
-/// 
+///
 /// Exceptions are intended to be thrown and caught within the data layer.
 /// They should be converted to [Failure] objects before reaching the domain layer.
 abstract class AppException implements Exception {
@@ -9,7 +9,8 @@ abstract class AppException implements Exception {
   const AppException(this.message, {this.statusCode});
 
   @override
-  String toString() => 'AppException(message: $message, statusCode: $statusCode)';
+  String toString() =>
+      'AppException(message: $message, statusCode: $statusCode)';
 }
 
 /// Thrown when local storage or cache operations fail.

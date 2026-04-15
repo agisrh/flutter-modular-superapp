@@ -4,14 +4,55 @@ packages:
   - packages/**
 
 scripts:
+  # ------------------------------------------------------------------
+  # Code Generation
+  # ------------------------------------------------------------------
   gen:
-    run: melos exec -c 1 -- "dart run build_runner build --delete-conflicting-outputs"
-    description: Run build_runner build for all packages.
-  
-  bootstrap:
-    run: melos bootstrap
-    description: Bootstrap all packages.
+    run: dart run melos exec -c 1 -- "dart run build_runner build --delete-conflicting-outputs"
+    description: Run build_runner on all packages (generates DI config, freezed, json_serializable, etc).
 
-  update-firebase:
-    run: melos exec -c 1 -- "flutter pub add firebase_core firebase_analytics firebase_messaging"
-    description: Update Firebase dependencies to the latest version across all packages.
+  gen:watch:
+    run: dart run melos exec -c 1 -- "dart run build_runner watch --delete-conflicting-outputs"
+    description: Watch and re-run build_runner on file changes. Useful during active development.
+
+  # ------------------------------------------------------------------
+  # Testing
+  # ------------------------------------------------------------------
+  test:
+    run: dart run melos exec -c 1 -- "flutter test"
+    description: Run all unit and widget tests across all packages.
+
+  test:coverage:
+    run: dart run melos exec -c 1 -- "flutter test --coverage"
+    description: Run tests with coverage report generation per package.
+
+  # ------------------------------------------------------------------
+  # Code Quality
+  # ------------------------------------------------------------------
+  lint:
+    run: dart run melos exec -c 5 -- "flutter analyze --no-fatal-infos"
+    description: Run static analysis on all packages. Fails on warnings and errors.
+
+  format:
+    run: dart run melos exec -c 5 -- "dart format . --set-exit-if-changed"
+    description: Check code formatting in all packages. Fails if any file is not formatted.
+
+  format:fix:
+    run: dart run melos exec -c 5 -- "dart format ."
+    description: Auto-format all Dart files across all packages.
+
+  # ------------------------------------------------------------------
+  # Maintenance
+  # ------------------------------------------------------------------
+  clean:
+    run: dart run melos exec -c 5 -- "flutter clean"
+    description: Run flutter clean on all packages to remove build artifacts.
+
+  bootstrap:
+    run: dart run melos bootstrap
+    description: Bootstrap all packages — get dependencies and link local packages.
+
+  check:
+    run: dart run melos run lint && dart run melos run format && dart run melos run test
+    description: "Full CI check: lint → format → test. Run this before pushing code."
+sdkPath: apps/main_app/.fvm/flutter_sdk

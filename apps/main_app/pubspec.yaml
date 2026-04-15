@@ -4,7 +4,7 @@ publish_to: 'none'
 version: 1.0.0+1
 
 environment:
-  sdk: ^3.10.1
+  sdk: '>=3.1.0 <4.0.0'
 
 dependencies:
   flutter:
@@ -26,8 +26,6 @@ dependencies:
     path: ../../packages/features/auth
   home:
     path: ../../packages/features/home
-  profile:
-    path: ../../packages/features/profile
 
   # External Libraries
   go_router: ^12.0.0
@@ -38,6 +36,8 @@ dependencies:
   firebase_core: ^4.6.0
   firebase_analytics: ^12.2.0
   firebase_messaging: ^16.1.3
+  firebase_crashlytics: ^5.1.0
+  lucide_icons_flutter: ^3.1.12
 
 dev_dependencies:
   flutter_test:

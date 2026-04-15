@@ -29,7 +29,10 @@ class _ApiConfig {
   const _ApiConfig();
   static const _base = String.fromEnvironment('BASE_URL');
 
-  String baseUrl({String version = 'v1'}) {
+  String baseUrl({String? version}) {
+    if (version == null || version.isEmpty) {
+      return _base.endsWith('/') ? _base : '$_base/';
+    }
     return "$_base/$version/";
   }
 }
@@ -42,6 +45,9 @@ class _FeatureConfig {
 
   // Flag for toggling Firebase initialization
   bool get isFirebaseEnabled => const bool.fromEnvironment('FIREBASE_ENABLED');
+
+  // Flag for toggling Crashlytics
+  bool get isCrashlyticsEnabled => const bool.fromEnvironment('CRASHLYTICS_ENABLED');
 
   // Can add more feature flags here (e.g., enableAnalytics, useMockService)
 }

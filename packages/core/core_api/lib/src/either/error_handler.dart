@@ -1,6 +1,6 @@
+import 'failure.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio_api_services/dio_api_services.dart';
-import 'failure.dart';
 
 /// A utility to handle API exceptions and convert them into [Failure] objects.
 class ErrorHandler {
@@ -16,7 +16,7 @@ class ErrorHandler {
         data: error.data,
       ));
     }
-    
+
     if (error is NoInternetException) {
       return const Left(NetworkFailure());
     }

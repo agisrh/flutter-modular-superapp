@@ -1,7 +1,8 @@
 {
   "FLAVOR": "development",
   "FIREBASE_ENABLED": true,
-  "BASE_URL": "https://api-dev.kalogistik.id",
+  "BASE_URL": "https://dummyjson.com",
   "LOCAL_STORAGE": "superapp_dev_box",
-  "DEMO_MODE": true
+  "DEMO_MODE": true,
+  "CRASHLYTICS_ENABLED": true
 }

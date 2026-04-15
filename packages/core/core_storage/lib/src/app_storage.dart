@@ -1,9 +1,9 @@
-import 'package:injectable/injectable.dart';
 import 'local_storage_provider.dart';
+import 'package:injectable/injectable.dart';
 
 /// High-level interface for application-specific local storage.
-/// 
-/// This service provides type-safe access to common application data 
+///
+/// This service provides type-safe access to common application data
 /// such as tokens, settings, and flags.
 abstract class AppStorage {
   /// Initializes the underlying storage provider.

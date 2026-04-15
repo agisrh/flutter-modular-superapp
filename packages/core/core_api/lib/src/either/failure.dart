@@ -1,8 +1,8 @@
 import 'package:equatable/equatable.dart';
 
 /// Base class for all failures in the application.
-/// 
-/// Failures are used at the domain and presentation layers to represent 
+///
+/// Failures are used at the domain and presentation layers to represent
 /// error states without using exceptions.
 abstract class Failure extends Equatable {
   final String message;
