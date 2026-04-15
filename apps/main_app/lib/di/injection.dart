@@ -1,4 +1,3 @@
-import 'package:auth/auth.dart';
 import 'package:get_it/get_it.dart';
 import 'package:core_api/core_api.dart';
 import 'package:injectable/injectable.dart';
@@ -9,9 +8,8 @@ import 'injection.config.dart';
 
 final GetIt serviceLocator = GetIt.instance;
 
-@InjectableInit(
-    initializerName: 'init', preferRelativeImports: true, asExtension: true)
-Future<void> configureDependencies() async {
+@InjectableInit(initializerName: 'init', preferRelativeImports: true, asExtension: true)
+Future<void> configureDependencies(List<FeatureModule> modules) async {
   // Get environment name (development, staging, or production)
   final String env = AppEnv.flavor.name;
 
@@ -26,8 +24,10 @@ Future<void> configureDependencies() async {
   // Initialize Firebase (dependencies resolved via DI)
   await serviceLocator<FirebaseInitializer>().init();
 
-  // Initialize Feature Modules
-  initAuthModule(serviceLocator, environment: env);
+  // Initialize Feature Modules dynamically — no hardcoded feature references
+  for (final module in modules) {
+    module.registerDependencies(serviceLocator, environment: env);
+  }
 
   // Initialize Main App Dependencies
   serviceLocator.init(environment: env);

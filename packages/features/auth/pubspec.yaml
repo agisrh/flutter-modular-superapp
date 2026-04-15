@@ -24,6 +24,12 @@ dependencies:
     path: ../../core/core_storage
   demo_mode:
     path: ../../dev/demo_mode
+  flutter_localizations:
+    sdk: flutter
+  intl: ^0.20.2
+
+flutter:
+  generate: true
 
 dev_dependencies:
   flutter_test:

@@ -1,0 +1,10 @@
+{
+  "@@locale": "id",
+  "loginTitle": "Selamat datang kembali",
+  "loginUsernameLabel": "Nama Pengguna",
+  "loginPasswordLabel": "Kata Sandi",
+  "loginPasswordHint": "Masukkan kata sandi Anda",
+  "loginButton": "Masuk",
+  "loginEmailHint": "Masukkan nama pengguna Anda",
+  "loginSubtitle": "Masuk untuk melanjutkan ke SuperApp"
+}

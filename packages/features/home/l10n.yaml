@@ -1,0 +1,6 @@
+arb-dir: lib/l10n
+template-arb-file: home_en.arb
+output-class: HomeLocalizations
+output-localization-file: home_localizations.dart
+nullable-metadata: false
+required-resource-attributes: false

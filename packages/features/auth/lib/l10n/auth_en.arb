@@ -1,0 +1,10 @@
+{
+  "@@locale": "en",
+  "loginTitle": "Welcome back to SuperApp",
+  "loginUsernameLabel": "Username",
+  "loginPasswordLabel": "Password",
+  "loginPasswordHint": "Enter your password",
+  "loginButton": "Login",
+  "loginEmailHint": "Enter your username",
+  "loginSubtitle": "Log in to continue to SuperApp"
+}

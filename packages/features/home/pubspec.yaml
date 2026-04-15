@@ -13,10 +13,18 @@ dependencies:
   injectable: ^2.4.0
   core_ui:
     path: ../../core/core_ui
+  core_config:
+    path: ../../core/core_config
   go_router: ^12.0.0
   lucide_icons_flutter: ^3.1.12
   auth:
     path: ../auth
+  flutter_localizations:
+    sdk: flutter
+  intl: ^0.20.2
+
+flutter:
+  generate: true
 
 dev_dependencies:
   flutter_test:

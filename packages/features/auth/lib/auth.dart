@@ -1,5 +1,6 @@
 library auth;
 
+export 'src/auth_module.dart';
 export 'src/di/injection.dart';
 export 'src/domain/entities/user_entity.dart';
 export 'src/domain/usecases/login_usecase.dart';

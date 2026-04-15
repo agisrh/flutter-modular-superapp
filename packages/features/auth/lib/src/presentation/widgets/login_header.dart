@@ -1,6 +1,7 @@
 import 'package:core_ui/core_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:auth/src/l10n/auth_l10n_extension.dart';
 
 class LoginHeader extends StatelessWidget {
   const LoginHeader({super.key});
@@ -8,6 +9,7 @@ class LoginHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
 
     return Column(
       children: [
@@ -27,7 +29,7 @@ class LoginHeader extends StatelessWidget {
         Column(
           children: [
             Text(
-              'Welcome Back',
+              l10n.loginTitle,
               style: theme.textTheme.headlineMedium?.copyWith(
                 fontWeight: FontWeight.bold,
                 color: theme.colorScheme.secondary,
@@ -35,7 +37,7 @@ class LoginHeader extends StatelessWidget {
             ),
             const SizedBox(height: 5),
             Text(
-              'Log in to continue to SuperApp',
+              l10n.loginSubtitle,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.textTheme.bodySmall?.color,
               ),

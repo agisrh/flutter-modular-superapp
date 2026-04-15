@@ -1,7 +1,9 @@
-import 'package:auth/src/presentation/bloc/login/login_bloc.dart';
 import 'package:core_api/core_api.dart';
+import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_test/shared_test.dart';
+import 'package:auth/src/presentation/bloc/login/login_bloc.dart';
+
+import '../../../helpers/auth_mocks.dart';
 
 void main() {
   late MockLoginUseCase mockLoginUseCase;

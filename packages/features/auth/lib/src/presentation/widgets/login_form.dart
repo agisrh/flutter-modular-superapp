@@ -4,12 +4,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:core_api/core_api.dart' hide State;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:auth/src/l10n/auth_l10n_extension.dart';
 
 class LoginForm extends StatelessWidget {
   const LoginForm({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -19,8 +22,8 @@ class LoginForm extends StatelessWidget {
               false, // Only build once to prevent re-initialization of text
           builder: (context, state) {
             return AppTextField(
-              label: 'Username',
-              placeholder: 'Enter your username',
+              label: l10n.loginUsernameLabel,
+              placeholder: l10n.loginEmailHint,
               initialValue: state.username,
               prefixIcon: const Icon(LucideIcons.user, size: 20),
               onChanged: (val) => context.read<LoginBloc>().add(LoginUsernameChanged(val)),
@@ -35,8 +38,8 @@ class LoginForm extends StatelessWidget {
               false, // Only build once to prevent re-initialization of text
           builder: (context, state) {
             return AppTextField(
-              label: 'Password',
-              placeholder: 'Enter your password',
+              label: l10n.loginPasswordLabel,
+              placeholder: l10n.loginPasswordHint,
               initialValue: state.password,
               isPassword: true,
               prefixIcon: const Icon(LucideIcons.lock, size: 20),
@@ -51,7 +54,7 @@ class LoginForm extends StatelessWidget {
         BlocBuilder<LoginBloc, LoginState>(
           builder: (context, state) {
             return AppButton(
-              text: 'Login',
+              text: l10n.loginButton,
               isLoading: state.submissionStatus is SubmittingStatus,
               isEnabled: state.isFormValid,
               onPressed: () {

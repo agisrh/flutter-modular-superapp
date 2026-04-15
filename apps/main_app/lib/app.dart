@@ -4,15 +4,17 @@ import 'package:core_ui/core_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:core_api/core_api.dart';
 import 'package:core_config/core_config.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 class SuperApp extends StatelessWidget {
-  const SuperApp({super.key});
+  final List<FeatureModule> modules;
+
+  const SuperApp({super.key, required this.modules});
 
   @override
   Widget build(BuildContext context) {
     final config = AppConfig.of(context);
 
-    // Test DI: Get Logger
     final logger = serviceLocator<AppLogger>();
     logger.log('SuperApp initialized in ${config.flavor.name} mode');
 
@@ -22,7 +24,21 @@ class SuperApp extends StatelessWidget {
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: ThemeMode.system,
-      routerConfig: AppRouter.router,
+      routerConfig: AppRouter.buildRouter(modules),
+
+      // Aggregate delegates from every active module automatically.
+      // When a feature is added/removed from app_modules.dart, its
+      // translations are included/excluded here with zero extra changes.
+      localizationsDelegates: [
+        ...modules.expand((m) => m.localizationsDelegates),
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: const [
+        Locale('en'),
+        Locale('id'),
+      ],
     );
   }
 }

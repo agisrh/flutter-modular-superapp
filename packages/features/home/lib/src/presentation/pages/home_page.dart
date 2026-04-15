@@ -4,15 +4,17 @@ import 'package:core_ui/core_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:home/src/l10n/home_l10n_extension.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.homeL10n;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('SuperApp Home'),
+        title: Text(l10n.homeTitle),
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.white,
         actions: [
@@ -39,12 +41,12 @@ class HomePage extends StatelessWidget {
             ),
             const SizedBox(height: 24),
             Text(
-              'Welcome to SuperApp!',
+              l10n.homeTitle,
               style: Theme.of(context).textTheme.headlineMedium,
             ),
-            const SizedBox(height: 16),
-            const Text(
-              'This is your new home dashboard.',
+            const SizedBox(height: 5),
+            Text(
+              l10n.homeWelcome,
               style: TextStyle(color: AppColors.grey600),
             ),
           ],
