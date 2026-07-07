@@ -170,3 +170,30 @@ Then, restart your IDE's Dart Analysis Server.
 Ensure your IDE points to the SDK version managed by FVM:
 - **VS Code**: Configured automatically via `.vscode/settings.json`.
 - **Android Studio**: Go to `Preferences -> Languages & Frameworks -> Flutter` and set the Flutter SDK path to `<project_root>/apps/main_app/.fvm/flutter_sdk`.
+
+### CocoaPods not installed or not in valid state (macOS / iOS)
+If you encounter CocoaPods errors when launching the application on iOS simulators/devices:
+1. **Install CocoaPods**:
+   - Using Homebrew (recommended for Apple Silicon Macs):
+     ```bash
+     brew install cocoapods
+     ```
+   - Using Ruby Gems (alternative):
+     ```bash
+     sudo gem install cocoapods
+     ```
+2. **If already installed but not found**:
+   Ensure your shell PATH includes the directory where CocoaPods is installed. You can check if it's accessible by running:
+   ```bash
+   pod --version
+   ```
+3. **Reset iOS build artifacts**:
+   ```bash
+   cd apps/main_app/ios
+   pod repo update
+   pod install
+   cd ..
+   fvm flutter clean
+   fvm flutter run
+   ```
+

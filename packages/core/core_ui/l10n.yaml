@@ -1,6 +1,0 @@
-arb-dir: lib/l10n
-template-arb-file: core_en.arb
-output-class: CoreLocalizations
-output-localization-file: core_localizations.dart
-nullable-metadata: false
-required-resource-attributes: false

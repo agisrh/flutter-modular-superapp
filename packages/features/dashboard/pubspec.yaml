@@ -1,0 +1,26 @@
+name: dashboard
+description: Management Statistics Dashboard feature package for Kalogers.
+version: 1.0.0
+publish_to: 'none'
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+  flutter: '>=3.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  get_it: ^7.6.0
+  injectable: ^2.4.0
+  kalogkit:
+    path: ../../../../kalogkit
+  core_config:
+    path: ../../core/core_config
+  go_router: ^12.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^2.0.0
+  injectable_generator: ^2.6.0
+  build_runner: ^2.4.0

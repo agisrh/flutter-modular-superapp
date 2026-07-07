@@ -7,11 +7,15 @@ class ErrorHandler {
   /// Converts an [Exception] or [Error] into a [Failure] wrapped in a [Left].
   static Left<Failure, T> handle<T>(dynamic error) {
     if (error is ServerResponseException) {
+      // Prioritize the message from the server response body if available.
+      final serverMsg = error.data is Map ? error.data['message'] as String? : null;
+      final message = serverMsg ?? error.message;
+
       if (error.statusCode == 401) {
-        return Left(AuthFailure(error.message, statusCode: error.statusCode));
+        return Left(AuthFailure(message, statusCode: error.statusCode));
       }
       return Left(ServerFailure(
-        error.message,
+        message,
         statusCode: error.statusCode,
         data: error.data,
       ));

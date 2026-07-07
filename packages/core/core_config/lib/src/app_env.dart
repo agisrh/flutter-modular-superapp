@@ -35,6 +35,13 @@ class _ApiConfig {
     }
     return "$_base/$version/";
   }
+
+  /// The endpoint used to silently refresh an expired access token.
+  /// Override per flavor with `--dart-define=REFRESH_TOKEN_ENDPOINT=...`
+  String get refreshTokenEndpoint => const String.fromEnvironment(
+        'REFRESH_TOKEN_ENDPOINT',
+        defaultValue: 'user/api/v1/refresh-token',
+      );
 }
 
 class _FeatureConfig {

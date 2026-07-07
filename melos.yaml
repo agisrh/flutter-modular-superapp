@@ -2,6 +2,8 @@ name: super_app
 packages:
   - apps/*
   - packages/**
+  - ../kalogkit
+
 
 scripts:
   # ------------------------------------------------------------------

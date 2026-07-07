@@ -1,0 +1,24 @@
+import 'package:get_it/get_it.dart';
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:core_config/core_config.dart';
+import 'package:ess/src/presentation/routes/ess_routes.dart';
+
+/// [EssModule] is the self-contained entry point for the ESS (Employee Self Service) feature.
+class EssModule implements FeatureModule {
+  @override
+  List<RouteBase> get routes => EssRoutes.routes;
+
+  @override
+  Iterable<LocalizationsDelegate<dynamic>> get localizationsDelegates => [];
+
+  @override
+  String? redirect(BuildContext context, GoRouterState state) {
+    return null;
+  }
+
+  @override
+  void registerDependencies(GetIt getIt, {String? environment}) {
+    // Register DI dependencies for ESS if any.
+  }
+}

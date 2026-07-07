@@ -1,4 +1,4 @@
-# melos_managed_dependency_overrides: auth,core_api,core_config,core_storage,core_ui,home,shared_models,demo_mode
+# melos_managed_dependency_overrides: auth,core_api,core_config,core_storage,core_utils,dashboard,demo_mode,ess,home,kalogkit,shared_models
 dependency_overrides:
   auth:
     path: ../../packages/features/auth
@@ -8,11 +8,17 @@ dependency_overrides:
     path: ../../packages/core/core_config
   core_storage:
     path: ../../packages/core/core_storage
-  core_ui:
-    path: ../../packages/core/core_ui
+  core_utils:
+    path: ../../packages/core/core_utils
+  dashboard:
+    path: ../../packages/features/dashboard
   demo_mode:
     path: ../../packages/dev/demo_mode
+  ess:
+    path: ../../packages/features/ess
   home:
     path: ../../packages/features/home
+  kalogkit:
+    path: ../../../kalogkit
   shared_models:
     path: ../../packages/shared/shared_models

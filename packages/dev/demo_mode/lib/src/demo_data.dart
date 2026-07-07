@@ -2,10 +2,10 @@ class DemoData {
   const DemoData._();
 
   /// Default username for Demo Mode
-  static const String username = 'emilys';
+  static const String username = '80000479';
 
   /// Default password for Demo Mode
-  static const String password = 'emilyspass';
+  static const String password = 'b1arkalogaja';
 
   /// Mock User Profile for Demo Mode
   static const Map<String, dynamic> mockProfile = {

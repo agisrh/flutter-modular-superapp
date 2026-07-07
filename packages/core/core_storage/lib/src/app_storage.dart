@@ -31,6 +31,10 @@ abstract class AppStorage {
   /// Theme mode: 'light', 'dark', or 'system'.
   String get themeMode;
   set themeMode(String value);
+
+  /// Flag indicating if the user has completed onboarding.
+  bool get hasSeenOnboarding;
+  set hasSeenOnboarding(bool value);
 }
 
 /// Hybrid implementation of [AppStorage] using Hive and Secure Storage.
@@ -108,4 +112,9 @@ class AppStorageImpl implements AppStorage {
   String get themeMode => _hive.get('themeMode') ?? 'system';
   @override
   set themeMode(String value) => _hive.put('themeMode', value);
+
+  @override
+  bool get hasSeenOnboarding => _hive.get('hasSeenOnboarding') ?? false;
+  @override
+  set hasSeenOnboarding(bool value) => _hive.put('hasSeenOnboarding', value);
 }

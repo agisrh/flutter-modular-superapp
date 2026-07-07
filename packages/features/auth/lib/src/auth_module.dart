@@ -23,8 +23,19 @@ class AuthModule implements FeatureModule {
     final storage = GetIt.instance<AppStorage>();
     final bool loggedIn = storage.accessToken.isNotEmpty;
     final bool onLoginPage = state.matchedLocation == AuthRoutes.login;
+    final bool onOnboardingPage = state.matchedLocation == AuthRoutes.onboarding;
 
-    if (!loggedIn && !onLoginPage) return AuthRoutes.login;
+    if (!loggedIn) {
+      if (!storage.hasSeenOnboarding) {
+        if (!onOnboardingPage) {
+          return AuthRoutes.onboarding;
+        }
+      } else {
+        if (!onLoginPage && !onOnboardingPage) {
+          return AuthRoutes.login;
+        }
+      }
+    }
     return null;
   }
 

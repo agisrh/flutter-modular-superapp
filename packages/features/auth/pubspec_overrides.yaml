@@ -1,4 +1,4 @@
-# melos_managed_dependency_overrides: core_api,core_config,core_storage,core_ui,demo_mode,shared_test
+# melos_managed_dependency_overrides: core_api,core_config,core_storage,core_utils,demo_mode,kalogkit,shared_test
 dependency_overrides:
   core_api:
     path: ../../core/core_api
@@ -6,9 +6,11 @@ dependency_overrides:
     path: ../../core/core_config
   core_storage:
     path: ../../core/core_storage
-  core_ui:
-    path: ../../core/core_ui
+  core_utils:
+    path: ../../core/core_utils
   demo_mode:
     path: ../../dev/demo_mode
+  kalogkit:
+    path: ../../../../kalogkit
   shared_test:
     path: ../../shared/shared_test

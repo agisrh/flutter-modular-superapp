@@ -11,5 +11,8 @@ export 'src/either/submission_status.dart';
 export 'src/exceptions/app_exception.dart';
 export 'src/firebase/firebase_initializer.dart';
 export 'src/services/notification_service.dart';
+export 'src/session/session_event_bus.dart';
+
 export 'package:dio_api_services/dio_api_services.dart'
-    show MethodRequest, Response, Options;
+    show MethodRequest, Response, Options, ServerResponseException, NoInternetException, ApiException;
+

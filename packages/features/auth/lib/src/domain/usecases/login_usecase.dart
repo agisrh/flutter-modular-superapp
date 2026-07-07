@@ -1,6 +1,7 @@
 import 'package:core_api/core_api.dart';
 import 'package:equatable/equatable.dart';
 import 'package:injectable/injectable.dart';
+import 'package:auth/src/data/models/device_model.dart';
 import 'package:auth/src/domain/entities/user_entity.dart';
 import 'package:auth/src/domain/repositories/auth_repository.dart';
 
@@ -15,7 +16,9 @@ class LoginUseCase implements UseCase<UserEntity, LoginParams> {
     return _repository.login(
       username: params.username,
       password: params.password,
-      expiresInMins: params.expiresInMins,
+      fcmToken: params.fcmToken,
+      refreshToken: params.refreshToken,
+      deviceInfo: params.deviceInfo,
     );
   }
 }
@@ -23,14 +26,18 @@ class LoginUseCase implements UseCase<UserEntity, LoginParams> {
 class LoginParams extends Equatable {
   final String username;
   final String password;
-  final int? expiresInMins;
+  final String fcmToken;
+  final String refreshToken;
+  final DeviceModel deviceInfo;
 
   const LoginParams({
     required this.username,
     required this.password,
-    this.expiresInMins = 60,
+    required this.fcmToken,
+    required this.refreshToken,
+    required this.deviceInfo,
   });
 
   @override
-  List<Object?> get props => [username, password, expiresInMins];
+  List<Object?> get props => [username, password, fcmToken, refreshToken, deviceInfo];
 }
