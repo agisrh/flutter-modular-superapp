@@ -16,8 +16,7 @@ dependencies:
   dartz: ^0.10.1
   core_api:
     path: ../../core/core_api
-  kalogkit:
-    path: ../../../../kalogkit
+  kalogkit: ^0.0.3
   go_router: ^12.0.0
   core_utils:
     path: ../../core/core_utils
