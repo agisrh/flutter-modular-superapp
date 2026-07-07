@@ -1,5 +1,5 @@
 import 'package:go_router/go_router.dart';
-import 'package:dashboard/src/presentation/pages/dashboard_page.dart';
+import 'package:dashboard/src/presentation/pages/revenue_page.dart';
 
 class DashboardRoutes {
   static const String dashboard = '/dashboard';
@@ -7,7 +7,7 @@ class DashboardRoutes {
   static List<GoRoute> get routes => [
         GoRoute(
           path: dashboard,
-          builder: (context, state) => const DashboardPage(),
+          builder: (context, state) => const RevenuePage(),
         ),
       ];
 }

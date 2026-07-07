@@ -48,6 +48,17 @@ class HomePage extends StatelessWidget {
               l10n.homeWelcome,
               style: const TextStyle(color: KalogkitColors.grey600),
             ),
+            const SizedBox(height: 32),
+            KalogkitButton(
+              label: 'Buka Revenue',
+              onPressed: () => context.go('/dashboard'),
+            ),
+            const SizedBox(height: 16),
+            KalogkitButton(
+              label: 'Buka ESS',
+              variant: KalogkitButtonVariant.outlined,
+              onPressed: () => context.go('/ess'),
+            ),
           ],
         ),
       ),
