@@ -50,14 +50,10 @@ void main() {
     expect(leftovers, isEmpty);
   });
 
-  test('writes the Android and iOS identifiers', () {
+  test('writes the Android identifiers', () {
     SetupRunner(repo).run(answers(), force: false);
     expect(repo.read('apps/main_app/android/app-config.properties'),
         'applicationId=com.acme.acmeops\nappName=Acme Ops\n');
-    final pbxproj =
-        repo.read('apps/main_app/ios/Runner.xcodeproj/project.pbxproj');
-    expect(pbxproj, contains('com.acme.acmeops'));
-    expect(pbxproj, isNot(contains('com.example.superapp')));
   });
 
   test('material kit removes the tecta kit and its dependency', () {
@@ -121,6 +117,18 @@ void main() {
         contains('identifier = LoginIdentifier.email;'));
     expect(report.changes.any((c) => c.contains('Login identifier: email')),
         isTrue);
+  });
+
+  test('iOS identity goes to AppConfig.xcconfig and the project is untouched',
+      () {
+    final pbxproj = 'apps/main_app/ios/Runner.xcodeproj/project.pbxproj';
+    final before = repo.read(pbxproj);
+    SetupRunner(repo).run(answers(), force: false);
+    final config = repo.read('apps/main_app/ios/Flutter/AppConfig.xcconfig');
+    expect(config, contains('APP_BUNDLE_ID = com.acme.acmeops'));
+    expect(config, contains('APP_NAME = Acme Ops'));
+    expect(repo.read(pbxproj), before);
+    expect(before, contains(r'"$(APP_BUNDLE_ID).dev"'));
   });
 
   test('refuses to run twice unless forced', () {

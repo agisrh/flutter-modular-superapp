@@ -6,9 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-### Fixed
+### Changed
 
-- Replace the Indonesian sentence in the feature CLI guide with English.
+- The iOS bundle id and display name now live in `ios/Flutter/AppConfig.xcconfig`. The Xcode project reads them from there,
+  so the install wizard no longer edits `project.pbxproj`.
 
 ## [0.1.0] - 2026-11-13
 
@@ -55,11 +56,6 @@ First release of the modular super app starter. It replaces the earlier template
 - Company-specific assets, example features, Firebase configuration files and private package dependencies.
 - The unused `core_utils` package and dead code.
 - Generated Melos overrides and package-level lock files are no longer tracked; only the app and the tools keep a lock file.
-
-### Notes
-
-- iOS identifiers are changed by text replacement in the Xcode project. Open it once, set your signing team and check the
-  three schemes.
 
 [Unreleased]: https://github.com/agisrh/flutter-modular-superapp/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/agisrh/flutter-modular-superapp/releases/tag/v0.1.0

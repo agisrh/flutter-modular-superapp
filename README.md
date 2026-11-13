@@ -68,10 +68,10 @@ dart run tool/setup/bin/setup.dart --defaults \
 | `--base-url-<flavor>` | Base URL per flavor; production must be https. | example URLs |
 | `--defaults`, `--force` | Do not ask; run on an already customized clone. | |
 
-The wizard renames the package, sets the Android application id (`apps/main_app/android/app-config.properties`) and the iOS
-bundle id, writes the run configs and prints the next steps. It refuses to run twice unless you pass `--force`.
-iOS identifiers are changed by text replacement: open the project in Xcode once, set your signing team and check the three
-schemes.
+The wizard renames the package, writes the app identity (`apps/main_app/android/app-config.properties` for Android and
+`apps/main_app/ios/Flutter/AppConfig.xcconfig` for iOS; both add the `.dev` and `.stg` suffixes themselves), writes the run
+configs and prints the next steps. It refuses to run twice unless you pass `--force`. Open the iOS project in Xcode once,
+set your signing team and check the three schemes.
 
 ## Project layout
 
