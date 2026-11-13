@@ -1,20 +1,26 @@
 import 'dart:developer' as dev;
-import 'package:flutter/foundation.dart';
-import 'package:injectable/injectable.dart';
+import 'package:core_api/core_api.dart';
 import 'package:core_config/core_config.dart';
+import 'package:core_storage/core_storage.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import 'package:flutter/foundation.dart';
 
-import '../services/notification_service.dart';
+import 'crashlytics_reporter.dart';
+import 'notification_service.dart';
 import 'firebase_options_production.dart' as prd_options;
 import 'firebase_options_development.dart' as dev_options;
 import 'firebase_options_staging.dart' as stg_options;
 
-@lazySingleton
+/// Initializes Firebase with the flavor's options, then sets up Crashlytics and push notifications.
 class FirebaseInitializer {
   final NotificationService _notificationService;
 
   FirebaseInitializer(this._notificationService);
+
+  /// The initializer wired to the app storage, used by the app shell.
+  factory FirebaseInitializer.withStorage(AppStorage storage) =>
+      FirebaseInitializer(NotificationService(storage));
 
   /// Initializes Firebase and sets up services (Crashlytics & Push Notifications).
   ///
@@ -70,6 +76,7 @@ class FirebaseInitializer {
 
       // Default to true in non-debug mode, or let the flag decide
       FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(true);
+      CrashReporters.use(const CrashlyticsReporter());
 
       // Pass all uncaught "fatal" errors from the framework to Crashlytics
       FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterError;

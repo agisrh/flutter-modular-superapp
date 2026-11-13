@@ -1,0 +1,4 @@
+// App identity for the Xcode project. The install wizard writes these two values;
+// flavor suffixes (.dev, .stg) are added in the Xcode project.
+APP_BUNDLE_ID = com.example.superapp
+APP_NAME = Super App

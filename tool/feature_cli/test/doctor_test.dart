@@ -132,11 +132,11 @@ void main() {
   group('local files', () {
     test('errors when the imported firebase options are missing', () {
       write(
-        'packages/core/core_api/lib/src/firebase/firebase_initializer.dart',
+        'packages/core/core_firebase/lib/src/firebase_initializer.dart',
         "import 'firebase_options_development.dart';\nimport 'firebase_options_production.dart';\n",
       );
       write(
-          'packages/core/core_api/lib/src/firebase/firebase_options_development.dart',
+          'packages/core/core_firebase/lib/src/firebase_options_development.dart',
           '');
       final errors = messages(doctor().run(), DoctorLevel.error);
       expect(errors, contains(contains('firebase_options_production.dart')));

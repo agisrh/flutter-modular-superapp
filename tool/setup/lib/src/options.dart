@@ -54,7 +54,7 @@ Usage: dart run tool/setup/bin/setup.dart [options]
   --package <name>         Dart package name (lower snake_case); default derived from the app name
   --org <reverse.domain>   Organization id, for example com.acme (application id = org + package)
   --ui-kit <tecta|material>   Default: tecta
-  --firebase / --no-firebase  Enable Firebase (default: no; placeholders keep the project buildable)
+  --firebase / --no-firebase  Use Firebase (default: no; no removes the core_firebase package)
   --login-identifier <email|username>  What users type to sign in (default: email)
   --envelope <standard|raw>   API response format (default: standard)
   --demo-mode / --no-demo-mode  Demo mode in the development flavor (default: on)
@@ -200,7 +200,8 @@ Usage: dart run tool/setup/bin/setup.dart [options]
           (interactive ? _askLogin(prompter) : LoginIdentifierKind.email),
       firebase: firebase ??
           (interactive
-              ? _askYesNo(prompter, 'Enable Firebase now?', false)
+              ? _askYesNo(prompter,
+                  'Use Firebase (push notifications and Crashlytics)?', false)
               : false),
       demoMode: demoMode ??
           (interactive

@@ -2,32 +2,36 @@ import '../answers.dart';
 import '../repo.dart';
 import 'step.dart';
 
-/// Updates the bundle ids and display names written in the Xcode project.
+/// Writes the iOS app identity. The Xcode project reads it from `Flutter/AppConfig.xcconfig`.
 class IosStep implements SetupStep {
   const IosStep();
 
-  static const pbxproj = 'apps/main_app/ios/Runner.xcodeproj/project.pbxproj';
-  static const templateId = 'com.example.superapp';
+  static const configPath = 'apps/main_app/ios/Flutter/AppConfig.xcconfig';
 
   @override
-  String get name => 'iOS bundle ids';
+  String get name => 'iOS bundle id';
 
   @override
   void apply(Repo repo, SetupAnswers a, SetupReport report) {
-    final changed = repo.replace(pbxproj, [
-      (templateId, a.applicationId),
-      ('APP_DISPLAY_NAME = "Super App', 'APP_DISPLAY_NAME = "${a.appName}'),
-    ]);
-    if (!changed) {
+    if (!repo.exists(configPath)) {
       report.warnings.add(
-          'iOS: the Xcode project was not found or already customized; set the bundle ids by hand.');
+          'iOS: $configPath was not found; set the bundle id and display name in the Xcode project by hand.');
       return;
     }
+    repo.write(
+        configPath,
+        '''
+// App identity for the Xcode project. The install wizard writes these two values;
+// flavor suffixes (.dev, .stg) are added in the Xcode project.
+APP_BUNDLE_ID = ${a.applicationId}
+APP_NAME = ${a.appName}
+'''
+            .trimLeft());
     report.changes.add(
-        'iOS: bundle id ${a.applicationId} (.dev and .stg for the other flavors) and the display names.');
+        'iOS: bundle id ${a.applicationId} (.dev and .stg for the other flavors) and the display name, in Flutter/AppConfig.xcconfig.');
     report.warnings.add(
         'iOS: set your Apple development team in Xcode (Signing & Capabilities); the template leaves it empty.');
     report.warnings.add(
-        'iOS: this change was made by text replacement and is not tested in Xcode; open the project once and check the three schemes.');
+        'iOS: open the project in Xcode once and check the three schemes.');
   }
 }

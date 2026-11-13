@@ -50,14 +50,10 @@ void main() {
     expect(leftovers, isEmpty);
   });
 
-  test('writes the Android and iOS identifiers', () {
+  test('writes the Android identifiers', () {
     SetupRunner(repo).run(answers(), force: false);
     expect(repo.read('apps/main_app/android/app-config.properties'),
         'applicationId=com.acme.acmeops\nappName=Acme Ops\n');
-    final pbxproj =
-        repo.read('apps/main_app/ios/Runner.xcodeproj/project.pbxproj');
-    expect(pbxproj, contains('com.acme.acmeops'));
-    expect(pbxproj, isNot(contains('com.example.superapp')));
   });
 
   test('material kit removes the tecta kit and its dependency', () {
@@ -90,21 +86,51 @@ void main() {
     expect(prod, contains('"DEMO_MODE": false'));
   });
 
-  test(
-      'no-firebase mode writes placeholders, enabled mode only prints commands',
-      () {
-    final off = SetupRunner(repo).run(answers(), force: false);
-    expect(
-        repo.exists(
-            'apps/main_app/android/app/src/staging/google-services.json'),
-        isTrue);
-    expect(off.nextSteps.any((s) => s.contains('flutterfire')), isFalse);
+  group('Firebase', () {
+    const pubspec = 'apps/main_app/pubspec.yaml';
+    const injection = 'apps/main_app/lib/di/injection.dart';
 
-    final fresh = copyRepo();
-    addTearDown(() => fresh.deleteSync(recursive: true));
-    final on = SetupRunner(Repo(fresh.path))
-        .run(answers(firebase: true), force: false);
-    expect(on.nextSteps.any((s) => s.contains('flutterfire')), isTrue);
+    test(
+        'without Firebase the core_firebase package and its wiring are removed',
+        () {
+      final report = SetupRunner(repo).run(answers(), force: false);
+      expect(repo.exists('packages/core/core_firebase'), isFalse);
+      expect(repo.read(pubspec), isNot(contains('core_firebase')));
+      expect(repo.read(injection), isNot(contains('Firebase')));
+      expect(repo.read(injection), isNot(contains('firebase:')));
+      expect(report.nextSteps.any((s) => s.contains('flutterfire')), isFalse);
+    });
+
+    test('without Firebase the native config placeholders still exist', () {
+      SetupRunner(repo).run(answers(), force: false);
+      for (final flavor in ['development', 'staging', 'production']) {
+        expect(
+            repo.exists(
+                'apps/main_app/android/app/src/$flavor/google-services.json'),
+            isTrue);
+        expect(
+            repo.exists(
+                'apps/main_app/ios/config/$flavor/GoogleService-Info.plist'),
+            isTrue);
+      }
+    });
+
+    test(
+        'with Firebase everything stays and the flutterfire commands are printed',
+        () {
+      final report =
+          SetupRunner(repo).run(answers(firebase: true), force: false);
+      expect(repo.exists('packages/core/core_firebase/pubspec.yaml'), isTrue);
+      expect(repo.read(pubspec), contains('core_firebase'));
+      expect(repo.read(injection), contains('FirebaseInitializer'));
+      final commands =
+          report.nextSteps.where((s) => s.contains('flutterfire configure'));
+      expect(commands, hasLength(3));
+      expect(
+          commands.first,
+          contains(
+              'packages/core/core_firebase/lib/src/firebase_options_development.dart'));
+    });
   });
 
   test('login identifier rewrites the AuthConfig default', () {
@@ -121,6 +147,18 @@ void main() {
         contains('identifier = LoginIdentifier.email;'));
     expect(report.changes.any((c) => c.contains('Login identifier: email')),
         isTrue);
+  });
+
+  test('iOS identity goes to AppConfig.xcconfig and the project is untouched',
+      () {
+    final pbxproj = 'apps/main_app/ios/Runner.xcodeproj/project.pbxproj';
+    final before = repo.read(pbxproj);
+    SetupRunner(repo).run(answers(), force: false);
+    final config = repo.read('apps/main_app/ios/Flutter/AppConfig.xcconfig');
+    expect(config, contains('APP_BUNDLE_ID = com.acme.acmeops'));
+    expect(config, contains('APP_NAME = Acme Ops'));
+    expect(repo.read(pbxproj), before);
+    expect(before, contains(r'"$(APP_BUNDLE_ID).dev"'));
   });
 
   test('refuses to run twice unless forced', () {

@@ -63,15 +63,15 @@ dart run tool/setup/bin/setup.dart --defaults \
 | `--ui-kit` | `tecta` or `material`. | `tecta` |
 | `--login-identifier` | `email` or `username`: sets the login field, keyboard, validation and request key. | `email` |
 | `--envelope` | `standard` or `raw` API response format. | `standard` |
-| `--firebase` / `--no-firebase` | Enable Firebase now. Disabled writes git-ignored placeholders so the project still builds. | off |
+| `--firebase` / `--no-firebase` | Use Firebase for push notifications and Crashlytics. Off removes the `core_firebase` package and every Firebase dependency. | off |
 | `--demo-mode` / `--no-demo-mode` | Demo mode in the development flavor. | on |
 | `--base-url-<flavor>` | Base URL per flavor; production must be https. | example URLs |
 | `--defaults`, `--force` | Do not ask; run on an already customized clone. | |
 
-The wizard renames the package, sets the Android application id (`apps/main_app/android/app-config.properties`) and the iOS
-bundle id, writes the run configs and prints the next steps. It refuses to run twice unless you pass `--force`.
-iOS identifiers are changed by text replacement: open the project in Xcode once, set your signing team and check the three
-schemes.
+The wizard renames the package, writes the app identity (`apps/main_app/android/app-config.properties` for Android and
+`apps/main_app/ios/Flutter/AppConfig.xcconfig` for iOS; both add the `.dev` and `.stg` suffixes themselves), writes the run
+configs and prints the next steps. It refuses to run twice unless you pass `--force`. Open the iOS project in Xcode once,
+set your signing team and check the three schemes.
 
 ## Project layout
 
@@ -83,6 +83,7 @@ packages/
     core_api/            HTTP client, auth schemes, response envelopes, per-service clients
     core_config/         Environment values and validation (fails fast in release builds)
     core_storage/        Session and settings storage
+    core_firebase/       Firebase init, push notifications and Crashlytics (optional, the only Firebase dependency)
     core_ui/             App* components over the selected UI kit, theme, empty states
   features/
     auth/                Login, session redirect, configurable login identifier
@@ -163,6 +164,15 @@ envelope is matched are in the [demo mode guide](docs/guides/demo-mode.md).
 - `ApiEnvelope` adapts the response shape. `StandardEnvelope` expects `{success, code, message, data, errors, meta}`;
   `RawEnvelope` treats the body as the data and uses the HTTP status. Details in
   [API envelope and auth](docs/guides/api-envelope-and-auth.md).
+
+## Firebase
+
+Firebase lives only in `packages/core/core_firebase`. With the wizard's Firebase option off, that package, its dependency
+and its init lines (marked `firebase:` in `apps/main_app/pubspec.yaml` and `apps/main_app/lib/di/injection.dart`) are removed,
+and the app builds with no Firebase package at all. Git-ignored placeholder files keep the Android and iOS projects, which still look
+for `google-services.json` and `GoogleService-Info.plist`, building. With the option on, the wizard prints one
+`flutterfire configure` command per flavor and sets `FIREBASE_ENABLED=true`. `core_api` only knows a small `CrashReporter`
+interface, so features never import Firebase.
 
 ## UI kit
 
