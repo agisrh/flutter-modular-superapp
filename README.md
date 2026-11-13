@@ -139,6 +139,18 @@ We use defined Melos scripts inside [melos.yaml](melos.yaml) to run operations c
 
 ---
 
+### Customize your clone
+
+Run the wizard once on a fresh clone. It asks for the app name, package, organization id, UI kit, Firebase, API envelope and base URLs, then rewires the project:
+
+```bash
+dart run melos run init
+# or non-interactive:
+dart run tool/setup/bin/setup.dart --defaults --app-name "Acme Ops" --org com.acme --ui-kit material
+```
+
+The Android application id lives in `apps/main_app/android/app-config.properties`. After the wizard, run `dart run melos run setup`.
+
 ## 📱 Running the Application
 
 ### Run configuration per flavor

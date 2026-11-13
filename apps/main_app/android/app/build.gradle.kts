@@ -6,6 +6,14 @@ plugins {
     id("com.google.gms.google-services")
 }
 
+// Written by `melos run init`; defaults keep a fresh clone buildable.
+val appConfig = java.util.Properties().apply {
+    val file = rootProject.file("app-config.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+val configuredAppId = appConfig.getProperty("applicationId", "com.example.superapp")
+val configuredAppName = appConfig.getProperty("appName", "Super App")
+
 android {
     namespace = "com.example.superapp"
     compileSdk = flutter.compileSdkVersion
@@ -21,8 +29,7 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.superapp"
+        applicationId = configuredAppId
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -45,17 +52,17 @@ android {
             dimension = "flavors"
             applicationIdSuffix = ".dev"
             versionNameSuffix = "-dev"
-            resValue("string", "app_name", "SuperApp Dev")
+            resValue("string", "app_name", "$configuredAppName Dev")
         }
         create("staging") {
             dimension = "flavors"
             applicationIdSuffix = ".stg"
             versionNameSuffix = "-stg"
-            resValue("string", "app_name", "SuperApp Stg")
+            resValue("string", "app_name", "$configuredAppName Stg")
         }
         create("production") {
             dimension = "flavors"
-            resValue("string", "app_name", "SuperApp")
+            resValue("string", "app_name", configuredAppName)
         }
     }
 }

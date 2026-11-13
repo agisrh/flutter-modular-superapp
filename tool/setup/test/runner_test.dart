@@ -1,0 +1,121 @@
+import 'dart:io';
+
+import 'package:path/path.dart' as p;
+import 'package:setup/setup.dart';
+import 'package:test/test.dart';
+
+import 'support.dart';
+
+SetupAnswers answers(
+        {UiKit kit = UiKit.material,
+        EnvelopePreset envelope = EnvelopePreset.raw,
+        bool firebase = false}) =>
+    SetupAnswers(
+      appName: 'Acme Ops',
+      packageName: 'acme_ops',
+      orgId: 'com.acme',
+      uiKit: kit,
+      envelope: envelope,
+      firebase: firebase,
+      demoMode: true,
+      baseUrls: {
+        'development': 'https://dev.acme.test',
+        'staging': 'https://stg.acme.test',
+        'production': 'https://api.acme.test',
+      },
+    );
+
+void main() {
+  late Directory dir;
+  late Repo repo;
+
+  setUp(() {
+    dir = copyRepo();
+    repo = Repo(dir.path);
+  });
+  tearDown(() => dir.deleteSync(recursive: true));
+
+  test('renames the package and the app class everywhere', () {
+    SetupRunner(repo).run(answers(), force: false);
+    expect(repo.read('apps/main_app/pubspec.yaml'), contains('name: acme_ops'));
+    final leftovers = [
+      ...repo.files('apps', {'.dart'}),
+      ...repo.files('packages', {'.dart'})
+    ].where((f) {
+      final text = repo.read(f);
+      return text.contains('package:superapp/') || text.contains('SuperApp');
+    });
+    expect(leftovers, isEmpty);
+  });
+
+  test('writes the Android and iOS identifiers', () {
+    SetupRunner(repo).run(answers(), force: false);
+    expect(repo.read('apps/main_app/android/app-config.properties'),
+        'applicationId=com.acme.acmeops\nappName=Acme Ops\n');
+    final pbxproj =
+        repo.read('apps/main_app/ios/Runner.xcodeproj/project.pbxproj');
+    expect(pbxproj, contains('com.acme.acmeops'));
+    expect(pbxproj, isNot(contains('com.example.superapp')));
+  });
+
+  test('material kit removes the tecta kit and its dependency', () {
+    SetupRunner(repo).run(answers(), force: false);
+    expect(repo.read('packages/core/core_ui/pubspec.yaml'),
+        isNot(contains('tecta_ui')));
+    expect(repo.read('packages/core/core_ui/lib/src/kit/kit.dart'),
+        contains('material'));
+  });
+
+  test('tecta kit keeps the dependency', () {
+    SetupRunner(repo).run(answers(kit: UiKit.tecta), force: false);
+    expect(
+        repo.read('packages/core/core_ui/pubspec.yaml'), contains('tecta_ui'));
+  });
+
+  test('raw envelope switches the registration', () {
+    SetupRunner(repo).run(answers(), force: false);
+    expect(repo.read('apps/main_app/lib/di/injection.dart'),
+        contains('RawEnvelope'));
+  });
+
+  test('writes one config per flavor with the right keys', () {
+    SetupRunner(repo).run(answers(), force: false);
+    final dev = repo.read('apps/main_app/configs/development.json');
+    final prod = repo.read('apps/main_app/configs/production.json');
+    expect(dev, contains('https://dev.acme.test'));
+    expect(dev, contains('DEMO_MODE'));
+    expect(prod, contains('https://api.acme.test'));
+    expect(prod, contains('"DEMO_MODE": false'));
+  });
+
+  test(
+      'no-firebase mode writes placeholders, enabled mode only prints commands',
+      () {
+    final off = SetupRunner(repo).run(answers(), force: false);
+    expect(
+        repo.exists(
+            'apps/main_app/android/app/src/staging/google-services.json'),
+        isTrue);
+    expect(off.nextSteps.any((s) => s.contains('flutterfire')), isFalse);
+
+    final fresh = copyRepo();
+    addTearDown(() => fresh.deleteSync(recursive: true));
+    final on = SetupRunner(Repo(fresh.path))
+        .run(answers(firebase: true), force: false);
+    expect(on.nextSteps.any((s) => s.contains('flutterfire')), isTrue);
+  });
+
+  test('refuses to run twice unless forced', () {
+    SetupRunner(repo).run(answers(), force: false);
+    expect(() => SetupRunner(repo).run(answers(), force: false),
+        throwsA(isA<AlreadyCustomizedException>()));
+  });
+
+  test('files outside the project are not touched', () {
+    final marker = File(p.join(dir.path, 'docs', 'keep.md'))
+      ..createSync(recursive: true);
+    marker.writeAsStringSync('Super App stays in docs notes');
+    SetupRunner(repo).run(answers(), force: false);
+    expect(marker.readAsStringSync(), isNotEmpty);
+  });
+}

@@ -22,6 +22,10 @@ scripts:
       && dart run tool/feature_cli/bin/feature.dart doctor
     description: First-time setup after cloning or switching branches — bootstrap, generate all code, then check the toolchain and git-ignored local files.
 
+  init:
+    run: dart pub get --directory tool/setup && dart run tool/setup/bin/setup.dart
+    description: Customize a fresh clone (app name, package, application id, UI kit, Firebase, API envelope, base URLs). Interactive without flags.
+
   doctor:
     run: dart pub get --directory tool/feature_cli && dart run tool/feature_cli/bin/feature.dart doctor
     description: Check the toolchain, generated DI code and git-ignored local files (firebase options, run configs).
