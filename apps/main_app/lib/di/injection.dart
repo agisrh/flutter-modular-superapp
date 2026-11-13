@@ -1,5 +1,6 @@
 import 'package:core_api/core_api.dart';
 import 'package:core_config/core_config.dart';
+import 'package:core_firebase/core_firebase.dart'; // firebase:import
 import 'package:core_storage/core_storage.dart';
 import 'package:demo_mode/demo_mode.dart';
 import 'package:get_it/get_it.dart';
@@ -9,7 +10,8 @@ import 'injection.config.dart';
 
 final GetIt serviceLocator = GetIt.instance;
 
-@InjectableInit(initializerName: 'init', preferRelativeImports: true, asExtension: true)
+@InjectableInit(
+    initializerName: 'init', preferRelativeImports: true, asExtension: true)
 Future<void> configureDependencies(List<FeatureModule> modules) async {
   ApiEnvelopes.use(const StandardEnvelope());
 
@@ -26,7 +28,9 @@ Future<void> configureDependencies(List<FeatureModule> modules) async {
   if (AppEnv.features.isDemoMode) {
     await serviceLocator<AppStorage>().logout();
   }
-  await serviceLocator<FirebaseInitializer>().init();
+  // firebase:init begin
+  await FirebaseInitializer.withStorage(serviceLocator<AppStorage>()).init();
+  // firebase:init end
 
   _registerFeatures(modules, env);
   serviceLocator.init(environment: env);

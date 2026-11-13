@@ -6,10 +6,24 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `core_firebase` package: Firebase initialization, push notifications and a Crashlytics reporter, the only package that
+  depends on Firebase. `core_api` keeps a `CrashReporter` interface that is a no-op by default.
+- Install wizard: choosing no Firebase removes `core_firebase`, its dependency and its init lines; the app then builds with no
+  Firebase package.
+
 ### Changed
 
+- The git-ignored `firebase_options_*.dart` files live in `packages/core/core_firebase/lib/src/`. `doctor` reports them when missing.
+- `--no-firebase` now removes the Firebase package instead of writing Dart placeholder options. Android and iOS placeholder
+  config files are still written.
 - The iOS bundle id and display name now live in `ios/Flutter/AppConfig.xcconfig`. The Xcode project reads them from there,
   so the install wizard no longer edits `project.pbxproj`.
+
+### Removed
+
+- The unused `firebase_analytics` dependency.
 
 ## [0.1.0] - 2026-11-13
 

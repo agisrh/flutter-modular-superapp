@@ -1,6 +1,5 @@
 import 'package:injectable/injectable.dart';
-import 'package:core_config/core_config.dart';
-import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import 'crash_reporter.dart';
 
 abstract class AppLogger {
   void log(String message);
@@ -23,17 +22,13 @@ class DebugLogger implements AppLogger {
 
 @LazySingleton(as: AppLogger, env: ['production'])
 class ProductionLogger implements AppLogger {
-  final bool _isCrashlyticsEnabled = AppEnv.features.isCrashlyticsEnabled;
-
   @override
   void log(String message) {
     // Standard print for logcat/console
     print('PRODUCTION LOG: $message');
 
-    // Send as breadcrumb to Crashlytics if enabled
-    if (_isCrashlyticsEnabled) {
-      FirebaseCrashlytics.instance.log(message);
-    }
+    // Breadcrumb for the installed crash reporter (none by default)
+    CrashReporters.current.log(message);
   }
 
   @override
@@ -41,9 +36,6 @@ class ProductionLogger implements AppLogger {
     // Standard print for logcat/console
     print('PRODUCTION ERROR: $error');
 
-    // Record error to Crashlytics if enabled
-    if (_isCrashlyticsEnabled) {
-      FirebaseCrashlytics.instance.recordError(error, stackTrace);
-    }
+    CrashReporters.current.recordError(error, stackTrace);
   }
 }

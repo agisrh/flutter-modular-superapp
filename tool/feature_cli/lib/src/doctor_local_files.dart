@@ -7,8 +7,8 @@ import 'doctor.dart';
 List<DoctorFinding> checkLocalFiles({required String repoRoot}) {
   final findings = <DoctorFinding>[];
 
-  final initializer = File(p.join(repoRoot, 'packages', 'core', 'core_api',
-      'lib', 'src', 'firebase', 'firebase_initializer.dart'));
+  final initializer = File(p.join(repoRoot, 'packages', 'core', 'core_firebase',
+      'lib', 'src', 'firebase_initializer.dart'));
   if (initializer.existsSync()) {
     final dir = initializer.parent.path;
     final imports = RegExp(r"'([^']*firebase_options_\w+\.dart)'")
@@ -23,7 +23,7 @@ List<DoctorFinding> checkLocalFiles({required String repoRoot}) {
         DoctorLevel.error,
         'Firebase options are missing (git-ignored): ${missing.join(', ')}.',
         fix:
-            'flutterfire configure --out=packages/core/core_api/lib/src/firebase/<file>',
+            'flutterfire configure --out=packages/core/core_firebase/lib/src/<file>',
       ));
     }
   }
@@ -85,8 +85,7 @@ List<DoctorFinding> checkStaticTokens({required String repoRoot}) {
 
   if (tokenDefines.isEmpty) return findings;
 
-  final configsDir =
-      Directory(p.join(repoRoot, 'apps', 'main_app', 'configs'));
+  final configsDir = Directory(p.join(repoRoot, 'apps', 'main_app', 'configs'));
   if (!configsDir.existsSync()) return findings;
 
   final configFiles = configsDir

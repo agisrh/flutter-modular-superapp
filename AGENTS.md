@@ -18,9 +18,11 @@ There are three flavors: development, staging and production.
 - `apps/main_app` — app shell: bootstrap, flavors, router, module wiring
   (`lib/app_modules.dart`).
 - `packages/core/` — shared foundation: `core_api` (HTTP client, API
-  services, auth schemes, response envelope, Firebase init), `core_config`
+  services, auth schemes, response envelope), `core_config`
   (env, `FeatureModule`, menu and API service registries), `core_storage`
-  (Hive + secure storage), `core_ui` (design-system wrappers).
+  (Hive + secure storage), `core_ui` (design-system wrappers), `core_firebase`
+  (Firebase init, push notifications, Crashlytics; the only package that
+  depends on Firebase).
 - `packages/features/` — one package per module (currently `auth`, `home`).
 - `packages/shared/` — `shared_models`, `shared_test`.
 - `packages/dev/demo_mode` — fake data for development. Keep it.
