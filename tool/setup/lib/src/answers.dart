@@ -1,0 +1,116 @@
+/// The three flavors every project built from the template has.
+const flavors = ['development', 'staging', 'production'];
+
+/// Suffix of the application id and of the display name per flavor.
+const flavorIdSuffix = {
+  'development': '.dev',
+  'staging': '.stg',
+  'production': ''
+};
+const flavorNameSuffix = {
+  'development': ' Dev',
+  'staging': ' Stg',
+  'production': ''
+};
+
+enum UiKit { tecta, material }
+
+enum EnvelopePreset { standard, raw }
+
+class AnswerException implements Exception {
+  const AnswerException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
+/// Everything the wizard needs to customize a clone.
+class SetupAnswers {
+  const SetupAnswers({
+    required this.appName,
+    required this.packageName,
+    required this.orgId,
+    required this.uiKit,
+    required this.envelope,
+    required this.firebase,
+    required this.demoMode,
+    required this.baseUrls,
+  });
+
+  final String appName;
+  final String packageName;
+  final String orgId;
+  final UiKit uiKit;
+  final EnvelopePreset envelope;
+  final bool firebase;
+  final bool demoMode;
+
+  /// Base URL per flavor (see [flavors]).
+  final Map<String, String> baseUrls;
+
+  /// Application id and iOS bundle id of the production flavor; underscores are not allowed in bundle ids.
+  String get applicationId => '$orgId.${packageName.replaceAll('_', '')}';
+
+  String applicationIdFor(String flavor) =>
+      '$applicationId${flavorIdSuffix[flavor]}';
+
+  /// Class name of the root widget, for example `MyShopApp`.
+  String get className {
+    final pascal = packageName
+        .split('_')
+        .map((w) => w[0].toUpperCase() + w.substring(1))
+        .join();
+    return pascal.endsWith('App') ? pascal : '${pascal}App';
+  }
+
+  static final _package = RegExp(r'^[a-z][a-z0-9_]*$');
+  static final _org = RegExp(r'^[a-z][a-z0-9]*(\.[a-z][a-z0-9]*)+$');
+
+  static String validateAppName(String value) {
+    final v = value.trim();
+    if (v.isEmpty)
+      throw const AnswerException('The app name must not be empty.');
+    if (v.contains('"') || v.contains(r'\') || v.contains('\n')) {
+      throw const AnswerException(
+          'The app name must not contain quotes, backslashes or line breaks.');
+    }
+    return v;
+  }
+
+  static String validatePackage(String value) {
+    final v = value.trim();
+    if (!_package.hasMatch(v)) {
+      throw AnswerException(
+          'Package name "$v" must be lower snake_case (letters, digits, underscore; start with a letter).');
+    }
+    return v;
+  }
+
+  static String validateOrg(String value) {
+    final v = value.trim();
+    if (!_org.hasMatch(v)) {
+      throw AnswerException(
+          'Organization id "$v" must be a reverse domain such as com.acme (lowercase, at least two parts).');
+    }
+    return v;
+  }
+
+  /// A base URL must be absolute http(s); production must use https.
+  static String validateUrl(String flavor, String value) {
+    final v = value.trim();
+    final uri = Uri.tryParse(v);
+    if (uri == null ||
+        !uri.hasScheme ||
+        uri.host.isEmpty ||
+        !(uri.scheme == 'http' || uri.scheme == 'https')) {
+      throw AnswerException(
+          'Base URL for $flavor "$v" must be an absolute http(s) URL.');
+    }
+    if (flavor == 'production' && uri.scheme != 'https') {
+      throw AnswerException('Base URL for production "$v" must use https.');
+    }
+    return v;
+  }
+}
