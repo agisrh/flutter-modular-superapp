@@ -20,7 +20,8 @@ class DebugLogger implements AppLogger {
   }
 }
 
-@LazySingleton(as: AppLogger, env: ['production'])
+/// Used by the staging and production flavors; staging behaves like production.
+@LazySingleton(as: AppLogger, env: ['production', 'staging'])
 class ProductionLogger implements AppLogger {
   @override
   void log(String message) {

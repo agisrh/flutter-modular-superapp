@@ -71,14 +71,14 @@ class FeatureRegistration {
       content: appModulesContent,
       beginMarker: MarkerEditor.appModulesImportsBegin,
       endMarker: MarkerEditor.appModulesImportsEnd,
-      susernameet: "import 'package:$name/$name.dart';",
+      snippet: "import 'package:$name/$name.dart';",
       filePath: appModulesFile.path,
     );
     updatedAppModules = MarkerEditor.insertIntoBlock(
       content: updatedAppModules,
       beginMarker: MarkerEditor.appModulesModulesBegin,
       endMarker: MarkerEditor.appModulesModulesEnd,
-      susernameet: '    ${pascalName}Module(),',
+      snippet: '    ${pascalName}Module(),',
       filePath: appModulesFile.path,
     );
     appModulesFile.writeAsStringSync(updatedAppModules);
@@ -87,7 +87,7 @@ class FeatureRegistration {
       content: mainAppPubspecContent,
       beginMarker: MarkerEditor.mainAppDepsBegin,
       endMarker: MarkerEditor.mainAppDepsEnd,
-      susernameet: '  $name:\n    path: ../../packages/features/$name',
+      snippet: '  $name:\n    path: ../../packages/features/$name',
       identityCheck: RegExp(r'^\s*' + name + r':', multiLine: true),
       filePath: mainAppPubspecFile.path,
     );
@@ -97,7 +97,7 @@ class FeatureRegistration {
       content: demoModulesContent,
       beginMarker: MarkerEditor.demoModulesImportsBegin,
       endMarker: MarkerEditor.demoModulesImportsEnd,
-      susernameet:
+      snippet:
           "import 'package:demo_mode/src/modules/$name/${name}_demo_module.dart';",
       filePath: demoModulesFile.path,
     );
@@ -105,7 +105,7 @@ class FeatureRegistration {
       content: updatedDemoModules,
       beginMarker: MarkerEditor.demoModulesModulesBegin,
       endMarker: MarkerEditor.demoModulesModulesEnd,
-      susernameet: '  ${pascalName}DemoModule(),',
+      snippet: '  ${pascalName}DemoModule(),',
       filePath: demoModulesFile.path,
     );
     demoModulesFile.writeAsStringSync(updatedDemoModules);
@@ -115,7 +115,7 @@ class FeatureRegistration {
         content: demoModePubspecContent,
         beginMarker: MarkerEditor.demoModeDepsBegin,
         endMarker: MarkerEditor.demoModeDepsEnd,
-        susernameet: '  $name:\n    path: ../../features/$name',
+        snippet: '  $name:\n    path: ../../features/$name',
         identityCheck: RegExp(r'^\s*' + name + r':', multiLine: true),
         filePath: demoModePubspecFile.path,
       );

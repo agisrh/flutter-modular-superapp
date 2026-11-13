@@ -6,8 +6,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- The staging flavor failed at startup because no `AppLogger` was registered for it; staging now uses `ProductionLogger`.
+- A text replacement in the export turned the word `snippet` into `susernameet` in the feature CLI (`markers.dart`,
+  `registration.dart`); the parameters are named `snippet` again.
+- `core_storage` writes the session tokens to the keystore in order and logs a failed write, starts signed out when the
+  keystore cannot be read, and no longer lets a pending write undo a logout. It now has tests.
+
 ### Changed
 
+- `flutter_launcher_icons` is a dev dependency of the app.
 - The template Home is a simple base: an app bar and a two-column grid of the available features, with loading, empty and
   error states. The bottom tabs, device health card, grid or list switch and notched cards are gone. The package is owned by this
   repository and is no longer synced from other projects.
