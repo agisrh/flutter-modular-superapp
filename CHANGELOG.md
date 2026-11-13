@@ -6,25 +6,6 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-### Added
-
-- `core_firebase` package: Firebase initialization, push notifications and a Crashlytics reporter, the only package that
-  depends on Firebase. `core_api` keeps a `CrashReporter` interface that is a no-op by default.
-- Install wizard: choosing no Firebase removes `core_firebase`, its dependency and its init lines; the app then builds with no
-  Firebase package.
-
-### Changed
-
-- The git-ignored `firebase_options_*.dart` files live in `packages/core/core_firebase/lib/src/`. `doctor` reports them when missing.
-- `--no-firebase` now removes the Firebase package instead of writing Dart placeholder options. Android and iOS placeholder
-  config files are still written.
-- The iOS bundle id and display name now live in `ios/Flutter/AppConfig.xcconfig`. The Xcode project reads them from there,
-  so the install wizard no longer edits `project.pbxproj`.
-
-### Removed
-
-- The unused `firebase_analytics` dependency.
-
 ## [0.1.0] - 2026-11-13
 
 First release of the modular super app starter. It replaces the earlier template contents with an audited feature platform.
@@ -57,10 +38,17 @@ First release of the modular super app starter. It replaces the earlier template
 - **Guard rails**: a 300-line file limit (`melos run check:size`) and a language check in `doctor` that keeps code, docs and
   commits in English.
 - **Documentation**: a rewritten README, `AGENTS.md` and twelve developer guides under `docs/guides`.
+- **Firebase as an option** (`core_firebase`): Firebase initialization, push notifications and a Crashlytics reporter live in one
+  package, the only one that depends on Firebase. `core_api` keeps a `CrashReporter` interface that is a no-op by default.
+  Choosing no Firebase in the wizard removes the package, its dependency and its init lines, so the app builds with no
+  Firebase package.
 - MIT license.
 
 ### Changed
 
+- The iOS bundle id and display name live in `ios/Flutter/AppConfig.xcconfig`. The Xcode project reads them from there, so the
+  install wizard does not edit `project.pbxproj`.
+- The git-ignored `firebase_options_*.dart` files live in `packages/core/core_firebase/lib/src/`; `doctor` reports them when missing.
 - Feature CLI templates are read from disk only and the CLI is split into small files with tests.
 - Core packages reorganized: error and failure types live in `core_api`, and `CoreApiService` has one construction path.
 - Large test files and the long developer guide were split into focused files.
@@ -68,7 +56,7 @@ First release of the modular super app starter. It replaces the earlier template
 ### Removed
 
 - Company-specific assets, example features, Firebase configuration files and private package dependencies.
-- The unused `core_utils` package and dead code.
+- The unused `core_utils` package, the unused `firebase_analytics` dependency and dead code.
 - Generated Melos overrides and package-level lock files are no longer tracked; only the app and the tools keep a lock file.
 
 [Unreleased]: https://github.com/agisrh/flutter-modular-superapp/compare/v0.1.0...HEAD
