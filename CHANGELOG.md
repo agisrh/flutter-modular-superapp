@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Choosing no Firebase in the install wizard also removes the `google-services` Gradle plugin and the iOS build phase that
+  copies `GoogleService-Info.plist`, so no Firebase config file is needed. Placeholder config files are no longer written.
+
 ### Added
 
 - `core_firebase` package: Firebase initialization, push notifications and a Crashlytics reporter, the only package that

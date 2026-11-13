@@ -101,18 +101,19 @@ void main() {
       expect(report.nextSteps.any((s) => s.contains('flutterfire')), isFalse);
     });
 
-    test('without Firebase the native config placeholders still exist', () {
+    test('without Firebase the native Firebase hooks are removed', () {
       SetupRunner(repo).run(answers(), force: false);
-      for (final flavor in ['development', 'staging', 'production']) {
-        expect(
-            repo.exists(
-                'apps/main_app/android/app/src/$flavor/google-services.json'),
-            isTrue);
-        expect(
-            repo.exists(
-                'apps/main_app/ios/config/$flavor/GoogleService-Info.plist'),
-            isTrue);
+      for (final gradle in [
+        'apps/main_app/android/app/build.gradle.kts',
+        'apps/main_app/android/settings.gradle.kts',
+      ]) {
+        expect(repo.read(gradle), isNot(contains('google-services')));
       }
+      final pbxproj =
+          repo.read('apps/main_app/ios/Runner.xcodeproj/project.pbxproj');
+      expect(pbxproj, isNot(contains('GoogleService-Info.plist')));
+      expect('{'.allMatches(pbxproj).length, '}'.allMatches(pbxproj).length);
+      expect('('.allMatches(pbxproj).length, ')'.allMatches(pbxproj).length);
     });
 
     test(
@@ -123,6 +124,10 @@ void main() {
       expect(repo.exists('packages/core/core_firebase/pubspec.yaml'), isTrue);
       expect(repo.read(pubspec), contains('core_firebase'));
       expect(repo.read(injection), contains('FirebaseInitializer'));
+      expect(repo.read('apps/main_app/android/app/build.gradle.kts'),
+          contains('google-services'));
+      expect(repo.read('apps/main_app/ios/Runner.xcodeproj/project.pbxproj'),
+          contains('GoogleService-Info.plist'));
       final commands =
           report.nextSteps.where((s) => s.contains('flutterfire configure'));
       expect(commands, hasLength(3));
@@ -153,7 +158,7 @@ void main() {
       () {
     final pbxproj = 'apps/main_app/ios/Runner.xcodeproj/project.pbxproj';
     final before = repo.read(pbxproj);
-    SetupRunner(repo).run(answers(), force: false);
+    SetupRunner(repo).run(answers(firebase: true), force: false);
     final config = repo.read('apps/main_app/ios/Flutter/AppConfig.xcconfig');
     expect(config, contains('APP_BUNDLE_ID = com.acme.acmeops'));
     expect(config, contains('APP_NAME = Acme Ops'));

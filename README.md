@@ -63,7 +63,7 @@ dart run tool/setup/bin/setup.dart --defaults \
 | `--ui-kit` | `tecta` or `material`. | `tecta` |
 | `--login-identifier` | `email` or `username`: sets the login field, keyboard, validation and request key. | `email` |
 | `--envelope` | `standard` or `raw` API response format. | `standard` |
-| `--firebase` / `--no-firebase` | Use Firebase for push notifications and Crashlytics. Off removes the `core_firebase` package and every Firebase dependency. | off |
+| `--firebase` / `--no-firebase` | Use Firebase for push notifications and Crashlytics. Off removes the `core_firebase` package, every Firebase dependency and the native Firebase hooks. | off |
 | `--demo-mode` / `--no-demo-mode` | Demo mode in the development flavor. | on |
 | `--base-url-<flavor>` | Base URL per flavor; production must be https. | example URLs |
 | `--defaults`, `--force` | Do not ask; run on an already customized clone. | |
@@ -169,8 +169,8 @@ envelope is matched are in the [demo mode guide](docs/guides/demo-mode.md).
 
 Firebase lives only in `packages/core/core_firebase`. With the wizard's Firebase option off, that package, its dependency
 and its init lines (marked `firebase:` in `apps/main_app/pubspec.yaml` and `apps/main_app/lib/di/injection.dart`) are removed,
-and the app builds with no Firebase package at all. Git-ignored placeholder files keep the Android and iOS projects, which still look
-for `google-services.json` and `GoogleService-Info.plist`, building. With the option on, the wizard prints one
+and the app builds with no Firebase package at all. The wizard also removes the `google-services` Gradle plugin and the iOS
+build phase that copies `GoogleService-Info.plist`, so no Firebase config file is needed. With the option on, the wizard prints one
 `flutterfire configure` command per flavor and sets `FIREBASE_ENABLED=true`. `core_api` only knows a small `CrashReporter`
 interface, so features never import Firebase.
 
