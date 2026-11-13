@@ -1,40 +1,9 @@
 {
   "@@locale": "en",
   "homeTitle": "Home",
-  "homeTabActivity": "Activity",
-  "homeTabAccount": "Account",
-  "homeNotificationsLabel": "Notifications",
-  "homeOpenNotificationsMessage": "Opening Notifications",
-  "homeDeviceReadyMessage": "Device is ready to use",
-  "homeOpeningAppMessage": "Opening {appName}",
-  "@homeOpeningAppMessage": {
-    "description": "Snackbar message shown when tapping an operational module",
-    "placeholders": {
-      "appName": {
-        "type": "String",
-        "example": "Orders"
-      }
-    }
-  },
-  "homeDeviceStatusTitle": "Device Status",
-  "homeStorageLeftLabel": "Left",
-  "homeNetworkLabel": "Network",
-  "homeNetworkOnline": "Online",
-  "homeNetworkOffline": "Offline",
-  "homeGpsLabel": "GPS",
-  "homeGpsActive": "Active",
-  "homeGpsOff": "Off",
-  "homeCameraLabel": "Camera",
-  "homeCameraReady": "Ready",
-  "homeCameraPermission": "Permission",
-  "homeAppMenuTitle": "App Menu",
-  "homeAppMenuSubtitle": "Select an available operational module",
-  "homeAppMenuEmptyTitle": "No modules available",
-  "homeAppMenuEmptySubtitle": "Operational modules will appear once installed and permitted for your account.",
+  "homeAppMenuEmptyTitle": "No features available",
+  "homeAppMenuEmptySubtitle": "Features will appear once they are installed and permitted for your account.",
   "homeMenuLoadFailedTitle": "Failed to load modules",
   "homeRetryButton": "Try Again",
-  "homeFeatureComingSoonDescription": "This feature is under development and will be available soon.",
-  "homePermissionsUnavailableBanner": "Unable to verify additional module permissions. Showing public modules only.",
-  "homeViewGridLabel": "Grid view",
-  "homeViewListLabel": "List view"
+  "homePermissionsUnavailableBanner": "Unable to verify additional module permissions. Showing public modules only."
 }

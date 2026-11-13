@@ -8,6 +8,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- The template Home is a simple base: an app bar and a two-column grid of the available features, with loading, empty and
+  error states. The bottom tabs, device health card, grid or list switch and notched cards are gone. The package is owned by this
+  repository and is no longer synced from other projects.
 - Choosing no Firebase in the install wizard also removes the `google-services` Gradle plugin and the iOS build phase that
   copies `GoogleService-Info.plist`, so no Firebase config file is needed. Placeholder config files are no longer written.
 

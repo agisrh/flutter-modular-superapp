@@ -63,7 +63,7 @@ import 'home_localizations_id.dart';
 /// property.
 abstract class HomeLocalizations {
   HomeLocalizations(String locale)
-      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -86,16 +86,16 @@ abstract class HomeLocalizations {
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
-    delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
-  ];
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('en'),
-    Locale('id')
+    Locale('id'),
   ];
 
   /// No description provided for @homeTitle.
@@ -104,130 +104,16 @@ abstract class HomeLocalizations {
   /// **'Home'**
   String get homeTitle;
 
-  /// No description provided for @homeTabActivity.
-  ///
-  /// In en, this message translates to:
-  /// **'Activity'**
-  String get homeTabActivity;
-
-  /// No description provided for @homeTabAccount.
-  ///
-  /// In en, this message translates to:
-  /// **'Account'**
-  String get homeTabAccount;
-
-  /// No description provided for @homeNotificationsLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Notifications'**
-  String get homeNotificationsLabel;
-
-  /// No description provided for @homeOpenNotificationsMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Opening Notifications'**
-  String get homeOpenNotificationsMessage;
-
-  /// No description provided for @homeDeviceReadyMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Device is ready to use'**
-  String get homeDeviceReadyMessage;
-
-  /// Snackbar message shown when tapping an operational module
-  ///
-  /// In en, this message translates to:
-  /// **'Opening {appName}'**
-  String homeOpeningAppMessage(String appName);
-
-  /// No description provided for @homeDeviceStatusTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Device Status'**
-  String get homeDeviceStatusTitle;
-
-  /// No description provided for @homeStorageLeftLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Left'**
-  String get homeStorageLeftLabel;
-
-  /// No description provided for @homeNetworkLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Network'**
-  String get homeNetworkLabel;
-
-  /// No description provided for @homeNetworkOnline.
-  ///
-  /// In en, this message translates to:
-  /// **'Online'**
-  String get homeNetworkOnline;
-
-  /// No description provided for @homeNetworkOffline.
-  ///
-  /// In en, this message translates to:
-  /// **'Offline'**
-  String get homeNetworkOffline;
-
-  /// No description provided for @homeGpsLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'GPS'**
-  String get homeGpsLabel;
-
-  /// No description provided for @homeGpsActive.
-  ///
-  /// In en, this message translates to:
-  /// **'Active'**
-  String get homeGpsActive;
-
-  /// No description provided for @homeGpsOff.
-  ///
-  /// In en, this message translates to:
-  /// **'Off'**
-  String get homeGpsOff;
-
-  /// No description provided for @homeCameraLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Camera'**
-  String get homeCameraLabel;
-
-  /// No description provided for @homeCameraReady.
-  ///
-  /// In en, this message translates to:
-  /// **'Ready'**
-  String get homeCameraReady;
-
-  /// No description provided for @homeCameraPermission.
-  ///
-  /// In en, this message translates to:
-  /// **'Permission'**
-  String get homeCameraPermission;
-
-  /// No description provided for @homeAppMenuTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'App Menu'**
-  String get homeAppMenuTitle;
-
-  /// No description provided for @homeAppMenuSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Select an available operational module'**
-  String get homeAppMenuSubtitle;
-
   /// No description provided for @homeAppMenuEmptyTitle.
   ///
   /// In en, this message translates to:
-  /// **'No modules available'**
+  /// **'No features available'**
   String get homeAppMenuEmptyTitle;
 
   /// No description provided for @homeAppMenuEmptySubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Operational modules will appear once installed and permitted for your account.'**
+  /// **'Features will appear once they are installed and permitted for your account.'**
   String get homeAppMenuEmptySubtitle;
 
   /// No description provided for @homeMenuLoadFailedTitle.
@@ -242,29 +128,11 @@ abstract class HomeLocalizations {
   /// **'Try Again'**
   String get homeRetryButton;
 
-  /// No description provided for @homeFeatureComingSoonDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'This feature is under development and will be available soon.'**
-  String get homeFeatureComingSoonDescription;
-
   /// No description provided for @homePermissionsUnavailableBanner.
   ///
   /// In en, this message translates to:
   /// **'Unable to verify additional module permissions. Showing public modules only.'**
   String get homePermissionsUnavailableBanner;
-
-  /// No description provided for @homeViewGridLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Grid view'**
-  String get homeViewGridLabel;
-
-  /// No description provided for @homeViewListLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'List view'**
-  String get homeViewListLabel;
 }
 
 class _HomeLocalizationsDelegate
@@ -274,7 +142,8 @@ class _HomeLocalizationsDelegate
   @override
   Future<HomeLocalizations> load(Locale locale) {
     return SynchronousFuture<HomeLocalizations>(
-        lookupHomeLocalizations(locale));
+      lookupHomeLocalizations(locale),
+    );
   }
 
   @override
@@ -295,8 +164,9 @@ HomeLocalizations lookupHomeLocalizations(Locale locale) {
   }
 
   throw FlutterError(
-      'HomeLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
-      'an issue with the localizations generation tool. Please file an issue '
-      'on GitHub with a reproducible sample app and the gen-l10n configuration '
-      'that was used.');
+    'HomeLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
 }

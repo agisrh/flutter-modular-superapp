@@ -21,8 +21,8 @@ When run in an interactive terminal without menu flags, `feature:add` prompts fo
 | Field | Flag | Default | Notes |
 |---|---|---|---|
 | Title | `--title <text>` | *(required)* | Menu title, stored in `<name>MenuTitle` ARB key |
-| Subtitle | `--subtitle <text>` | `""` | Optional subtitle shown in grid mode (`<name>MenuSubtitle`) |
-| Description | `--description <text>` | `""` | Optional description shown in list mode (`<name>MenuDescription`) |
+| Subtitle | `--subtitle <text>` | `""` | Optional subtitle shown under the title on the Home tile (`<name>MenuSubtitle`) |
+| Description | `--description <text>` | `""` | Optional description; the template Home does not show it, a custom layout can (`<name>MenuDescription`) |
 | Icon | `--icon <name>` | `widget2` | Valid icon name in `SolarIcons` (`solar_iconkit`) |
 | Color | `--color <hex>` | `2563EB` | 6-digit hex color with or without `#` |
 | Access | `--access <type>` | `permission` | `permission` (requires backend check) or `public` |
