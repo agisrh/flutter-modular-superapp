@@ -4,8 +4,11 @@ import '../answers.dart';
 import '../repo.dart';
 import 'step.dart';
 
-/// Either writes git-ignored placeholder Firebase files so the project builds without Firebase,
-/// or lists the flutterfire commands that create the real ones.
+/// Either removes the `core_firebase` package (and the lines that use it), or lists the flutterfire
+/// commands that create the real Firebase files.
+///
+/// Without Firebase the Android and iOS projects still look for the per-flavor config files, so
+/// git-ignored placeholders are written for them. They hold no keys.
 class FirebaseStep implements SetupStep {
   const FirebaseStep();
 
@@ -16,7 +19,7 @@ class FirebaseStep implements SetupStep {
   void apply(Repo repo, SetupAnswers a, SetupReport report) {
     a.firebase
         ? _explainFlutterfire(a, report)
-        : _writePlaceholders(repo, a, report);
+        : _removeFirebase(repo, a, report);
   }
 
   void _explainFlutterfire(SetupAnswers a, SetupReport report) {
@@ -28,7 +31,7 @@ class FirebaseStep implements SetupStep {
       final id = a.applicationIdFor(flavor);
       report.nextSteps.add(
         'flutterfire configure --project=<$flavor-firebase-project> '
-        '--out=packages/core/core_api/lib/src/firebase/firebase_options_$flavor.dart '
+        '--out=packages/core/core_firebase/lib/src/firebase_options_$flavor.dart '
         '--ios-bundle-id=$id --android-package-name=$id '
         '--ios-out=apps/main_app/ios/config/$flavor/GoogleService-Info.plist '
         '--android-out=apps/main_app/android/app/src/$flavor/google-services.json',
@@ -36,21 +39,55 @@ class FirebaseStep implements SetupStep {
     }
   }
 
-  void _writePlaceholders(Repo repo, SetupAnswers a, SetupReport report) {
+  static const package = 'packages/core/core_firebase';
+  static const pubspec = 'apps/main_app/pubspec.yaml';
+  static const injection = 'apps/main_app/lib/di/injection.dart';
+
+  void _removeFirebase(Repo repo, SetupAnswers a, SetupReport report) {
+    final unwired = _unwire(repo);
+    if (!unwired) {
+      report.warnings.add(
+          'Firebase: the firebase: markers were not found in pubspec.yaml or injection.dart; remove core_firebase by hand.');
+      return;
+    }
+    repo.delete(package);
     for (final flavor in flavors) {
       final id = a.applicationIdFor(flavor);
       repo.write('apps/main_app/android/app/src/$flavor/google-services.json',
           _androidJson(id));
       repo.write('apps/main_app/ios/config/$flavor/GoogleService-Info.plist',
           _iosPlist(id));
-      repo.write(
-          'packages/core/core_api/lib/src/firebase/firebase_options_$flavor.dart',
-          _dartOptions);
     }
     report.changes.add(
-        'Firebase: disabled. Wrote git-ignored placeholder files for the three flavors so the project builds.');
-    report.warnings.add(
-        'Firebase: the placeholders contain no real keys. Run flutterfire configure and set FIREBASE_ENABLED to true to enable it.');
+        'Firebase: removed the core_firebase package. Wrote git-ignored placeholder config files for Android and iOS, which still look for them.');
+    report.nextSteps.add(
+        'Run dart run melos bootstrap again so the removed package is dropped from the workspace.');
+  }
+
+  /// Removes the marked pubspec dependency and the marked init lines. Returns false when a marker is missing.
+  bool _unwire(Repo repo) {
+    if (!repo.exists(pubspec) || !repo.exists(injection)) return false;
+    final deps = _stripBlock(repo.read(pubspec), 'firebase:deps');
+    final init = _stripBlock(repo.read(injection), 'firebase:init');
+    if (deps == null || init == null) return false;
+    repo.write(pubspec, deps);
+    repo.write(
+      injection,
+      init
+          .split('\n')
+          .where((l) => !l.contains('// firebase:import'))
+          .join('\n'),
+    );
+    return true;
+  }
+
+  /// Drops the lines from `<name> begin` to `<name> end`, both included.
+  String? _stripBlock(String text, String name) {
+    final lines = text.split('\n');
+    final begin = lines.indexWhere((l) => l.contains('$name begin'));
+    final end = lines.indexWhere((l) => l.contains('$name end'));
+    if (begin < 0 || end < begin) return null;
+    return [...lines.take(begin), ...lines.skip(end + 1)].join('\n');
   }
 
   static String _androidJson(String applicationId) =>
@@ -90,19 +127,5 @@ class FirebaseStep implements SetupStep {
   <key>GOOGLE_APP_ID</key><string>1:000000000000:ios:0000000000000000</string>
 </dict>
 </plist>
-''';
-
-  static const _dartOptions =
-      '''import 'package:firebase_core/firebase_core.dart';
-
-/// Placeholder written by the install wizard; replace it with `flutterfire configure`.
-class DefaultFirebaseOptions {
-  static FirebaseOptions get currentPlatform => const FirebaseOptions(
-        apiKey: 'placeholder',
-        appId: 'placeholder',
-        messagingSenderId: 'placeholder',
-        projectId: 'placeholder',
-      );
-}
 ''';
 }

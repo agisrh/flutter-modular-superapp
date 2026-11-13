@@ -1,10 +1,8 @@
 import 'dart:developer' as dev;
-import 'package:meta/meta.dart';
-import 'package:injectable/injectable.dart';
 import 'package:core_storage/core_storage.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 
-@lazySingleton
 class NotificationService {
   FirebaseMessaging? _fcmOverride;
   final AppStorage _storage;
