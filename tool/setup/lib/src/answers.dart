@@ -26,6 +26,9 @@ class AnswerException implements Exception {
   String toString() => message;
 }
 
+/// What users type to sign in.
+enum LoginIdentifierKind { username, email }
+
 /// Everything the wizard needs to customize a clone.
 class SetupAnswers {
   const SetupAnswers({
@@ -34,6 +37,7 @@ class SetupAnswers {
     required this.orgId,
     required this.uiKit,
     required this.envelope,
+    required this.loginIdentifier,
     required this.firebase,
     required this.demoMode,
     required this.baseUrls,
@@ -44,6 +48,7 @@ class SetupAnswers {
   final String orgId;
   final UiKit uiKit;
   final EnvelopePreset envelope;
+  final LoginIdentifierKind loginIdentifier;
   final bool firebase;
   final bool demoMode;
 

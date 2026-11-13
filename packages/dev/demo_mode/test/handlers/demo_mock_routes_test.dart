@@ -37,7 +37,7 @@ void main() {
         final response = await dio.post<Map<String, dynamic>>(
           'api/v1/auth/login',
           data: {
-            'username': AuthFormSeed.username,
+            'username': AuthFormSeed.identifier,
             'password': AuthFormSeed.password,
           },
         );
@@ -54,12 +54,27 @@ void main() {
         expect(data['accessToken'], startsWith('demo-access-demo-'));
         expect(data['refreshToken'], startsWith('demo-refresh-demo-'));
         expect(data['expiresIn'], 3600);
-        expect(user['username'], AuthFormSeed.username);
+        expect(user['username'], AuthFormSeed.identifier);
         expect(user['avatarUrl'], isNull);
         expect(meta['requestId'], isNotEmpty);
         expect(DateTime.tryParse(meta['timestamp'] as String), isNotNull);
       },
     );
+
+    test('POST api/v1/auth/login accepts the account email as identifier',
+        () async {
+      final response = await dio.post<Map<String, dynamic>>(
+        'api/v1/auth/login',
+        data: {
+          'email': AuthFormSeed.primaryIdentifier(email: true),
+          'password': AuthFormSeed.password,
+        },
+      );
+
+      final data = response.data!['data'] as Map<String, dynamic>;
+      expect(response.statusCode, 200);
+      expect(data['accessToken'], startsWith('demo-access-demo-'));
+    });
 
     test(
       'POST api/v1/auth/login returns 400 with field errors when blank',
@@ -93,7 +108,7 @@ void main() {
         await expectLater(
           () => dio.post<void>(
             'api/v1/auth/login',
-            data: {'username': AuthFormSeed.username, 'password': 'wrong'},
+            data: {'username': AuthFormSeed.identifier, 'password': 'wrong'},
           ),
           throwsA(
             isA<DioException>()
@@ -114,7 +129,7 @@ void main() {
         final loginRes = await dio.post<Map<String, dynamic>>(
           'api/v1/auth/login',
           data: {
-            'username': AuthFormSeed.username,
+            'username': AuthFormSeed.identifier,
             'password': AuthFormSeed.password,
           },
         );
@@ -230,9 +245,9 @@ void main() {
     });
 
     test(
-        'GET api/v1/modules returns empty when activeUsername is emptyModulesUsername',
+        'GET api/v1/modules returns empty when activeAccount is emptyModulesIdentifier',
         () async {
-      session.activeUsername = DemoScenarios.emptyModulesUsername;
+      session.activeAccount = DemoScenarios.emptyModulesIdentifier;
       session.modulePermissions = const [
         DemoModulePermission(code: 'orders', enabled: true),
       ];
@@ -246,9 +261,9 @@ void main() {
     });
 
     test(
-      'GET api/v1/modules returns 500 when activeUsername is errorModulesUsername',
+      'GET api/v1/modules returns 500 when activeAccount is errorModulesIdentifier',
       () async {
-        session.activeUsername = DemoScenarios.errorModulesUsername;
+        session.activeAccount = DemoScenarios.errorModulesIdentifier;
 
         await expectLater(
           () => dio.get<void>('api/v1/modules'),

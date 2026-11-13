@@ -9,7 +9,7 @@ void main() {
   late MockAuthRepository repository;
   late LoginUseCase useCase;
 
-  const params = LoginParams(username: 'demo', password: 'secret');
+  const params = LoginParams(identifier: 'demo', password: 'secret');
   const user = UserEntity(accessToken: 'access', refreshToken: 'refresh');
 
   setUp(() {
@@ -18,16 +18,17 @@ void main() {
   });
 
   group('LoginUseCase', () {
-    test('forwards credentials to the repository and returns the user', () async {
+    test('forwards credentials to the repository and returns the user',
+        () async {
       when(
-        () => repository.login(username: 'demo', password: 'secret'),
+        () => repository.login(identifier: 'demo', password: 'secret'),
       ).thenAnswer((_) async => const Right(user));
 
       final result = await useCase(params);
 
       expect(result, const Right<Failure, UserEntity>(user));
       verify(
-        () => repository.login(username: 'demo', password: 'secret'),
+        () => repository.login(identifier: 'demo', password: 'secret'),
       ).called(1);
     });
 
@@ -35,7 +36,7 @@ void main() {
       const failure = AuthFailure('Username or password is incorrect.');
       when(
         () => repository.login(
-          username: any(named: 'username'),
+          identifier: any(named: 'identifier'),
           password: any(named: 'password'),
         ),
       ).thenAnswer((_) async => const Left(failure));

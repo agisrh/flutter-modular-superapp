@@ -5,6 +5,7 @@ import 'steps/configs.dart';
 import 'steps/envelope.dart';
 import 'steps/firebase.dart';
 import 'steps/ios.dart';
+import 'steps/login_identifier.dart';
 import 'steps/rename_package.dart';
 import 'steps/step.dart';
 import 'steps/ui_kit.dart';
@@ -29,6 +30,7 @@ class SetupRunner {
               IosStep(),
               UiKitStep(),
               EnvelopeStep(),
+              LoginIdentifierStep(),
               FirebaseStep(),
               ConfigsStep(),
             ];

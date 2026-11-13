@@ -6,6 +6,8 @@
   "loginPasswordHint": "Enter your password",
   "loginButton": "Login",
   "loginUsernameHint": "Enter your username",
+  "loginEmailLabel": "Email",
+  "loginEmailHint": "Enter your email",
   "loginSubtitle": "Sign in to continue.",
   "loginForgotPassword": "Forgot Password?",
   "forgotPasswordTitle": "Forgot Password",

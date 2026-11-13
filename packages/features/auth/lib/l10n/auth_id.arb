@@ -6,6 +6,8 @@
   "loginPasswordHint": "Masukkan kata sandi Anda",
   "loginButton": "Masuk",
   "loginUsernameHint": "Masukkan username Anda",
+  "loginEmailLabel": "Email",
+  "loginEmailHint": "Masukkan email Anda",
   "loginSubtitle": "Masuk untuk melanjutkan.",
   "loginForgotPassword": "Lupa Kata Sandi?",
   "forgotPasswordTitle": "Lupa Kata Sandi",

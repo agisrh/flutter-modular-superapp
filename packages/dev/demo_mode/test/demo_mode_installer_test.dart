@@ -48,7 +48,8 @@ class _FakeDemoModule extends DemoModule {
       };
 
   @override
-  List<MockApiRoute> routes(DemoSessionState session, DemoJsonLoader loader) => [
+  List<MockApiRoute> routes(DemoSessionState session, DemoJsonLoader loader) =>
+      [
         MockApiRoute(
           method: 'GET',
           path: 'api/v1/fake/sample',
@@ -78,7 +79,7 @@ void main() {
 
     DemoMode.install(getIt);
 
-    expect(config.demoCredentials.username, DemoData.username);
+    expect(config.demoCredentials.identifier, contains('@'));
     expect(config.demoCredentials.password, DemoData.password);
     expect(api.added.single, isA<MockApiInterceptor>());
   });
@@ -118,13 +119,15 @@ void main() {
     final getIt = GetIt.asNewInstance()..registerSingleton<CoreApiService>(api);
     final fakeModule = _FakeDemoModule();
 
-    final serviceDio = Dio(BaseOptions(baseUrl: 'https://reports.example.test/'));
+    final serviceDio =
+        Dio(BaseOptions(baseUrl: 'https://reports.example.test/'));
     final serviceClient = _FakeServiceClient(serviceDio);
     ApiClientRegistry.instance.registerService('reports', serviceClient);
 
     DemoMode.install(getIt, modules: [fakeModule]);
 
-    final response = await serviceDio.get<Map<String, dynamic>>('api/v1/fake/sample');
+    final response =
+        await serviceDio.get<Map<String, dynamic>>('api/v1/fake/sample');
     expect(response.statusCode, 200);
     expect(response.data!['data']['key'], 'fake_value');
 
@@ -139,7 +142,8 @@ void main() {
 
     test('uses explicit DemoEnvelope when provided', () {
       final api = _FakeCoreApiService();
-      final getIt = GetIt.asNewInstance()..registerSingleton<CoreApiService>(api);
+      final getIt = GetIt.asNewInstance()
+        ..registerSingleton<CoreApiService>(api);
       const customDemoEnvelope = RawDemoEnvelope();
 
       DemoMode.install(getIt, modules: [], envelope: customDemoEnvelope);
@@ -149,7 +153,8 @@ void main() {
 
     test('infers RawDemoEnvelope from active RawEnvelope', () {
       final api = _FakeCoreApiService();
-      final getIt = GetIt.asNewInstance()..registerSingleton<CoreApiService>(api);
+      final getIt = GetIt.asNewInstance()
+        ..registerSingleton<CoreApiService>(api);
       ApiEnvelopes.use(const RawEnvelope());
 
       DemoMode.install(getIt, modules: []);
@@ -159,7 +164,8 @@ void main() {
 
     test('infers StandardDemoEnvelope from active StandardEnvelope', () {
       final api = _FakeCoreApiService();
-      final getIt = GetIt.asNewInstance()..registerSingleton<CoreApiService>(api);
+      final getIt = GetIt.asNewInstance()
+        ..registerSingleton<CoreApiService>(api);
       ApiEnvelopes.use(const StandardEnvelope());
 
       DemoMode.install(getIt, modules: []);
@@ -169,7 +175,8 @@ void main() {
 
     test('throws StateError for unknown ApiEnvelope when envelope is null', () {
       final api = _FakeCoreApiService();
-      final getIt = GetIt.asNewInstance()..registerSingleton<CoreApiService>(api);
+      final getIt = GetIt.asNewInstance()
+        ..registerSingleton<CoreApiService>(api);
       ApiEnvelopes.use(_UnknownApiEnvelope());
 
       expect(

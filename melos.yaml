@@ -24,7 +24,7 @@ scripts:
 
   init:
     run: dart pub get --directory tool/setup && dart run tool/setup/bin/setup.dart
-    description: Customize a fresh clone (app name, package, application id, UI kit, Firebase, API envelope, base URLs). Interactive without flags.
+    description: Customize a fresh clone (app name, package, application id, UI kit, login identifier, Firebase, API envelope, base URLs). Interactive without flags.
 
   doctor:
     run: dart pub get --directory tool/feature_cli && dart run tool/feature_cli/bin/feature.dart doctor

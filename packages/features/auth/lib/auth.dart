@@ -10,3 +10,4 @@ export 'src/presentation/routes/auth_routes.dart';
 export 'src/config/auth_config.dart';
 export 'src/presentation/bloc/login/login_bloc.dart';
 export 'src/domain/repositories/auth_repository.dart';
+export 'src/config/login_identifier.dart';

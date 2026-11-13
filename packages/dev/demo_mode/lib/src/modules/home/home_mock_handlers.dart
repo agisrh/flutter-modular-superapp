@@ -23,7 +23,7 @@ class HomeMockHandlers {
     final scenario = request.queryParameters['scenario'];
 
     if (scenario == 'error' ||
-        _session.activeUsername == DemoScenarios.errorModulesUsername) {
+        _session.activeAccount == DemoScenarios.errorModulesIdentifier) {
       return DemoEnvelope.error(
         statusCode: 500,
         code: 'MODULE_SERVICE_UNAVAILABLE',
@@ -36,7 +36,7 @@ class HomeMockHandlers {
     }
 
     if (scenario == 'empty' ||
-        _session.activeUsername == DemoScenarios.emptyModulesUsername) {
+        _session.activeAccount == DemoScenarios.emptyModulesIdentifier) {
       final data = await _loader.load('home/modules_200_empty.json');
       return DemoEnvelope.ok(
         data,

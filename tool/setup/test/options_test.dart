@@ -48,6 +48,8 @@ void main() {
         () => SetupOptions.parse(['--nope']), throwsA(isA<OptionsException>()));
     expect(() => SetupOptions.parse(['--base-url-qa', 'https://x.test']),
         throwsA(isA<OptionsException>()));
+    expect(() => SetupOptions.parse(['--login-identifier', 'phone']),
+        throwsA(isA<OptionsException>()));
     expect(() => SetupOptions.parse(['--ui-kit', 'cupertino']),
         throwsA(isA<OptionsException>()));
   });
@@ -67,6 +69,7 @@ void main() {
     expect(a.orgId, 'com.example');
     expect(a.applicationId, 'com.example.acmeops');
     expect(a.uiKit, UiKit.tecta);
+    expect(a.loginIdentifier, LoginIdentifierKind.email);
     expect(a.firebase, isFalse);
     expect(a.demoMode, isTrue);
   });

@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:auth/src/domain/entities/user_entity.dart';
 import 'package:auth/src/domain/usecases/login_usecase.dart';
 import 'package:auth/src/config/auth_config.dart';
+import 'package:auth/src/config/login_identifier.dart';
 
 part 'login_event.dart';
 part 'login_state.dart';
@@ -23,29 +24,32 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
   LoginBloc(this._loginUseCase, [AuthConfig? authConfig])
       : super(
           LoginState.initial(
-            username: authConfig?.demoCredentials.username ?? '',
+            identifierType: authConfig?.identifier ?? LoginIdentifier.username,
+            identifier: authConfig?.demoCredentials.identifier ?? '',
             password: authConfig?.demoCredentials.password ?? '',
           ),
         ) {
-    on<LoginUsernameChanged>(_onUsernameChanged);
+    on<LoginIdentifierChanged>(_onIdentifierChanged);
     on<LoginPasswordChanged>(_onPasswordChanged);
     on<LoginPasswordVisibilityToggled>(_onPasswordVisibilityToggled);
     on<LoginSubmitted>(_onSubmitted);
     on<LoginStatusReset>(_onStatusReset);
   }
 
-  void _onUsernameChanged(
-    LoginUsernameChanged event,
+  void _onIdentifierChanged(
+    LoginIdentifierChanged event,
     Emitter<LoginState> emit,
   ) {
-    emit(state.copyWith(username: event.username, submissionStatus: const InitialStatus()));
+    emit(state.copyWith(
+        identifier: event.identifier, submissionStatus: const InitialStatus()));
   }
 
   void _onPasswordChanged(
     LoginPasswordChanged event,
     Emitter<LoginState> emit,
   ) {
-    emit(state.copyWith(password: event.password, submissionStatus: const InitialStatus()));
+    emit(state.copyWith(
+        password: event.password, submissionStatus: const InitialStatus()));
   }
 
   void _onStatusReset(
@@ -73,7 +77,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
 
     final result = await _loginUseCase(
       LoginParams(
-        username: state.username,
+        identifier: state.identifier,
         password: state.password,
       ),
     );
