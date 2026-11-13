@@ -1,0 +1,65 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Fixed
+
+- Replace the Indonesian sentence in the feature CLI guide with English.
+
+## [0.1.0] - 2026-11-13
+
+First release of the modular super app starter. It replaces the earlier template contents with an audited feature platform.
+
+### Added
+
+- **Feature CLI** (`tool/feature_cli`): `feature add`, `feature remove` and `doctor`. `add` scaffolds a package, registers it
+  in `app_modules.dart`, the app `pubspec.yaml` and demo mode, and writes the menu entry and translations. Menu metadata
+  (title, subtitle, description, icon, color, access, order) is passed by flag or asked interactively; `--no-menu` skips it.
+  API service flags and prompts register a feature-specific backend. `remove` undoes every registration.
+- **Install wizard** (`tool/setup`, `melos run init`): app name, Dart package, organization id, UI kit, login identifier,
+  Firebase, API envelope, demo mode and base URL per flavor. Flags skip questions, `--defaults` runs unattended, and a
+  customized clone is refused unless `--force` is given.
+- **Feature modules**: a `FeatureModule` contract (routes, delegates, redirect, menu entry, API services) that `main_app`
+  composes, so adding or removing a feature never touches shared code by hand.
+- **Home menu**: `FeatureMenuRegistry` with `MenuAccess` (`public` or `permission`), grid and list modes, and empty and
+  error states.
+- **Demo mode**: modular per-feature installers with JSON fixtures, demo accounts, empty and error scenarios, and an
+  envelope that follows the active API format.
+- **API layer**: `ApiAuth` with bearer and custom-header schemes, session and static token sources, per-service tokens,
+  token refresh (only 400, 401 and 403 end the session), per-service clients and `ApiEnvelope` presets (`standard`, `raw`).
+- **UI kit abstraction**: `core_ui` `App*` wrappers over `tecta_ui` or Material, selected by one export, plus shared empty
+  states and Solar icons.
+- **Login identifier**: `LoginIdentifier` (`email` or `username`) decides the login field label, keyboard, validation and
+  request key. The template defaults to `email`.
+- **Flavors**: `development`, `staging` and `production` with run configs, launcher icons, Melos scripts and a dynamic
+  Android application id read from `android/app-config.properties`.
+- **Config hardening**: release builds fail fast on a non-https `BASE_URL`, a mismatched `FLAVOR` or a missing
+  `LOCAL_STORAGE`.
+- **Guard rails**: a 300-line file limit (`melos run check:size`) and a language check in `doctor` that keeps code, docs and
+  commits in English.
+- **Documentation**: a rewritten README, `AGENTS.md` and twelve developer guides under `docs/guides`.
+- MIT license.
+
+### Changed
+
+- Feature CLI templates are read from disk only and the CLI is split into small files with tests.
+- Core packages reorganized: error and failure types live in `core_api`, and `CoreApiService` has one construction path.
+- Large test files and the long developer guide were split into focused files.
+
+### Removed
+
+- Company-specific assets, example features, Firebase configuration files and private package dependencies.
+- The unused `core_utils` package and dead code.
+- Generated Melos overrides and package-level lock files are no longer tracked; only the app and the tools keep a lock file.
+
+### Notes
+
+- iOS identifiers are changed by text replacement in the Xcode project. Open it once, set your signing team and check the
+  three schemes.
+
+[Unreleased]: https://github.com/agisrh/flutter-modular-superapp/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/agisrh/flutter-modular-superapp/releases/tag/v0.1.0
