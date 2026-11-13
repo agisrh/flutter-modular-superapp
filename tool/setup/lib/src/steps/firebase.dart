@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import '../answers.dart';
 import '../repo.dart';
 import 'step.dart';
@@ -7,8 +5,8 @@ import 'step.dart';
 /// Either removes the `core_firebase` package (and the lines that use it), or lists the flutterfire
 /// commands that create the real Firebase files.
 ///
-/// Without Firebase the Android and iOS projects still look for the per-flavor config files, so
-/// git-ignored placeholders are written for them. They hold no keys.
+/// Without Firebase it also removes the Android `google-services` Gradle plugin and the iOS build
+/// phase that copies `GoogleService-Info.plist`, which would otherwise look for config files.
 class FirebaseStep implements SetupStep {
   const FirebaseStep();
 
@@ -51,17 +49,66 @@ class FirebaseStep implements SetupStep {
       return;
     }
     repo.delete(package);
-    for (final flavor in flavors) {
-      final id = a.applicationIdFor(flavor);
-      repo.write('apps/main_app/android/app/src/$flavor/google-services.json',
-          _androidJson(id));
-      repo.write('apps/main_app/ios/config/$flavor/GoogleService-Info.plist',
-          _iosPlist(id));
-    }
+    final native = [..._unwireAndroid(repo), ..._unwireIos(repo)];
     report.changes.add(
-        'Firebase: removed the core_firebase package. Wrote git-ignored placeholder config files for Android and iOS, which still look for them.');
+        'Firebase: removed the core_firebase package, the google-services Gradle plugin and the iOS GoogleService-Info.plist build phase.');
+    for (final missing in native) {
+      report.warnings.add(
+          'Firebase: $missing was not found; remove it by hand if the native build asks for Firebase files.');
+    }
     report.nextSteps.add(
         'Run dart run melos bootstrap again so the removed package is dropped from the workspace.');
+  }
+
+  static const gradleFiles = [
+    'apps/main_app/android/app/build.gradle.kts',
+    'apps/main_app/android/settings.gradle.kts',
+  ];
+  static const iosProject =
+      'apps/main_app/ios/Runner.xcodeproj/project.pbxproj';
+  static const iosPhase = 'Copy GoogleService-Info.plist to correct location';
+
+  /// Removes the `com.google.gms.google-services` plugin line; returns what could not be found.
+  List<String> _unwireAndroid(Repo repo) {
+    final plugin = RegExp(
+        r'^[ \t]*id\("com\.google\.gms\.google-services"\).*\n',
+        multiLine: true);
+    return [
+      for (final file in gradleFiles)
+        if (!_replace(repo, file, plugin, ''))
+          'the google-services plugin in $file',
+    ];
+  }
+
+  /// Removes the GoogleService-Info.plist build phase and its reference in the Runner target.
+  List<String> _unwireIos(Repo repo) {
+    if (!repo.exists(iosProject)) return ['the Xcode project'];
+    final text = repo.read(iosProject);
+    final id = RegExp(r'(\w{24}) /\* ' + RegExp.escape(iosPhase) + r' \*/,')
+        .firstMatch(text)
+        ?.group(1);
+    if (id == null) return ['the "$iosPhase" build phase'];
+    final reference = RegExp(
+        r'^[ \t]*' + id + r' /\* ' + RegExp.escape(iosPhase) + r' \*/,\n',
+        multiLine: true);
+    final block = RegExp(
+        r'^\t\t' +
+            id +
+            r' /\* ' +
+            RegExp.escape(iosPhase) +
+            r' \*/ = \{\n[\s\S]*?\n\t\t\};\n',
+        multiLine: true);
+    repo.write(
+        iosProject, text.replaceFirst(reference, '').replaceFirst(block, ''));
+    return const [];
+  }
+
+  bool _replace(Repo repo, String file, RegExp pattern, String replacement) {
+    if (!repo.exists(file)) return false;
+    final text = repo.read(file);
+    if (!pattern.hasMatch(text)) return false;
+    repo.write(file, text.replaceFirst(pattern, replacement));
+    return true;
   }
 
   /// Removes the marked pubspec dependency and the marked init lines. Returns false when a marker is missing.
@@ -89,43 +136,4 @@ class FirebaseStep implements SetupStep {
     if (begin < 0 || end < begin) return null;
     return [...lines.take(begin), ...lines.skip(end + 1)].join('\n');
   }
-
-  static String _androidJson(String applicationId) =>
-      '${const JsonEncoder.withIndent('  ').convert({
-            'project_info': {
-              'project_number': '000000000000',
-              'project_id': 'placeholder',
-              'storage_bucket': 'placeholder.appspot.com',
-            },
-            'client': [
-              {
-                'client_info': {
-                  'mobilesdk_app_id': '1:000000000000:android:0000000000000000',
-                  'android_client_info': {'package_name': applicationId},
-                },
-                'oauth_client': [],
-                'api_key': [
-                  {'current_key': 'placeholder'},
-                ],
-                'services': {
-                  'appinvite_service': {'other_platform_oauth_client': []},
-                },
-              },
-            ],
-            'configuration_version': '1',
-          })}\n';
-
-  static String _iosPlist(String bundleId) =>
-      '''<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-  <key>API_KEY</key><string>placeholder</string>
-  <key>GCM_SENDER_ID</key><string>000000000000</string>
-  <key>BUNDLE_ID</key><string>$bundleId</string>
-  <key>PROJECT_ID</key><string>placeholder</string>
-  <key>GOOGLE_APP_ID</key><string>1:000000000000:ios:0000000000000000</string>
-</dict>
-</plist>
-''';
 }
