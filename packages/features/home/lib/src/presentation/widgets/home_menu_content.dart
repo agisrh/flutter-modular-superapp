@@ -4,11 +4,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:home/src/l10n/home_l10n_extension.dart';
 import 'package:home/src/presentation/bloc/home_menu/home_menu_bloc.dart';
-import 'package:home/src/presentation/widgets/home_app_menu_section.dart';
+import 'package:home/src/presentation/widgets/home_menu_grid.dart';
+import 'package:home/src/presentation/widgets/home_menu_item.dart';
 import 'package:home/src/presentation/widgets/home_permissions_banner.dart';
 
 /// Loads and shows the app menu: a spinner while loading, an error or empty
-/// state with a retry, and the menu cards once the modules are known.
+/// state with a retry, and the feature grid once the modules are known.
 class HomeMenuContent extends StatelessWidget {
   const HomeMenuContent({super.key});
 
@@ -63,16 +64,15 @@ class HomeMenuContent extends StatelessWidget {
 
   Widget _menu(BuildContext context, HomeMenuState state) {
     final routeById = <String, String>{};
-    final apps = <HomeAppMenuItem>[];
+    final items = <HomeMenuItem>[];
     for (final resolved in state.menus) {
       final entry = resolved.entry;
       routeById[entry.normalizedId] = entry.routePath;
-      apps.add(
-        HomeAppMenuItem(
+      items.add(
+        HomeMenuItem(
           id: entry.normalizedId,
           title: entry.titleBuilder(context),
           subtitle: entry.subtitleBuilder(context),
-          description: entry.descriptionBuilder(context),
           icon: entry.icon,
           color: entry.color,
         ),
@@ -86,10 +86,10 @@ class HomeMenuContent extends StatelessWidget {
           const HomePermissionsBanner(),
           const SizedBox(height: 16),
         ],
-        HomeAppMenuSection(
-          apps: apps,
-          onAppTap: (app) {
-            final routePath = routeById[app.id];
+        HomeMenuGrid(
+          items: items,
+          onTap: (item) {
+            final routePath = routeById[item.id];
             if (routePath != null && routePath.isNotEmpty) {
               context.push(routePath);
             }
