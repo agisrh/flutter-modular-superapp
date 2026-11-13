@@ -32,7 +32,7 @@ When run in an interactive terminal without menu flags, `feature:add` prompts fo
 ### Menu localization in ARB
 
 Menu texts (`title`, `subtitle`, `description`) are saved in `lib/l10n/<name>_id.arb` under keys `{{name}}MenuTitle`, `{{name}}MenuSubtitle`, and `{{name}}MenuDescription`.
-The English ARB (`lib/l10n/<name>_en.arb`) is prefilled with the same Indonesian copy so the app compiles immediately; translate the English file later (`terjemahkan en nanti`).
+The English ARB (`lib/l10n/<name>_en.arb`) is prefilled with a copy of the text you entered so the app compiles immediately; translate it later.
 
 ### Modifying menu metadata later
 
