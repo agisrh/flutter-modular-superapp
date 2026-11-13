@@ -9,10 +9,10 @@ class AuthLocalizationsId extends AuthLocalizations {
   AuthLocalizationsId([String locale = 'id']) : super(locale);
 
   @override
-  String get loginTitle => 'Selamat datang kembali';
+  String get loginTitle => 'Selamat Datang';
 
   @override
-  String get loginUsernameLabel => 'Nama Pengguna';
+  String get loginUsernameLabel => 'Username';
 
   @override
   String get loginPasswordLabel => 'Kata Sandi';
@@ -24,8 +24,23 @@ class AuthLocalizationsId extends AuthLocalizations {
   String get loginButton => 'Masuk';
 
   @override
-  String get loginEmailHint => 'Masukkan nama pengguna Anda';
+  String get loginUsernameHint => 'Masukkan username Anda';
 
   @override
-  String get loginSubtitle => 'Masuk untuk melanjutkan ke SuperApp';
+  String get loginSubtitle => 'Masuk untuk melanjutkan.';
+
+  @override
+  String get loginForgotPassword => 'Lupa Kata Sandi?';
+
+  @override
+  String get forgotPasswordTitle => 'Lupa Kata Sandi';
+
+  @override
+  String get loginErrorNoToken =>
+      'Login gagal: sesi tidak diterima dari server. Silakan coba lagi.';
+
+  @override
+  String placeholderDescription(String title) {
+    return 'Halaman $title sedang dalam pengembangan.';
+  }
 }

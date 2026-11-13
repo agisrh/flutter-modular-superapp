@@ -3,7 +3,10 @@ import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
 import 'package:core_config/core_config.dart';
 import 'package:core_storage/core_storage.dart';
-import 'package:dio_api_services/dio_api_services.dart';
+import '../auth/api_auth.dart';
+import '../auth/auth_scheme.dart';
+import '../auth/token_refresh_config.dart';
+import '../auth/token_source.dart';
 import '../session/session_event_bus.dart';
 
 /// Endpoints that are excluded from the refresh-token / session-expired flow.
@@ -14,59 +17,147 @@ const _authEndpoints = [
   'refresh-token',
 ];
 
+/// Whether [path] targets an authentication endpoint.
+///
+/// For standard auth endpoints (`authenticate`, `login`, `refresh-token`),
+/// matches the last path segment.
+/// For the configured [refreshEndpoint], [path] must match the full path
+/// or end with `/<refreshEndpoint>`.
+bool isAuthEndpointPath(String path, {String? refreshEndpoint}) {
+  final uri = Uri.tryParse(path);
+  final segments = (uri?.pathSegments ?? path.split('/'))
+      .where((segment) => segment.isNotEmpty)
+      .toList();
+  if (segments.isEmpty) return false;
+
+  final last = segments.last.toLowerCase();
+  if (_authEndpoints.contains(last)) {
+    return true;
+  }
+
+  if (refreshEndpoint != null && refreshEndpoint.isNotEmpty) {
+    final rawPath = uri != null && uri.path.isNotEmpty ? uri.path : path;
+    final cleanPath = rawPath
+        .replaceAll(RegExp(r'^/+'), '')
+        .replaceAll(RegExp(r'/+$'), '')
+        .toLowerCase();
+
+    final cleanRefresh = (Uri.tryParse(refreshEndpoint)?.path ?? refreshEndpoint)
+        .replaceAll(RegExp(r'^/+'), '')
+        .replaceAll(RegExp(r'/+$'), '')
+        .toLowerCase();
+
+    if (cleanRefresh.isNotEmpty &&
+        (cleanPath == cleanRefresh || cleanPath.endsWith('/$cleanRefresh'))) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+/// The result classification of a token refresh attempt.
+enum RefreshResult {
+  success,
+  invalidToken,
+  transientFailure,
+}
+
 @lazySingleton
 class CoreAuthInterceptor extends Interceptor {
   final AppStorage _storage;
+  final ApiAuth? auth;
 
   /// A dedicated Dio instance used **only** for the refresh-token call.
   /// It intentionally has NO interceptors to avoid an infinite 401 loop.
   late final Dio _refreshDio;
 
   /// Guards against multiple simultaneous refresh attempts.
-  bool _isRefreshing = false;
-  final _refreshCompleter = Completer<bool>();
+  Completer<RefreshResult>? _refreshCompleter;
 
-  CoreAuthInterceptor(this._storage) {
-    _refreshDio = Dio(
-      BaseOptions(
-        baseUrl: AppEnv.api.baseUrl(),
-        connectTimeout: const Duration(seconds: 30),
-        receiveTimeout: const Duration(seconds: 30),
-        headers: {'Accept': 'application/json'},
-        receiveDataWhenStatusError: true,
-      ),
-    );
+  CoreAuthInterceptor(
+    this._storage, {
+    ApiAuth? auth,
+    String? refreshBaseUrl,
+    Dio? refreshDio,
+  })  : auth = auth ??
+            ApiAuth(
+              scheme: const BearerScheme(),
+              tokens: SessionTokenSource(_storage),
+              refresh: TokenRefreshConfig(),
+            ) {
+    _refreshDio = refreshDio ??
+        Dio(
+          BaseOptions(
+            baseUrl: refreshBaseUrl ?? AppEnv.api.baseUrl(),
+            connectTimeout: const Duration(seconds: 30),
+            receiveTimeout: const Duration(seconds: 30),
+            headers: {'Accept': 'application/json'},
+            receiveDataWhenStatusError: true,
+          ),
+        );
+  }
+
+  CoreAuthInterceptor.none(
+    this._storage, {
+    Dio? refreshDio,
+  })  : auth = null {
+    _refreshDio = refreshDio ?? Dio();
+  }
+
+  Dio get refreshDio => _refreshDio;
+
+  /// Attaches an additional [Interceptor] to the refresh-token Dio instance.
+  void addRefreshInterceptor(Interceptor interceptor) {
+    _refreshDio.interceptors.add(interceptor);
   }
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
-    final token = _storage.accessToken;
-    final language = _storage.language;
+    final currentAuth = auth;
+    if (currentAuth != null) {
+      final token = currentAuth.tokens.current;
+      final language = _storage.language;
 
-    if (token.isNotEmpty) {
-      options.headers['Authorization'] = 'Bearer $token';
+      if (token.isNotEmpty) {
+        currentAuth.scheme.apply(options, token);
+      }
+
+      if (language.isNotEmpty) {
+        options.headers['Accept-Language'] = language;
+      }
     }
-
-    options.headers['Accept-Language'] = language;
 
     super.onRequest(options, handler);
   }
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) async {
-    if (err.response?.statusCode != 401) {
+    final currentAuth = auth;
+    if (currentAuth == null || !currentAuth.isUnauthorized(err)) {
       return super.onError(err, handler);
     }
 
     final path = err.requestOptions.path;
-    final isAuthEndpoint = _authEndpoints.any((e) => path.contains(e));
+    final refreshEndpoint =
+        currentAuth.refresh?.endpoint ?? AppEnv.api.refreshTokenEndpoint;
+    final isAuthEndpoint = isAuthEndpointPath(
+      path,
+      refreshEndpoint: refreshEndpoint,
+    );
 
     if (isAuthEndpoint) {
       // Wrong credentials on login — let the Bloc handle the error normally.
       return super.onError(err, handler);
     }
 
-    // Protected endpoint got 401 — attempt to refresh the token.
+    final refreshConfig = currentAuth.refresh;
+    if (refreshConfig == null) {
+      // No refresh configuration (e.g. static token) → cannot refresh.
+      return super.onError(err, handler);
+    }
+
+    // Protected endpoint got unauthorized response — attempt to refresh the token.
     final refreshToken = _storage.refreshToken;
 
     if (refreshToken.isEmpty) {
@@ -75,50 +166,61 @@ class CoreAuthInterceptor extends Interceptor {
       return super.onError(err, handler);
     }
 
-    final refreshed = await _refreshAccessToken(refreshToken);
+    final result = await _refreshAccessToken(refreshToken, refreshConfig);
 
-    if (refreshed) {
-      // Retry the original request with the new access token.
-      try {
-        final retryOptions = err.requestOptions;
-        retryOptions.headers['Authorization'] = 'Bearer ${_storage.accessToken}';
-        final retryResponse = await _refreshDio.fetch(retryOptions);
-        return handler.resolve(retryResponse);
-      } catch (e) {
+    switch (result) {
+      case RefreshResult.success:
+        try {
+          final retryOptions = err.requestOptions;
+          final newToken = currentAuth.tokens.current;
+          if (newToken.isNotEmpty) {
+            currentAuth.scheme.apply(retryOptions, newToken);
+          }
+          final retryResponse = await _refreshDio.fetch(retryOptions);
+          return handler.resolve(retryResponse);
+        } catch (e) {
+          if (e is DioException) {
+            return super.onError(e, handler);
+          }
+          return super.onError(err, handler);
+        }
+
+      case RefreshResult.invalidToken:
         _handleSessionExpired();
         return super.onError(err, handler);
-      }
-    } else {
-      // Refresh failed → logout and redirect to login.
-      _handleSessionExpired();
-      return super.onError(err, handler);
+
+      case RefreshResult.transientFailure:
+        // Transient network error or 5xx: keep session intact, do not logout.
+        return super.onError(err, handler);
     }
   }
 
   /// Calls the refresh-token endpoint and saves new tokens to storage.
-  ///
-  /// Returns `true` if successful, `false` otherwise.
-  Future<bool> _refreshAccessToken(String refreshToken) async {
-    if (_isRefreshing) {
+  Future<RefreshResult> _refreshAccessToken(
+    String refreshToken,
+    TokenRefreshConfig refreshConfig,
+  ) async {
+    if (_refreshCompleter != null) {
       // If another request is already refreshing, wait for it.
-      return _refreshCompleter.future;
+      return _refreshCompleter!.future;
     }
 
-    _isRefreshing = true;
+    final completer = Completer<RefreshResult>();
+    _refreshCompleter = completer;
 
     try {
       final response = await _refreshDio.post(
-        AppEnv.api.refreshTokenEndpoint,
-        data: {'refreshToken': refreshToken},
+        refreshConfig.endpoint,
+        data: refreshConfig.requestBody(refreshToken),
       );
 
-      final data = response.data as Map<String, dynamic>;
-      final newAccessToken = data['token'] as String?;
-      final newRefreshToken = data['refreshToken'] as String?;
+      final tokens = refreshConfig.parse(response.data);
+      final newAccessToken = tokens.accessToken;
+      final newRefreshToken = tokens.refreshToken;
 
       if (newAccessToken == null || newAccessToken.isEmpty) {
-        _refreshCompleter.complete(false);
-        return false;
+        completer.complete(RefreshResult.invalidToken);
+        return RefreshResult.invalidToken;
       }
 
       // Persist the new tokens.
@@ -127,13 +229,22 @@ class CoreAuthInterceptor extends Interceptor {
         _storage.refreshToken = newRefreshToken;
       }
 
-      _refreshCompleter.complete(true);
-      return true;
+      completer.complete(RefreshResult.success);
+      return RefreshResult.success;
+    } on DioException catch (e) {
+      final statusCode = e.response?.statusCode;
+      if (statusCode == 400 || statusCode == 401 || statusCode == 403) {
+        completer.complete(RefreshResult.invalidToken);
+        return RefreshResult.invalidToken;
+      } else {
+        completer.complete(RefreshResult.transientFailure);
+        return RefreshResult.transientFailure;
+      }
     } catch (_) {
-      _refreshCompleter.complete(false);
-      return false;
+      completer.complete(RefreshResult.transientFailure);
+      return RefreshResult.transientFailure;
     } finally {
-      _isRefreshing = false;
+      _refreshCompleter = null;
     }
   }
 
@@ -142,3 +253,4 @@ class CoreAuthInterceptor extends Interceptor {
     SessionEventBus.instance.emit(SessionExpired());
   }
 }
+

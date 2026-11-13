@@ -1,8 +1,8 @@
 {
   "FLAVOR": "development",
-  "FIREBASE_ENABLED": true,
-  "BASE_URL": "https://dummyjson.com",
-  "LOCAL_STORAGE": "superapp_dev_box",
+  "FIREBASE_ENABLED": false,
+  "BASE_URL": "https://api.example.test",
+  "LOCAL_STORAGE": "app_dev_box",
   "DEMO_MODE": true,
-  "CRASHLYTICS_ENABLED": true
+  "CRASHLYTICS_ENABLED": false
 }

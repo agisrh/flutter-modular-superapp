@@ -1,0 +1,12 @@
+import 'package:get_it/get_it.dart';
+import 'package:injectable/injectable.dart';
+
+import 'injection.config.dart';
+
+@InjectableInit(
+  initializerName: 'init{{Name}}Module',
+  preferRelativeImports: true,
+  asExtension: true,
+)
+void init{{Name}}Module(GetIt getIt, {String? environment}) =>
+    getIt.init{{Name}}Module(environment: environment);

@@ -21,7 +21,7 @@ class DebugLogger implements AppLogger {
   }
 }
 
-@LazySingleton(as: AppLogger, env: ['production', 'staging'])
+@LazySingleton(as: AppLogger, env: ['production'])
 class ProductionLogger implements AppLogger {
   final bool _isCrashlyticsEnabled = AppEnv.features.isCrashlyticsEnabled;
 

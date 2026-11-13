@@ -1,0 +1,2 @@
+# Temporary exceptions to the 300-line rule: "<path> <max lines>  # task that removes it".
+# A file may not grow past its number, and an entry must be removed once the file fits.

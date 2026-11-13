@@ -6,9 +6,6 @@ sealed class SessionEvent {}
 /// Emitted when the user's session has expired (401 from a non-auth endpoint).
 class SessionExpired extends SessionEvent {}
 
-/// Emitted when the user explicitly logs out.
-class SessionLoggedOut extends SessionEvent {}
-
 /// A singleton event bus for broadcasting session-related events.
 ///
 /// Use [SessionEventBus.instance] to access the singleton.

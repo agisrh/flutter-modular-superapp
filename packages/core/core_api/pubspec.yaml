@@ -1,10 +1,10 @@
 name: core_api
-description: core_api package for SuperApp
+description: core_api package for Super App
 version: 0.0.1
 publish_to: none
 
 environment:
-  sdk: '>=3.0.0 <4.0.0'
+  sdk: '>=3.6.0 <4.0.0'
 
 dependencies:
   firebase_core: ^4.6.0
@@ -20,7 +20,8 @@ dependencies:
     path: ../core_config
   core_storage:
     path: ../core_storage
-  dio_api_services: ^1.2.0
+  dio: ^5.4.3+1
+  tecta_inspector: ^0.0.4
   firebase_messaging: ^16.1.3
   firebase_crashlytics: ^5.1.0
 

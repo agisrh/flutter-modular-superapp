@@ -1,0 +1,10 @@
+name: size_check
+description: Fails when a source, template or document file is longer than the agreed limit.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: '>=3.6.0 <4.0.0'
+
+dev_dependencies:
+  test: ^1.25.0

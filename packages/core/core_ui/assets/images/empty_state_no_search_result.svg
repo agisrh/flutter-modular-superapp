@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 176" fill="none">
+  <defs>
+    <linearGradient id="sheetGrad" x1="66" y1="32" x2="178" y2="136" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EDF2F7" />
+      <stop offset="100%" stop-color="#DEE6EE" />
+    </linearGradient>
+  </defs>
+
+  <!-- Floating Minimal Accents -->
+  <circle cx="48" cy="40" r="5" stroke="#C4CFD9" stroke-width="2" />
+  <path d="M122 18V26M118 22H126" stroke="#CFD8E1" stroke-width="1.8" stroke-linecap="round" />
+  <circle cx="196" cy="30" r="5" stroke="#C4CFD9" stroke-width="2" />
+  <circle cx="38" cy="90" r="3.5" fill="#BAC6D2" />
+  <path d="M222 68V76M218 72H226" stroke="#CFD8E1" stroke-width="1.8" stroke-linecap="round" />
+  <path d="M50 128V136M46 132H54" stroke="#CFD8E1" stroke-width="1.8" stroke-linecap="round" />
+  <circle cx="212" cy="118" r="4" fill="#BAC6D2" />
+
+  <!-- Back List Document -->
+  <rect x="66" y="34" width="112" height="100" rx="14" fill="url(#sheetGrad)" />
+  <circle cx="88" cy="58" r="4.5" fill="#C4CFD9" />
+  <rect x="99" y="55.5" width="54" height="5" rx="2.5" fill="#C4CFD9" />
+  <circle cx="88" cy="77" r="4.5" fill="#CED8E2" />
+  <rect x="99" y="74.5" width="44" height="5" rx="2.5" fill="#CED8E2" />
+  <circle cx="88" cy="96" r="4.5" fill="#CED8E2" />
+  <rect x="99" y="93.5" width="32" height="5" rx="2.5" fill="#CED8E2" />
+
+  <!-- Foreground Magnifying Glass Shadow -->
+  <circle cx="154" cy="100" r="32" fill="#64748B" fill-opacity="0.06" />
+  <circle cx="154" cy="99" r="29" fill="#64748B" fill-opacity="0.06" />
+
+  <!-- Magnifying Glass Handle -->
+  <path d="M174 118L194 138" stroke="#2563EB" stroke-width="9" stroke-linecap="round" />
+  <path d="M175 119L193 137" stroke="#5F79EB" stroke-width="3" stroke-linecap="round" />
+
+  <!-- Magnifying Glass Lens -->
+  <circle cx="154" cy="98" r="26" fill="#FFFFFF" stroke="#2563EB" stroke-width="5" />
+  <circle cx="154" cy="98" r="21" fill="#F3F6FD" />
+  <path d="M147 91L161 105M161 91L147 105" stroke="#899EEB" stroke-width="2.6" stroke-linecap="round" />
+</svg>

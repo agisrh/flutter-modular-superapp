@@ -1,29 +1,28 @@
 name: auth
-description: auth package for SuperApp
+description: auth package for Super App
 version: 0.0.1
 publish_to: none
 
 environment:
-  sdk: '>=3.0.0 <4.0.0'
+  sdk: '>=3.6.0 <4.0.0'
 
 dependencies:
   flutter:
     sdk: flutter
+  solar_iconkit: ^2.0.0
   get_it: ^7.6.0
   injectable: ^2.4.0
   equatable: ^2.0.5
   flutter_bloc: ^8.1.0
-  dartz: ^0.10.1
   core_api:
     path: ../../core/core_api
-  kalogkit: ^0.0.3
+  core_config:
+    path: ../../core/core_config
+  core_ui:
+    path: ../../core/core_ui
   go_router: ^12.0.0
-  core_utils:
-    path: ../../core/core_utils
   core_storage:
     path: ../../core/core_storage
-  demo_mode:
-    path: ../../dev/demo_mode
   flutter_localizations:
     sdk: flutter
   intl: ^0.20.2

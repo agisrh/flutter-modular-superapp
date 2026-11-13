@@ -1,10 +1,10 @@
 name: shared_test
-description: "A shared testing package containing common mocks and helpers for SuperApp."
+description: "A shared testing package containing common mocks and helpers for Super App."
 version: 0.0.1
 publish_to: 'none'
 
 environment:
-  sdk: '>=3.1.0 <4.0.0'
+  sdk: '>=3.6.0 <4.0.0'
 
 dependencies:
   flutter:

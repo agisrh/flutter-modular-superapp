@@ -1,10 +1,10 @@
 name: core_config
-description: core_config package for SuperApp
+description: core_config package for Super App
 version: 0.0.1
 publish_to: none
 
 environment:
-  sdk: '>=3.0.0 <4.0.0'
+  sdk: '>=3.6.0 <4.0.0'
 
 dependencies:
   flutter:

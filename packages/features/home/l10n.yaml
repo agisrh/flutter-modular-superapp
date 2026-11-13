@@ -4,3 +4,4 @@ output-class: HomeLocalizations
 output-localization-file: home_localizations.dart
 nullable-metadata: false
 required-resource-attributes: false
+

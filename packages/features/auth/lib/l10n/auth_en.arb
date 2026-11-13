@@ -1,10 +1,23 @@
 {
   "@@locale": "en",
-  "loginTitle": "Welcome back to SuperApp",
+  "loginTitle": "Welcome Back",
   "loginUsernameLabel": "Username",
   "loginPasswordLabel": "Password",
   "loginPasswordHint": "Enter your password",
   "loginButton": "Login",
-  "loginEmailHint": "Enter your username",
-  "loginSubtitle": "Log in to continue to SuperApp"
+  "loginUsernameHint": "Enter your username",
+  "loginSubtitle": "Sign in to continue.",
+  "loginForgotPassword": "Forgot Password?",
+  "forgotPasswordTitle": "Forgot Password",
+  "loginErrorNoToken": "Login failed: no session was returned by the server. Please try again.",
+  "placeholderDescription": "The {title} page is under development.",
+  "@placeholderDescription": {
+    "description": "Description text for placeholder pages",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Login"
+      }
+    }
+  }
 }

@@ -7,8 +7,11 @@ import 'package:auth/src/presentation/routes/auth_routes.dart';
 import 'package:auth/src/di/injection.dart';
 import 'package:auth/l10n/auth_localizations.dart';
 
-class AuthModule implements FeatureModule {
-  AuthModule();
+class AuthModule extends FeatureModule {
+  /// [getIt] defaults to the global locator; tests pass their own instance.
+  AuthModule({GetIt? getIt}) : _getIt = getIt ?? GetIt.instance;
+
+  final GetIt _getIt;
 
   @override
   List<RouteBase> get routes => AuthRoutes.routes;
@@ -20,21 +23,16 @@ class AuthModule implements FeatureModule {
 
   @override
   String? redirect(BuildContext context, GoRouterState state) {
-    final storage = GetIt.instance<AppStorage>();
+    final storage = _getIt<AppStorage>();
     final bool loggedIn = storage.accessToken.isNotEmpty;
     final bool onLoginPage = state.matchedLocation == AuthRoutes.login;
-    final bool onOnboardingPage = state.matchedLocation == AuthRoutes.onboarding;
-
+    final bool onForgotPasswordPage = state.matchedLocation == AuthRoutes.forgotPassword;
     if (!loggedIn) {
-      if (!storage.hasSeenOnboarding) {
-        if (!onOnboardingPage) {
-          return AuthRoutes.onboarding;
-        }
-      } else {
-        if (!onLoginPage && !onOnboardingPage) {
-          return AuthRoutes.login;
-        }
+      if (!onLoginPage && !onForgotPasswordPage) {
+        return AuthRoutes.login;
       }
+    } else if (onLoginPage) {
+      return AppRoutes.home;
     }
     return null;
   }

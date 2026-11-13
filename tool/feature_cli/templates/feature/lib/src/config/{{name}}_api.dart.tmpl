@@ -1,0 +1,8 @@
+import 'package:core_config/core_config.dart';
+
+const {{name}}Api = ApiServiceSpec(
+  name: '{{name}}',
+  baseUrlOverride: String.fromEnvironment('{{NAME}}_BASE_URL'),
+  baseUrls: {{api_base_urls}},
+  auth: {{api_auth_spec}},
+);

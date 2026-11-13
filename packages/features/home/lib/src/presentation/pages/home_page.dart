@@ -1,66 +1,96 @@
-import 'package:auth/auth.dart';
-import 'package:get_it/get_it.dart';
-import 'package:kalogkit/kalogkit.dart';
+import 'package:core_ui/core_ui.dart';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
 import 'package:home/src/l10n/home_l10n_extension.dart';
+import 'package:home/src/presentation/bloc/home_menu/home_menu_bloc.dart';
+import 'package:home/src/presentation/widgets/home_app_bar.dart';
+import 'package:home/src/presentation/widgets/home_menu_content.dart';
+import 'package:home/src/presentation/widgets/home_bottom_bar.dart';
+import 'package:home/src/presentation/widgets/home_device_health_card.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.homeL10n;
+    return BlocProvider<HomeMenuBloc>(
+      create: (_) => GetIt.I<HomeMenuBloc>()..add(const HomeMenuRequested()),
+      child: const _HomeView(),
+    );
+  }
+}
+
+class _HomeView extends StatefulWidget {
+  const _HomeView();
+
+  @override
+  State<_HomeView> createState() => _HomeViewState();
+}
+
+class _HomeViewState extends State<_HomeView> {
+  int _currentIndex = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final activeIndex = _currentIndex.clamp(0, 2);
+
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.homeTitle),
-        backgroundColor: KalogkitColors.primaryMain,
-        foregroundColor: KalogkitColors.white,
-        actions: [
-          IconButton(
-            icon: const Icon(SolarLinearIcons.logout),
-            onPressed: () async {
-              // Handle Logout logic
-              await GetIt.I<AuthRepository>().logout();
-              if (context.mounted) {
-                context.go('/login');
-              }
-            },
+      backgroundColor: AppColors.surface.canvas,
+      appBar: HomeAppBar(
+        onNotificationTap: () => AppSnackbar.show(
+          context,
+          variant: AppSnackbarVariant.info,
+          message: l10n.homeOpenNotificationsMessage,
+        ),
+      ),
+      body: IndexedStack(
+        index: activeIndex,
+        children: [
+          const _OverviewTab(),
+          AppEmptyState(
+            variant: AppEmptyStateVariant.maintenance,
+            title: l10n.homeTabActivity,
+            description: l10n.homeFeatureComingSoonDescription,
+          ),
+          AppEmptyState(
+            variant: AppEmptyStateVariant.maintenance,
+            title: l10n.homeTabAccount,
+            description: l10n.homeFeatureComingSoonDescription,
           ),
         ],
       ),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              SolarLinearIcons.widget,
-              size: 64,
-              color: KalogkitColors.primaryMain,
+      bottomNavigationBar: HomeBottomBar(
+        currentIndex: activeIndex,
+        onTap: (index) => setState(() => _currentIndex = index),
+      ),
+    );
+  }
+}
+
+/// First tab: the device health card above the app menu.
+class _OverviewTab extends StatelessWidget {
+  const _OverviewTab();
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          HomeDeviceHealthCard(
+            isGpsEnabled: false,
+            onTap: () => AppSnackbar.show(
+              context,
+              variant: AppSnackbarVariant.success,
+              message: context.l10n.homeDeviceReadyMessage,
             ),
-            const SizedBox(height: 24),
-            Text(
-              l10n.homeTitle,
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-            const SizedBox(height: 5),
-            Text(
-              l10n.homeWelcome,
-              style: const TextStyle(color: KalogkitColors.grey600),
-            ),
-            const SizedBox(height: 32),
-            KalogkitButton(
-              label: 'Buka Revenue',
-              onPressed: () => context.go('/dashboard'),
-            ),
-            const SizedBox(height: 16),
-            KalogkitButton(
-              label: 'Buka ESS',
-              variant: KalogkitButtonVariant.outlined,
-              onPressed: () => context.go('/ess'),
-            ),
-          ],
-        ),
+          ),
+          const SizedBox(height: 24),
+          const HomeMenuContent(),
+        ],
       ),
     );
   }

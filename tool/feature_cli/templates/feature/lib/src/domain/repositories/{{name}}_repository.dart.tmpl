@@ -1,0 +1,6 @@
+import 'package:core_api/core_api.dart';
+import 'package:{{name}}/src/domain/entities/{{name}}_item_entity.dart';
+
+abstract class {{Name}}Repository {
+  Future<Either<Failure, List<{{Name}}ItemEntity>>> getItems();
+}

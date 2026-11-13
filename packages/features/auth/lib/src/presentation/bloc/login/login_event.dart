@@ -34,3 +34,8 @@ class LoginSubmitted extends LoginEvent {
 class LoginStatusReset extends LoginEvent {
   const LoginStatusReset();
 }
+
+/// Dispatched when the user toggles password visibility.
+class LoginPasswordVisibilityToggled extends LoginEvent {
+  const LoginPasswordVisibilityToggled();
+}

@@ -6,9 +6,9 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 
 import '../services/notification_service.dart';
-import 'firebase_options_staging.dart' as stg_options;
 import 'firebase_options_production.dart' as prd_options;
 import 'firebase_options_development.dart' as dev_options;
+import 'firebase_options_staging.dart' as stg_options;
 
 @lazySingleton
 class FirebaseInitializer {

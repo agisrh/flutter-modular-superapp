@@ -1,0 +1,36 @@
+import 'package:core_api/core_api.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:{{name}}/src/data/models/{{name}}_item_model.dart';
+import 'package:{{name}}/src/data/repositories/{{name}}_repository_impl.dart';
+
+import '../helpers/{{name}}_mocks.dart';
+
+void main() {
+  late Mock{{Name}}RemoteDataSource remoteDataSource;
+  late {{Name}}RepositoryImpl repository;
+
+  setUp(() {
+    remoteDataSource = Mock{{Name}}RemoteDataSource();
+    repository = {{Name}}RepositoryImpl(remoteDataSource);
+  });
+
+  test('returns Right when remote data source succeeds', () async {
+    const items = [{{Name}}ItemModel(id: '1', name: 'Item 1')];
+    when(() => remoteDataSource.getItems()).thenAnswer((_) async => items);
+
+    final result = await repository.getItems();
+
+    expect(result, const Right(items));
+    verify(() => remoteDataSource.getItems()).called(1);
+  });
+
+  test('returns Left failure when remote data source throws exception', () async {
+    when(() => remoteDataSource.getItems())
+        .thenThrow(Exception('Server error'));
+
+    final result = await repository.getItems();
+
+    expect(result.isLeft(), isTrue);
+  });
+}

@@ -1,0 +1,16 @@
+{
+  "tokenType": "Bearer",
+  "accessToken": "demo-access-demo-1",
+  "refreshToken": "demo-refresh-demo-1",
+  "expiresIn": 3600,
+  "user": {
+    "id": "usr-demo",
+    "username": "demo",
+    "fullName": "Budi Santoso",
+    "email": "budi.santoso@example.test",
+    "role": "USER",
+    "branchCode": "MAIN",
+    "branchName": "Main Branch",
+    "avatarUrl": null
+  }
+}

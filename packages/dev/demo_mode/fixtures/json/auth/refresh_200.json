@@ -1,0 +1,6 @@
+{
+  "tokenType": "Bearer",
+  "accessToken": "demo-access-demo-2",
+  "refreshToken": "demo-refresh-demo-2",
+  "expiresIn": 3600
+}
