@@ -1,10 +1,14 @@
 {
   "@@locale": "id",
-  "loginTitle": "Selamat datang kembali",
-  "loginUsernameLabel": "Nama Pengguna",
+  "loginTitle": "Selamat Datang",
+  "loginUsernameLabel": "Username",
   "loginPasswordLabel": "Kata Sandi",
   "loginPasswordHint": "Masukkan kata sandi Anda",
   "loginButton": "Masuk",
-  "loginEmailHint": "Masukkan nama pengguna Anda",
-  "loginSubtitle": "Masuk untuk melanjutkan ke SuperApp"
+  "loginUsernameHint": "Masukkan username Anda",
+  "loginSubtitle": "Masuk untuk melanjutkan.",
+  "loginForgotPassword": "Lupa Kata Sandi?",
+  "forgotPasswordTitle": "Lupa Kata Sandi",
+  "loginErrorNoToken": "Login gagal: sesi tidak diterima dari server. Silakan coba lagi.",
+  "placeholderDescription": "Halaman {title} sedang dalam pengembangan."
 }

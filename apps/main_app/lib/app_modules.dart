@@ -1,8 +1,8 @@
 import 'package:auth/auth.dart';
 import 'package:core_config/core_config.dart';
 import 'package:home/home.dart';
-import 'package:ess/ess.dart';
-import 'package:dashboard/dashboard.dart';
+// feature-registry:imports begin
+// feature-registry:imports end
 
 /// The single source of truth for which features are active in this app.
 ///
@@ -10,9 +10,9 @@ import 'package:dashboard/dashboard.dart';
 /// Core modules should be first, then feature modules.
 List<FeatureModule> buildAppModules() {
   return [
-    AuthModule(),   // Auth feature: routes, redirect, translations
-    HomeModule(),   // Home feature: routes, translations
-    EssModule(),    // ESS feature: routes
-    DashboardModule(), // Dashboard feature: routes
+    AuthModule(), // Auth feature: routes, redirect, translations
+    HomeModule(), // Home feature: dashboard routes & translations
+    // feature-registry:modules begin
+    // feature-registry:modules end
   ];
 }

@@ -1,0 +1,52 @@
+import 'package:demo_mode/src/core/demo_envelope.dart';
+import 'package:demo_mode/src/core/demo_json_loader.dart';
+import 'package:demo_mode/src/core/demo_session_state.dart';
+import 'package:demo_mode/src/core/mock_api_registry.dart';
+
+class {{Name}}MockHandlers {
+  {{Name}}MockHandlers(this._session, this._loader);
+
+  // ignore: unused_field
+  final DemoSessionState _session;
+  final DemoJsonLoader _loader;
+
+  List<MockApiRoute> get routes => [
+        MockApiRoute(
+          method: 'GET',
+          path: 'api/v1/{{name}}/items',
+          handler: _handleGetItems,
+        ),
+      ];
+
+  Future<MockApiResponse> _handleGetItems(MockApiRequest request) async {
+    final scenario = request.queryParameters['scenario'];
+    if (scenario == 'error') {
+      return DemoEnvelope.error(
+        statusCode: 500,
+        code: 'SERVICE_UNAVAILABLE',
+        message: 'Service unavailable.',
+        meta: const {
+          'requestId': 'demo-{{name}}-003',
+        },
+      );
+    }
+    if (scenario == 'empty') {
+      final payload = await _loader.load('{{name}}/items_200_empty.json');
+      return DemoEnvelope.ok(
+        payload,
+        message: 'No items.',
+        meta: const {
+          'requestId': 'demo-{{name}}-002',
+        },
+      );
+    }
+    final payload = await _loader.load('{{name}}/items_200.json');
+    return DemoEnvelope.ok(
+      payload,
+      message: 'Items loaded.',
+      meta: const {
+        'requestId': 'demo-{{name}}-001',
+      },
+    );
+  }
+}

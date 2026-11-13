@@ -101,7 +101,7 @@ abstract class AuthLocalizations {
   /// No description provided for @loginTitle.
   ///
   /// In en, this message translates to:
-  /// **'Welcome back to SuperApp'**
+  /// **'Welcome Back'**
   String get loginTitle;
 
   /// No description provided for @loginUsernameLabel.
@@ -128,17 +128,41 @@ abstract class AuthLocalizations {
   /// **'Login'**
   String get loginButton;
 
-  /// No description provided for @loginEmailHint.
+  /// No description provided for @loginUsernameHint.
   ///
   /// In en, this message translates to:
   /// **'Enter your username'**
-  String get loginEmailHint;
+  String get loginUsernameHint;
 
   /// No description provided for @loginSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Log in to continue to SuperApp'**
+  /// **'Sign in to continue.'**
   String get loginSubtitle;
+
+  /// No description provided for @loginForgotPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot Password?'**
+  String get loginForgotPassword;
+
+  /// No description provided for @forgotPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot Password'**
+  String get forgotPasswordTitle;
+
+  /// No description provided for @loginErrorNoToken.
+  ///
+  /// In en, this message translates to:
+  /// **'Login failed: no session was returned by the server. Please try again.'**
+  String get loginErrorNoToken;
+
+  /// Description text for placeholder pages
+  ///
+  /// In en, this message translates to:
+  /// **'The {title} page is under development.'**
+  String placeholderDescription(String title);
 }
 
 class _AuthLocalizationsDelegate

@@ -1,0 +1,28 @@
+part of '{{name}}_bloc.dart';
+
+class {{Name}}State extends Equatable {
+  const {{Name}}State({
+    this.status = const InitialStatus(),
+    this.items = const [],
+    this.errorMessage,
+  });
+
+  final SubmissionStatus status;
+  final List<{{Name}}ItemEntity> items;
+  final String? errorMessage;
+
+  {{Name}}State copyWith({
+    SubmissionStatus? status,
+    List<{{Name}}ItemEntity>? items,
+    String? errorMessage,
+  }) {
+    return {{Name}}State(
+      status: status ?? this.status,
+      items: items ?? this.items,
+      errorMessage: errorMessage ?? this.errorMessage,
+    );
+  }
+
+  @override
+  List<Object?> get props => [status, items, errorMessage];
+}

@@ -1,0 +1,29 @@
+import 'package:demo_mode/src/core/demo_json_loader.dart';
+import 'package:demo_mode/src/core/demo_module.dart';
+import 'package:demo_mode/src/core/demo_session_state.dart';
+import 'package:demo_mode/src/core/mock_api_registry.dart';
+import 'package:demo_mode/src/modules/{{name}}/{{name}}_json_fixtures.dart';
+import 'package:demo_mode/src/modules/{{name}}/{{name}}_mock_handlers.dart';
+import 'package:get_it/get_it.dart';
+import 'package:{{name}}/{{name}}.dart';
+
+class {{Name}}DemoModule extends DemoModule {
+  const {{Name}}DemoModule();
+
+  @override
+  String get name => '{{name}}';
+
+  @override
+  Map<String, String> get fixtures => {{name}}JsonFixtures;
+
+  @override
+  List<MockApiRoute> routes(DemoSessionState session, DemoJsonLoader loader) =>
+      {{Name}}MockHandlers(session, loader).routes;
+{{demo_permissions}}
+  @override
+  void seed(GetIt getIt) {
+    if (getIt.isRegistered<{{Name}}Config>()) {
+      getIt<{{Name}}Config>().demoValue = 'demo_{{name}}';
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "id": "usr-demo",
+  "username": "demo",
+  "fullName": "Budi Santoso",
+  "email": "budi.santoso@example.test",
+  "role": "USER",
+  "branchCode": "MAIN",
+  "branchName": "Main Branch",
+  "avatarUrl": null
+}

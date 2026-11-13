@@ -1,0 +1,27 @@
+import 'package:core_api/core_api.dart';
+import 'package:injectable/injectable.dart';
+import 'package:{{name}}/src/data/models/{{name}}_item_model.dart';
+
+abstract class {{Name}}RemoteDataSource {
+  Future<List<{{Name}}ItemModel>> getItems();
+}
+
+@LazySingleton(as: {{Name}}RemoteDataSource)
+class {{Name}}RemoteDataSourceImpl implements {{Name}}RemoteDataSource {
+  {{Name}}RemoteDataSourceImpl({{api_client_injection}}this._api);
+
+  final CoreApiService _api;
+
+  @override
+  Future<List<{{Name}}ItemModel>> getItems() async {
+    final response = await _api.call(
+      'api/v1/{{name}}/items',
+      method: MethodRequest.GET,
+    );
+    final data = ApiResponse.unwrapMap(response.data);
+    final items = data['items'] as List<dynamic>? ?? const [];
+    return items
+        .map((e) => {{Name}}ItemModel.fromJson(Map<String, dynamic>.from(e as Map)))
+        .toList();
+  }
+}

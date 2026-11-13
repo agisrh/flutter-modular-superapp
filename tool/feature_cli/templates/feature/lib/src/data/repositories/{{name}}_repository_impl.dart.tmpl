@@ -1,0 +1,22 @@
+import 'package:core_api/core_api.dart';
+import 'package:injectable/injectable.dart';
+import 'package:{{name}}/src/data/datasources/{{name}}_remote_datasource.dart';
+import 'package:{{name}}/src/domain/entities/{{name}}_item_entity.dart';
+import 'package:{{name}}/src/domain/repositories/{{name}}_repository.dart';
+
+@LazySingleton(as: {{Name}}Repository)
+class {{Name}}RepositoryImpl implements {{Name}}Repository {
+  {{Name}}RepositoryImpl(this._remote);
+
+  final {{Name}}RemoteDataSource _remote;
+
+  @override
+  Future<Either<Failure, List<{{Name}}ItemEntity>>> getItems() async {
+    try {
+      final items = await _remote.getItems();
+      return Right(items);
+    } catch (e) {
+      return ErrorHandler.handle(e);
+    }
+  }
+}

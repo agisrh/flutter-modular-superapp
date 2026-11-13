@@ -1,0 +1,57 @@
+import 'package:core_api/core_api.dart';
+import 'package:core_ui/core_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:{{name}}/src/l10n/{{name}}_l10n_extension.dart';
+import 'package:{{name}}/src/presentation/bloc/{{name}}_bloc.dart';
+
+class {{Name}}Page extends StatelessWidget {
+  const {{Name}}Page({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.{{name}}L10n;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.{{name}}Title),
+      ),
+      body: BlocBuilder<{{Name}}Bloc, {{Name}}State>(
+        builder: (context, state) {
+          if (state.status is SubmittingStatus) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          if (state.status is SubmissionFailure) {
+            return Center(
+              child: AppEmptyState(
+                title: l10n.{{name}}Error,
+                description: state.errorMessage ?? '',
+              ),
+            );
+          }
+
+          if (state.items.isEmpty) {
+            return Center(
+              child: AppEmptyState(
+                title: l10n.{{name}}Empty,
+                description: '',
+              ),
+            );
+          }
+
+          return ListView.builder(
+            itemCount: state.items.length,
+            itemBuilder: (context, index) {
+              final item = state.items[index];
+              return ListTile(
+                title: Text(item.name),
+                subtitle: Text(item.id),
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+}

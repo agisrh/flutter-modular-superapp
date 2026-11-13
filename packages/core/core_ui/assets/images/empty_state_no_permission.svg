@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 176" fill="none">
+  <defs>
+    <linearGradient id="shieldGrad" x1="70" y1="32" x2="152" y2="136" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F2E7F7" />
+      <stop offset="100%" stop-color="#E4D2EE" />
+    </linearGradient>
+  </defs>
+
+  <!-- Floating Minimal Accents -->
+  <circle cx="48" cy="40" r="5" stroke="#C4CFD9" stroke-width="2" />
+  <path d="M122 18V26M118 22H126" stroke="#CFD8E1" stroke-width="1.8" stroke-linecap="round" />
+  <circle cx="196" cy="30" r="5" stroke="#C4CFD9" stroke-width="2" />
+  <circle cx="38" cy="92" r="3.5" fill="#BAC6D2" />
+  <path d="M222 66V74M218 70H226" stroke="#CFD8E1" stroke-width="1.8" stroke-linecap="round" />
+  <path d="M50 128V136M46 132H54" stroke="#CFD8E1" stroke-width="1.8" stroke-linecap="round" />
+  <circle cx="212" cy="120" r="4" fill="#BAC6D2" />
+
+  <!-- Back Shield Silhouette -->
+  <path d="M110 34L148 48V78C148 103 131.5 123.5 110 132C88.5 123.5 72 103 72 78V48L110 34Z" fill="url(#shieldGrad)" />
+  <path d="M110 47L136 56.5V77C136 95.5 124.5 110.5 110 117C95.5 110.5 84 95.5 84 77V56.5L110 47Z" stroke="#FFFFFF" stroke-opacity="0.65" stroke-width="2" />
+
+  <!-- Padlock Shackle -->
+  <path d="M132 82V69C132 58.5 140 51 150 51C160 51 168 58.5 168 69V82" stroke="#8E3FA8" stroke-width="6.5" stroke-linecap="round" />
+
+  <!-- Padlock Body Shadow -->
+  <rect x="112" y="80" width="76" height="60" rx="16" fill="#64748B" fill-opacity="0.05" />
+  <rect x="115" y="81" width="70" height="56" rx="15" fill="#64748B" fill-opacity="0.06" />
+
+  <!-- Padlock White Body -->
+  <rect x="117" y="79" width="66" height="54" rx="14" fill="#FFFFFF" stroke="#EADBF1" stroke-width="1.5" />
+  <circle cx="150" cy="106" r="14" fill="#F3E8F7" />
+  <circle cx="150" cy="102.5" r="4" fill="#8E3FA8" />
+  <path d="M147.8 105H152.2L153.2 114H146.8L147.8 105Z" fill="#8E3FA8" />
+</svg>

@@ -1,0 +1,12 @@
+import 'package:mocktail/mocktail.dart';
+import 'package:{{name}}/src/data/datasources/{{name}}_remote_datasource.dart';
+import 'package:{{name}}/src/domain/repositories/{{name}}_repository.dart';
+import 'package:{{name}}/src/domain/usecases/get_{{name}}_items_usecase.dart';
+
+class Mock{{Name}}Repository extends Mock implements {{Name}}Repository {}
+
+class Mock{{Name}}RemoteDataSource extends Mock
+    implements {{Name}}RemoteDataSource {}
+
+class MockGet{{Name}}ItemsUseCase extends Mock
+    implements Get{{Name}}ItemsUseCase {}

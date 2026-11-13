@@ -15,7 +15,7 @@ void main() async {
 
   runApp(
     AppConfig(
-      appName: 'SuperApp',
+      appName: 'Super App',
       flavor: Flavor.production,
       debugTag: false,
       child: SuperApp(modules: modules),

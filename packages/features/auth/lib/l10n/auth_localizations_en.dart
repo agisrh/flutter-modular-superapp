@@ -9,7 +9,7 @@ class AuthLocalizationsEn extends AuthLocalizations {
   AuthLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get loginTitle => 'Welcome back to SuperApp';
+  String get loginTitle => 'Welcome Back';
 
   @override
   String get loginUsernameLabel => 'Username';
@@ -24,8 +24,23 @@ class AuthLocalizationsEn extends AuthLocalizations {
   String get loginButton => 'Login';
 
   @override
-  String get loginEmailHint => 'Enter your username';
+  String get loginUsernameHint => 'Enter your username';
 
   @override
-  String get loginSubtitle => 'Log in to continue to SuperApp';
+  String get loginSubtitle => 'Sign in to continue.';
+
+  @override
+  String get loginForgotPassword => 'Forgot Password?';
+
+  @override
+  String get forgotPasswordTitle => 'Forgot Password';
+
+  @override
+  String get loginErrorNoToken =>
+      'Login failed: no session was returned by the server. Please try again.';
+
+  @override
+  String placeholderDescription(String title) {
+    return 'The $title page is under development.';
+  }
 }

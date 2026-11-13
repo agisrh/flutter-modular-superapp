@@ -1,0 +1,38 @@
+name: {{name}}
+description: {{name}} package for Super App
+version: 0.0.1
+publish_to: none
+
+environment:
+  sdk: '>=3.6.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  solar_iconkit: ^2.0.0
+  get_it: ^7.6.0
+  injectable: ^2.4.0
+  equatable: ^2.0.5
+  flutter_bloc: ^8.1.0
+  go_router: ^12.0.0
+  intl: ^0.20.2
+  core_api:
+    path: ../../core/core_api
+  core_config:
+    path: ../../core/core_config
+  core_ui:
+    path: ../../core/core_ui
+
+flutter:
+  generate: true
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^2.0.0
+  injectable_generator: ^2.6.0
+  build_runner: ^2.4.0
+  shared_test:
+    path: ../../shared/shared_test

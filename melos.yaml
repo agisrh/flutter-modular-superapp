@@ -1,21 +1,166 @@
-name: super_app
+name: superapp
 packages:
   - apps/*
   - packages/**
-  - ../kalogkit
 
-
+# All scripts below run as:  dart run melos run <script>
+# (or `melos run <script>` if Melos is activated globally).
+# Run `dart run melos run` without a name to pick a script from a list.
 scripts:
+  # ------------------------------------------------------------------
+  # Setup & Maintenance
+  # ------------------------------------------------------------------
+  bootstrap:
+    run: dart run melos bootstrap
+    description: Bootstrap all packages — get dependencies and link local packages.
+
+  setup:
+    run: >-
+      dart run melos run bootstrap
+      && dart pub get --directory tool/feature_cli
+      && dart run melos run gen:all
+      && dart run tool/feature_cli/bin/feature.dart doctor
+    description: First-time setup after cloning or switching branches — bootstrap, generate all code, then check the toolchain and git-ignored local files.
+
+  doctor:
+    run: dart pub get --directory tool/feature_cli && dart run tool/feature_cli/bin/feature.dart doctor
+    description: Check the toolchain, generated DI code and git-ignored local files (firebase options, run configs).
+
+  clean:
+    run: dart run melos exec -c 5 -- "flutter clean"
+    description: Run flutter clean on all packages to remove build artifacts.
+
+  clean:all:
+    run: dart run melos run clean && dart run melos run bootstrap
+    description: Clean all packages, then bootstrap again. Use when the build is in a broken state.
+
+  deps:outdated:
+    run: dart run melos exec -c 1 -- "flutter pub outdated"
+    description: Show outdated dependencies in every package (read-only).
+
+  deps:upgrade:
+    run: dart run melos exec -c 1 -- "flutter pub upgrade"
+    description: Upgrade dependencies within version constraints in every package. Rewrites pubspec.lock files.
+
+  ios:pods:
+    run: cd apps/main_app/ios && pod install --repo-update
+    description: Reinstall iOS CocoaPods dependencies. Use when the iOS build fails after a dependency change.
+
   # ------------------------------------------------------------------
   # Code Generation
   # ------------------------------------------------------------------
   gen:
-    run: dart run melos exec -c 1 -- "dart run build_runner build --delete-conflicting-outputs"
+    run: dart run melos exec -c 1 --depends-on=build_runner -- "dart run build_runner build --delete-conflicting-outputs"
     description: Run build_runner on all packages (generates DI config, freezed, json_serializable, etc).
 
   gen:watch:
-    run: dart run melos exec -c 1 -- "dart run build_runner watch --delete-conflicting-outputs"
+    run: dart run melos exec -c 1 --depends-on=build_runner -- "dart run build_runner watch --delete-conflicting-outputs"
     description: Watch and re-run build_runner on file changes. Useful during active development.
+
+  gen:l10n:
+    run: dart run melos exec -c 1 -- "flutter gen-l10n"
+    description: Regenerate localization classes from .arb files in every package that has an l10n.yaml.
+    packageFilters:
+      fileExists:
+        - l10n.yaml
+
+  gen:all:
+    run: dart run melos run gen:l10n && dart run melos run gen
+    description: Regenerate localizations, then DI/json code, across all packages.
+
+  gen:icons:
+    run: >-
+      cd apps/main_app
+      && dart run flutter_launcher_icons -f flutter_launcher_icons-development.yaml
+      && dart run flutter_launcher_icons -f flutter_launcher_icons-staging.yaml
+      && dart run flutter_launcher_icons -f flutter_launcher_icons-production.yaml
+    description: Regenerate launcher icons for the development, staging and production flavors.
+
+  # ------------------------------------------------------------------
+  # Run the app (needs apps/main_app/configs/<flavor>.json, see example.json)
+  # ------------------------------------------------------------------
+  dev:
+    run: >-
+      cd apps/main_app
+      && flutter run
+      --flavor development
+      --dart-define-from-file=configs/development.json
+      --dart-define=FLAVOR=development
+      -t lib/entries/main_dev.dart
+    description: Run the app on the connected device with the development flavor (debug).
+
+  stg:
+    run: >-
+      cd apps/main_app
+      && flutter run
+      --flavor staging
+      --dart-define-from-file=configs/staging.json
+      --dart-define=FLAVOR=staging
+      -t lib/entries/main_stg.dart
+    description: Run the app on the connected device with the staging flavor (debug).
+
+  prd:
+    run: >-
+      cd apps/main_app
+      && flutter run
+      --flavor production
+      --dart-define-from-file=configs/production.json
+      --dart-define=FLAVOR=production
+      -t lib/entries/main_prd.dart
+    description: Run the app on the connected device with the production flavor (debug).
+
+  # ------------------------------------------------------------------
+  # Build (outputs go to apps/main_app/build/)
+  # ------------------------------------------------------------------
+  build:apk:dev:
+    run: >-
+      cd apps/main_app
+      && flutter build apk
+      --flavor development
+      --dart-define-from-file=configs/development.json
+      --dart-define=FLAVOR=development
+      -t lib/entries/main_dev.dart
+    description: Build a development-flavor APK.
+
+  build:apk:stg:
+    run: >-
+      cd apps/main_app
+      && flutter build apk
+      --flavor staging
+      --dart-define-from-file=configs/staging.json
+      --dart-define=FLAVOR=staging
+      -t lib/entries/main_stg.dart
+    description: Build a staging-flavor APK.
+
+  build:apk:prd:
+    run: >-
+      cd apps/main_app
+      && flutter build apk
+      --flavor production
+      --dart-define-from-file=configs/production.json
+      --dart-define=FLAVOR=production
+      -t lib/entries/main_prd.dart
+    description: Build a production-flavor APK.
+
+  build:aab:prd:
+    run: >-
+      cd apps/main_app
+      && flutter build appbundle
+      --flavor production
+      --dart-define-from-file=configs/production.json
+      --dart-define=FLAVOR=production
+      -t lib/entries/main_prd.dart
+    description: Build a production-flavor Android App Bundle for the Play Store. Needs release signing configured locally.
+
+  build:ipa:prd:
+    run: >-
+      cd apps/main_app
+      && flutter build ipa
+      --flavor production
+      --dart-define-from-file=configs/production.json
+      --dart-define=FLAVOR=production
+      -t lib/entries/main_prd.dart
+    description: Build a production-flavor iOS archive (.ipa). macOS only; needs signing configured in Xcode.
 
   # ------------------------------------------------------------------
   # Testing
@@ -49,18 +194,27 @@ scripts:
     run: dart run melos exec -c 5 -- "dart format ."
     description: Auto-format all Dart files across all packages.
 
-  # ------------------------------------------------------------------
-  # Maintenance
-  # ------------------------------------------------------------------
-  clean:
-    run: dart run melos exec -c 5 -- "flutter clean"
-    description: Run flutter clean on all packages to remove build artifacts.
+  fix:
+    run: dart run melos exec -c 5 -- "dart fix --apply"
+    description: Apply automated lint fixes (dart fix) in all packages. Review the diff afterwards.
 
-  bootstrap:
-    run: dart run melos bootstrap
-    description: Bootstrap all packages — get dependencies and link local packages.
+  check:size:
+    run: dart run tool/size_check/bin/size_check.dart
+    description: Fails when a source, template or Markdown file is over 300 lines (temporary exceptions live in tool/size_check/allowlist.txt).
 
   check:
-    run: dart run melos run lint && dart run melos run format && dart run melos run test
-    description: "Full CI check: lint → format → test. Run this before pushing code."
+    run: dart run melos run lint && dart run melos run format && dart run melos run check:size && dart run melos run test
+    description: "Full CI check: lint → format → size → test. Run this before pushing code."
+
+  # ------------------------------------------------------------------
+  # Feature Management
+  # ------------------------------------------------------------------
+  feature:add:
+    run: dart pub get --directory tool/feature_cli && dart run tool/feature_cli/bin/feature.dart add
+    description: Scaffold a new feature module and register it across the app and demo mode.
+
+  feature:remove:
+    run: dart pub get --directory tool/feature_cli && dart run tool/feature_cli/bin/feature.dart remove
+    description: Remove a feature module and its registrations cleanly.
+
 sdkPath: apps/main_app/.fvm/flutter_sdk

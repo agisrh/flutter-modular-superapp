@@ -1,0 +1,61 @@
+import 'package:demo_mode/demo_mode.dart';
+import 'package:dio/dio.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  group('{{Name}}MockHandlers', () {
+    late DemoSessionState session;
+    late MockApiRegistry registry;
+    late Dio dio;
+
+    setUp(() {
+      session = DemoSessionState();
+      registry = MockApiRegistry(DemoMockRoutes.all(session: session));
+      dio = Dio(BaseOptions(baseUrl: 'https://api.internal.local/'));
+      dio.interceptors.add(
+        MockApiInterceptor(
+          registry,
+          isEnabled: true,
+          defaultDelay: Duration.zero,
+        ),
+      );
+    });
+
+    test('GET api/v1/{{name}}/items returns 200 with default items', () async {
+      final response =
+          await dio.get<Map<String, dynamic>>('api/v1/{{name}}/items');
+      expect(response.statusCode, 200);
+      final body = response.data!;
+      expect(body['success'], isTrue);
+      expect((body['data']['items'] as List).length, 2);
+    });
+
+    test('GET api/v1/{{name}}/items?scenario=empty returns 200 with empty items',
+        () async {
+      final response = await dio.get<Map<String, dynamic>>(
+        'api/v1/{{name}}/items',
+        queryParameters: {'scenario': 'empty'},
+      );
+      expect(response.statusCode, 200);
+      final body = response.data!;
+      expect(body['success'], isTrue);
+      expect((body['data']['items'] as List), isEmpty);
+    });
+
+    test('GET api/v1/{{name}}/items?scenario=error returns 500 error', () async {
+      await expectLater(
+        () => dio.get<void>(
+          'api/v1/{{name}}/items',
+          queryParameters: {'scenario': 'error'},
+        ),
+        throwsA(
+          isA<DioException>().having(
+            (e) => e.response?.statusCode,
+            'statusCode',
+            500,
+          ),
+        ),
+      );
+    });
+  });
+}

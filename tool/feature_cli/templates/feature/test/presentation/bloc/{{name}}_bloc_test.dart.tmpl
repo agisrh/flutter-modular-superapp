@@ -1,0 +1,52 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:core_api/core_api.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:{{name}}/src/domain/entities/{{name}}_item_entity.dart';
+import 'package:{{name}}/src/presentation/bloc/{{name}}_bloc.dart';
+
+import '../../helpers/{{name}}_mocks.dart';
+
+void main() {
+  late MockGet{{Name}}ItemsUseCase useCase;
+
+  setUp(() {
+    useCase = MockGet{{Name}}ItemsUseCase();
+  });
+
+  blocTest<{{Name}}Bloc, {{Name}}State>(
+    'emits [SubmittingStatus, SubmissionSuccess] when items loaded',
+    build: () {
+      when(() => useCase()).thenAnswer(
+        (_) async => const Right([{{Name}}ItemEntity(id: '1', name: 'Item 1')]),
+      );
+      return {{Name}}Bloc(useCase);
+    },
+    act: (bloc) => bloc.add(const {{Name}}Requested()),
+    expect: () => [
+      const {{Name}}State(status: SubmittingStatus()),
+      const {{Name}}State(
+        status: SubmissionSuccess(),
+        items: [{{Name}}ItemEntity(id: '1', name: 'Item 1')],
+      ),
+    ],
+  );
+
+  blocTest<{{Name}}Bloc, {{Name}}State>(
+    'emits [SubmittingStatus, SubmissionFailure] when error occurs',
+    build: () {
+      when(() => useCase()).thenAnswer(
+        (_) async => const Left(ServerFailure('Failed to load')),
+      );
+      return {{Name}}Bloc(useCase);
+    },
+    act: (bloc) => bloc.add(const {{Name}}Requested()),
+    expect: () => [
+      const {{Name}}State(status: SubmittingStatus()),
+      const {{Name}}State(
+        status: SubmissionFailure('Failed to load'),
+        errorMessage: 'Failed to load',
+      ),
+    ],
+  );
+}

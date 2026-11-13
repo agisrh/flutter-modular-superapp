@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 176" fill="none">
+  <defs>
+    <linearGradient id="blueprintGrad" x1="62" y1="38" x2="180" y2="124" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EDF2FA" />
+      <stop offset="100%" stop-color="#DFE6F4" />
+    </linearGradient>
+  </defs>
+
+  <!-- Floating Minimal Accents -->
+  <circle cx="46" cy="40" r="5" stroke="#C4CFD9" stroke-width="2" />
+  <path d="M118 18V26M114 22H122" stroke="#CFD8E1" stroke-width="1.8" stroke-linecap="round" />
+  <circle cx="204" cy="28" r="5" stroke="#C4CFD9" stroke-width="2" />
+  <circle cx="36" cy="92" r="3.5" fill="#BAC6D2" />
+  <path d="M224 64V72M220 68H228" stroke="#CFD8E1" stroke-width="1.8" stroke-linecap="round" />
+  <path d="M48 128V136M44 132H52" stroke="#CFD8E1" stroke-width="1.8" stroke-linecap="round" />
+  <circle cx="212" cy="122" r="4" fill="#BAC6D2" />
+
+  <!-- Back Blueprint Card -->
+  <rect x="62" y="38" width="118" height="86" rx="14" fill="url(#blueprintGrad)" />
+  <rect x="80" y="56" width="44" height="5" rx="2.5" fill="#C4CEE0" />
+  <rect x="80" y="68" width="64" height="5" rx="2.5" fill="#CED7E6" />
+  <rect x="80" y="80" width="32" height="5" rx="2.5" fill="#CED7E6" />
+
+  <!-- Small Accent Gear (Top Right) -->
+  <g transform="translate(178 74)">
+    <rect x="-3" y="-17" width="6" height="34" rx="2.5" fill="#E8A04A" transform="rotate(22.5)" />
+    <rect x="-3" y="-17" width="6" height="34" rx="2.5" fill="#E8A04A" transform="rotate(67.5)" />
+    <rect x="-3" y="-17" width="6" height="34" rx="2.5" fill="#E8A04A" transform="rotate(112.5)" />
+    <rect x="-3" y="-17" width="6" height="34" rx="2.5" fill="#E8A04A" transform="rotate(157.5)" />
+    <circle cx="0" cy="0" r="12" fill="#E8A04A" />
+    <circle cx="0" cy="0" r="5" fill="#FFFFFF" />
+  </g>
+
+  <!-- Large Foreground White Gear Shadow -->
+  <circle cx="142" cy="102" r="29" fill="#64748B" fill-opacity="0.06" />
+
+  <!-- Large Foreground White Gear -->
+  <g transform="translate(142 100)">
+    <rect x="-5" y="-29" width="10" height="58" rx="3.5" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+    <rect x="-5" y="-29" width="10" height="58" rx="3.5" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" transform="rotate(45)" />
+    <rect x="-5" y="-29" width="10" height="58" rx="3.5" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" transform="rotate(90)" />
+    <rect x="-5" y="-29" width="10" height="58" rx="3.5" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" transform="rotate(135)" />
+    <circle cx="0" cy="0" r="21" fill="#FFFFFF" />
+    <circle cx="0" cy="0" r="13" fill="#EFF6FF" />
+    <circle cx="0" cy="0" r="7" fill="#2563EB" />
+    <circle cx="0" cy="0" r="3" fill="#FFFFFF" />
+  </g>
+</svg>

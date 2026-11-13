@@ -1,0 +1,25 @@
+/// Demo JSON fixtures for the {{Name}} module.
+const Map<String, String> {{name}}JsonFixtures = <String, String>{
+  '{{name}}/items_200.json': r'''
+{
+  "items": [
+    {
+      "id": "item-1",
+      "name": "{{Name}} Item 1"
+    },
+    {
+      "id": "item-2",
+      "name": "{{Name}} Item 2"
+    }
+  ]
+}
+''',
+  '{{name}}/items_200_empty.json': r'''
+{
+  "items": []
+}
+''',
+  '{{name}}/items_500_error.json': r'''
+{}
+''',
+};

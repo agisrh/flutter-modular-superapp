@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 176" fill="none">
+  <defs>
+    <linearGradient id="windowGrad" x1="60" y1="36" x2="196" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EDF2F7" />
+      <stop offset="100%" stop-color="#DCE4EC" />
+    </linearGradient>
+  </defs>
+
+  <!-- Floating Minimal Accents -->
+  <circle cx="46" cy="42" r="5" stroke="#C4CFD9" stroke-width="2" />
+  <path d="M116 18V26M112 22H120" stroke="#CFD8E1" stroke-width="1.8" stroke-linecap="round" />
+  <circle cx="198" cy="28" r="5" stroke="#C4CFD9" stroke-width="2" />
+  <circle cx="36" cy="92" r="3.5" fill="#BAC6D2" />
+  <path d="M222 64V72M218 68H226" stroke="#CFD8E1" stroke-width="1.8" stroke-linecap="round" />
+  <path d="M46 128V136M42 132H50" stroke="#CFD8E1" stroke-width="1.8" stroke-linecap="round" />
+  <circle cx="216" cy="122" r="4" fill="#BAC6D2" />
+
+  <!-- Back Browser / API Window -->
+  <rect x="60" y="36" width="132" height="92" rx="14" fill="url(#windowGrad)" />
+  <circle cx="76" cy="49" r="2.5" fill="#C4CFD9" />
+  <circle cx="85" cy="49" r="2.5" fill="#C4CFD9" />
+  <circle cx="94" cy="49" r="2.5" fill="#C4CFD9" />
+  <path d="M60 60H192" stroke="#D1DBE5" stroke-width="1.5" />
+  <rect x="76" y="75" width="54" height="5" rx="2.5" fill="#C4CFD9" />
+  <rect x="76" y="88" width="40" height="5" rx="2.5" fill="#CFD8E2" />
+  <rect x="76" y="101" width="32" height="5" rx="2.5" fill="#CFD8E2" />
+
+  <!-- Warning Triangle Shadow -->
+  <path d="M156 64L194 128H118L156 64Z" stroke="#64748B" stroke-opacity="0.07" stroke-width="16" stroke-linejoin="round" fill="#64748B" fill-opacity="0.06" />
+
+  <!-- Foreground White Warning Triangle -->
+  <path d="M156 65L191 126H121L156 65Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="12" stroke-linejoin="round" />
+  <path d="M156 72L185 122H127L156 72Z" fill="#FBDADB" stroke="#FBDADB" stroke-width="6" stroke-linejoin="round" />
+
+  <!-- Exclamation Mark -->
+  <path d="M156 90V106" stroke="#E5484D" stroke-width="4" stroke-linecap="round" />
+  <circle cx="156" cy="114.5" r="2.4" fill="#E5484D" />
+</svg>

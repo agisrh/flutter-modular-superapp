@@ -1,0 +1,36 @@
+import 'package:core_api/core_api.dart';
+import 'package:equatable/equatable.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:injectable/injectable.dart';
+import 'package:{{name}}/src/domain/entities/{{name}}_item_entity.dart';
+import 'package:{{name}}/src/domain/usecases/get_{{name}}_items_usecase.dart';
+
+part '{{name}}_event.dart';
+part '{{name}}_state.dart';
+
+@injectable
+class {{Name}}Bloc extends Bloc<{{Name}}Event, {{Name}}State> {
+  {{Name}}Bloc(this._getItems) : super(const {{Name}}State()) {
+    on<{{Name}}Requested>(_onRequested);
+  }
+
+  final Get{{Name}}ItemsUseCase _getItems;
+
+  Future<void> _onRequested(
+    {{Name}}Requested event,
+    Emitter<{{Name}}State> emit,
+  ) async {
+    emit(state.copyWith(status: const SubmittingStatus()));
+    final result = await _getItems();
+    result.fold(
+      (failure) => emit(state.copyWith(
+        status: SubmissionFailure(failure.message),
+        errorMessage: failure.message,
+      )),
+      (items) => emit(state.copyWith(
+        status: const SubmissionSuccess(),
+        items: items,
+      )),
+    );
+  }
+}

@@ -1,19 +1,15 @@
-class DemoData {
-  const DemoData._();
+import 'package:demo_mode/src/modules/auth/auth_form_seed.dart';
 
-  /// Default username for Demo Mode
-  static const String username = '80000479';
+/// Backwards-compatible form autofill entrypoint for features (such as `auth`)
+/// that prefill inputs when demo mode is enabled.
+///
+/// Dummy API response fixtures live as `.json` reference files under
+/// `fixtures/json/<module>/` paired with compile-time Dart constants
+/// (`<module>_json_fixtures.dart`) so production builds carry 0 mock assets.
+abstract final class DemoData {
+  /// Default username autofilled into the login form.
+  static const String username = AuthFormSeed.username;
 
-  /// Default password for Demo Mode
-  static const String password = 'b1arkalogaja';
-
-  /// Mock User Profile for Demo Mode
-  static const Map<String, dynamic> mockProfile = {
-    'id': 1,
-    'username': 'emilys',
-    'firstName': 'Emily',
-    'lastName': 'Sens',
-    'gender': 'female',
-    'image': 'https://dummyjson.com/icon/emilys/128',
-  };
+  /// Default password autofilled into the login form.
+  static const String password = AuthFormSeed.password;
 }

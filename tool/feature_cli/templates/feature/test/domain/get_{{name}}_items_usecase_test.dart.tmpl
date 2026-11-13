@@ -1,0 +1,28 @@
+import 'package:core_api/core_api.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:{{name}}/src/domain/entities/{{name}}_item_entity.dart';
+import 'package:{{name}}/src/domain/usecases/get_{{name}}_items_usecase.dart';
+
+import '../helpers/{{name}}_mocks.dart';
+
+void main() {
+  late Mock{{Name}}Repository repository;
+  late Get{{Name}}ItemsUseCase useCase;
+
+  setUp(() {
+    repository = Mock{{Name}}Repository();
+    useCase = Get{{Name}}ItemsUseCase(repository);
+  });
+
+  test('forwards call to repository and returns result', () async {
+    const items = [{{Name}}ItemEntity(id: '1', name: 'Item 1')];
+    when(() => repository.getItems())
+        .thenAnswer((_) async => const Right(items));
+
+    final result = await useCase();
+
+    expect(result, const Right(items));
+    verify(() => repository.getItems()).called(1);
+  });
+}

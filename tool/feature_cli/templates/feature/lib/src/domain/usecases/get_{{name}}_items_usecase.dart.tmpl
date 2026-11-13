@@ -1,0 +1,14 @@
+import 'package:core_api/core_api.dart';
+import 'package:injectable/injectable.dart';
+import 'package:{{name}}/src/domain/entities/{{name}}_item_entity.dart';
+import 'package:{{name}}/src/domain/repositories/{{name}}_repository.dart';
+
+@lazySingleton
+class Get{{Name}}ItemsUseCase {
+  Get{{Name}}ItemsUseCase(this._repository);
+
+  final {{Name}}Repository _repository;
+
+  Future<Either<Failure, List<{{Name}}ItemEntity>>> call() =>
+      _repository.getItems();
+}

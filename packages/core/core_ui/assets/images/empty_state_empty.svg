@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 176" fill="none">
+  <defs>
+    <linearGradient id="backCardGrad" x1="78" y1="38" x2="206" y2="106" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EAF0F6" />
+      <stop offset="100%" stop-color="#DCE4EC" />
+    </linearGradient>
+  </defs>
+
+  <!-- Floating Minimal Accents -->
+  <circle cx="56" cy="36" r="5" stroke="#C4CFD9" stroke-width="2" />
+  <path d="M116 18V26M112 22H120" stroke="#CFD8E1" stroke-width="1.8" stroke-linecap="round" />
+  <circle cx="176" cy="24" r="5" stroke="#C4CFD9" stroke-width="2" />
+  <circle cx="34" cy="76" r="3.5" fill="#BAC6D2" />
+  <path d="M224 58V66M220 62H228" stroke="#CFD8E1" stroke-width="1.8" stroke-linecap="round" />
+  <path d="M44 114V122M40 118H48" stroke="#CFD8E1" stroke-width="1.8" stroke-linecap="round" />
+  <circle cx="210" cy="116" r="4" fill="#BAC6D2" />
+
+  <!-- Back Card -->
+  <rect x="78" y="38" width="128" height="68" rx="12" fill="url(#backCardGrad)" />
+  <rect x="98" y="56" width="46" height="5" rx="2.5" fill="#C4CFD9" />
+
+  <!-- Soft Layered Ambient Shadow (flutter_svg compatible) -->
+  <rect x="52" y="65" width="138" height="82" rx="16" fill="#64748B" fill-opacity="0.03" />
+  <rect x="55" y="66" width="132" height="78" rx="14" fill="#64748B" fill-opacity="0.05" />
+  <rect x="57" y="67" width="128" height="74" rx="13" fill="#64748B" fill-opacity="0.06" />
+
+  <!-- Front Card -->
+  <rect x="58" y="66" width="126" height="72" rx="12" fill="#FFFFFF" stroke="#EEF2F6" stroke-width="1" />
+  <rect x="76" y="92" width="44" height="5.5" rx="2.75" fill="#CCD5DF" />
+  <rect x="76" y="106" width="76" height="5.5" rx="2.75" fill="#E6ECF2" />
+</svg>

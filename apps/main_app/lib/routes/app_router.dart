@@ -2,12 +2,15 @@ import 'package:go_router/go_router.dart';
 import 'package:superapp/di/injection.dart';
 import 'package:core_config/core_config.dart';
 import 'package:core_storage/core_storage.dart';
+import 'package:tecta_inspector/tecta_inspector.dart';
 
 class AppRouter {
   static GoRouter buildRouter(List<FeatureModule> modules) {
     serviceLocator<AppStorage>();
 
     return GoRouter(
+      navigatorKey: TcInspector.navigatorKey,
+      observers: [TcInspectorNavigatorObserver()],
       initialLocation: '/',
       redirect: (context, state) {
         // Each module handles its own redirect logic
@@ -21,11 +24,9 @@ class AppRouter {
           final AppStorage storage = serviceLocator<AppStorage>();
           final bool loggedIn = storage.accessToken.isNotEmpty;
 
-          // Find the first route from each module as the "home" destination
+          // Logged-in landing is fixed so adding or reordering modules never changes it.
           final firstAuthRoute = modules.expand((m) => m.routes).whereType<GoRoute>().firstOrNull;
-          return loggedIn
-              ? modules.last.routes.whereType<GoRoute>().firstOrNull?.path
-              : firstAuthRoute?.path;
+          return loggedIn ? AppRoutes.home : firstAuthRoute?.path;
         }
 
         return null;
