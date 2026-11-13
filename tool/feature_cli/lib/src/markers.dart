@@ -103,13 +103,13 @@ class MarkerEditor {
     );
   }
 
-  /// Inserts [susernameet] into the block between [beginMarker] and [endMarker].
-  /// If the block already contains [susernameet] (or [identityCheck] matches), returns [content] unmodified (idempotent).
+  /// Inserts [snippet] into the block between [beginMarker] and [endMarker].
+  /// If the block already contains [snippet] (or [identityCheck] matches), returns [content] unmodified (idempotent).
   static String insertIntoBlock({
     required String content,
     required String beginMarker,
     required String endMarker,
-    required String susernameet,
+    required String snippet,
     Pattern? identityCheck,
     String? filePath,
   }) {
@@ -124,17 +124,17 @@ class MarkerEditor {
         identityCheck.allMatches(block.innerContent).isNotEmpty) {
       return content;
     }
-    if (identityCheck == null && block.innerContent.contains(susernameet.trim())) {
+    if (identityCheck == null && block.innerContent.contains(snippet.trim())) {
       return content;
     }
 
     final newline = content.contains('\r\n') ? '\r\n' : '\n';
-    final formattedSusernameet =
-        susernameet.endsWith('\n') || susernameet.endsWith('\r\n')
-            ? susernameet
-            : '$susernameet$newline';
+    final formattedSnippet =
+        snippet.endsWith('\n') || snippet.endsWith('\r\n')
+            ? snippet
+            : '$snippet$newline';
 
-    final newInner = '${block.innerContent}$formattedSusernameet';
+    final newInner = '${block.innerContent}$formattedSnippet';
     return '${block.beforeBlock}$newInner${block.afterBlock}';
   }
 

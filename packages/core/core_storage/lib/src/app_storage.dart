@@ -1,5 +1,9 @@
-import 'local_storage_provider.dart';
+import 'dart:developer' as dev;
+
+import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
+
+import 'local_storage_provider.dart';
 
 /// High-level interface for application-specific local storage.
 ///
@@ -47,6 +51,10 @@ class AppStorageImpl implements AppStorage {
   String? _accessTokenCache;
   String? _refreshTokenCache;
 
+  // Secure writes run one after another, so the refresh token never lands before the access token
+  // it belongs to, and a logout cannot be undone by a write that was still in flight.
+  Future<void> _secureWrites = Future<void>.value();
+
   AppStorageImpl(
     this._hive,
     @Named('secure') this._secure,
@@ -60,13 +68,41 @@ class AppStorageImpl implements AppStorage {
       _secure.init(),
     ]);
 
-    // Pre-load secure tokens into memory cache for synchronous access.
-    final tokens = await Future.wait<dynamic>([
-      _secure.get('accessToken') as Future<dynamic>,
-      _secure.get('refreshToken') as Future<dynamic>,
-    ]);
-    _accessTokenCache = tokens[0] as String?;
-    _refreshTokenCache = tokens[1] as String?;
+    // Pre-load secure tokens into memory cache for synchronous access. An unreadable keystore must
+    // not stop the app from starting: the user signs in again.
+    try {
+      final tokens = await Future.wait<dynamic>([
+        _secure.get('accessToken') as Future<dynamic>,
+        _secure.get('refreshToken') as Future<dynamic>,
+      ]);
+      _accessTokenCache = tokens[0] as String?;
+      _refreshTokenCache = tokens[1] as String?;
+    } catch (error, stackTrace) {
+      dev.log('Could not read the stored session; starting signed out',
+          name: 'AppStorage', error: error, stackTrace: stackTrace);
+      _accessTokenCache = null;
+      _refreshTokenCache = null;
+      _enqueueSecure(() async {
+        await _secure.delete('accessToken');
+        await _secure.delete('refreshToken');
+      }).ignore();
+    }
+  }
+
+  /// Completes when every secure write requested so far has finished (failed writes are logged).
+  @visibleForTesting
+  Future<void> get pendingSecureWrites => _secureWrites;
+
+  /// Runs [write] after the writes already queued. The returned future carries [write]'s own
+  /// outcome; the queue itself never fails, so one bad write cannot block the next.
+  Future<void> _enqueueSecure(Future<void> Function() write) {
+    final result = _secureWrites.then((_) => write());
+    _secureWrites = result.then<void>((_) {},
+        onError: (Object error, StackTrace stackTrace) {
+      dev.log('Secure storage write failed',
+          name: 'AppStorage', error: error, stackTrace: stackTrace);
+    });
+    return result;
   }
 
   @override
@@ -75,11 +111,11 @@ class AppStorageImpl implements AppStorage {
     _accessTokenCache = null;
     _refreshTokenCache = null;
 
-    // Clear persistent secure storage
-    await Future.wait<dynamic>([
-      _secure.delete('accessToken') as Future<dynamic>,
-      _secure.delete('refreshToken') as Future<dynamic>,
-    ]);
+    // Clear persistent secure storage, after any write that is still in flight.
+    await _enqueueSecure(() async {
+      await _secure.delete('accessToken');
+      await _secure.delete('refreshToken');
+    });
   }
 
   @override
@@ -87,7 +123,7 @@ class AppStorageImpl implements AppStorage {
   @override
   set accessToken(String value) {
     _accessTokenCache = value;
-    _secure.put('accessToken', value);
+    _enqueueSecure(() => _secure.put('accessToken', value)).ignore();
   }
 
   @override
@@ -95,7 +131,7 @@ class AppStorageImpl implements AppStorage {
   @override
   set refreshToken(String value) {
     _refreshTokenCache = value;
-    _secure.put('refreshToken', value);
+    _enqueueSecure(() => _secure.put('refreshToken', value)).ignore();
   }
 
   @override

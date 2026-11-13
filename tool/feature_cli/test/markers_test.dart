@@ -44,7 +44,7 @@ void main() {
       );
     });
 
-    test('insertIntoBlock inserts susernameet between markers', () {
+    test('insertIntoBlock inserts snippet between markers', () {
       const content = '''// begin
 // end''';
 
@@ -52,7 +52,7 @@ void main() {
         content: content,
         beginMarker: '// begin',
         endMarker: '// end',
-        susernameet: 'new line;',
+        snippet: 'new line;',
       );
 
       expect(
@@ -63,7 +63,7 @@ new line;
       );
     });
 
-    test('insertIntoBlock is idempotent when same susernameet inserted twice', () {
+    test('insertIntoBlock is idempotent when same snippet inserted twice', () {
       const content = '''// begin
 // end''';
 
@@ -71,14 +71,14 @@ new line;
         content: content,
         beginMarker: '// begin',
         endMarker: '// end',
-        susernameet: 'new line;',
+        snippet: 'new line;',
       );
 
       final second = MarkerEditor.insertIntoBlock(
         content: first,
         beginMarker: '// begin',
         endMarker: '// end',
-        susernameet: 'new line;',
+        snippet: 'new line;',
       );
 
       expect(second, equals(first));
