@@ -1,15 +1,16 @@
 import 'package:core_api/core_api.dart';
 import 'package:injectable/injectable.dart';
+import 'package:auth/src/config/auth_config.dart';
 import 'package:auth/src/data/models/user_model.dart';
 
 /// [AuthRemoteDataSource] defines the contract for authentication-related
 /// network operations.
 abstract class AuthRemoteDataSource {
-  /// Authenticates a user with [username] and [password].
+  /// Authenticates a user with [identifier] and [password].
   ///
   /// Returns a [UserModel] if successful, throws an exception otherwise.
   Future<UserModel> login({
-    required String username,
+    required String identifier,
     required String password,
   });
 }
@@ -17,12 +18,13 @@ abstract class AuthRemoteDataSource {
 @LazySingleton(as: AuthRemoteDataSource)
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   final CoreApiService _apiService;
+  final AuthConfig _config;
 
-  AuthRemoteDataSourceImpl(this._apiService);
+  AuthRemoteDataSourceImpl(this._apiService, this._config);
 
   @override
   Future<UserModel> login({
-    required String username,
+    required String identifier,
     required String password,
   }) async {
     final response = await _apiService.call(
@@ -33,7 +35,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       logRequestBody: false,
       logResponseBody: true,
       request: {
-        "username": username,
+        _config.identifier.requestKey: identifier,
         "password": password,
       },
     );

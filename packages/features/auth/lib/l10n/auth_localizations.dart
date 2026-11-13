@@ -134,6 +134,18 @@ abstract class AuthLocalizations {
   /// **'Enter your username'**
   String get loginUsernameHint;
 
+  /// No description provided for @loginEmailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get loginEmailLabel;
+
+  /// No description provided for @loginEmailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email'**
+  String get loginEmailHint;
+
   /// No description provided for @loginSubtitle.
   ///
   /// In en, this message translates to:

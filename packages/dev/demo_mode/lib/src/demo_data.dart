@@ -7,8 +7,8 @@ import 'package:demo_mode/src/modules/auth/auth_form_seed.dart';
 /// `fixtures/json/<module>/` paired with compile-time Dart constants
 /// (`<module>_json_fixtures.dart`) so production builds carry 0 mock assets.
 abstract final class DemoData {
-  /// Default username autofilled into the login form.
-  static const String username = AuthFormSeed.username;
+  /// Default login identifier autofilled into the login form.
+  static const String identifier = AuthFormSeed.identifier;
 
   /// Default password autofilled into the login form.
   static const String password = AuthFormSeed.password;

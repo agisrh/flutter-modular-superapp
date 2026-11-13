@@ -27,7 +27,14 @@ class AuthLocalizationsEn extends AuthLocalizations {
   String get loginUsernameHint => 'Enter your username';
 
   @override
-  String get loginSubtitle => 'Sign in to continue.';
+  String get loginEmailLabel => 'Email';
+
+  @override
+  String get loginEmailHint => 'Enter your email';
+
+  @override
+  String get loginSubtitle =>
+      'Sign in to continue.';
 
   @override
   String get loginForgotPassword => 'Forgot Password?';

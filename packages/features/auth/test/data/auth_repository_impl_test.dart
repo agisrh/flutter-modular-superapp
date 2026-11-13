@@ -21,7 +21,7 @@ void main() {
   void stubLogin(Future<UserModel> Function() answer) {
     when(
       () => dataSource.login(
-        username: any(named: 'username'),
+        identifier: any(named: 'identifier'),
         password: any(named: 'password'),
       ),
     ).thenAnswer((_) => answer());
@@ -34,7 +34,7 @@ void main() {
       );
 
       final result = await repository.login(
-        username: 'demo',
+        identifier: 'demo',
         password: 'secret',
       );
 
@@ -43,13 +43,14 @@ void main() {
       verify(() => storage.refreshToken = 'r').called(1);
     });
 
-    test('returns AuthFailure with EMPTY_ACCESS_TOKEN and stores nothing', () async {
+    test('returns AuthFailure with EMPTY_ACCESS_TOKEN and stores nothing',
+        () async {
       stubLogin(
         () async => const UserModel(accessToken: '', refreshToken: 'r'),
       );
 
       final result = await repository.login(
-        username: 'demo',
+        identifier: 'demo',
         password: 'secret',
       );
 
@@ -64,7 +65,7 @@ void main() {
       stubLogin(() async => throw Exception('boom'));
 
       final result = await repository.login(
-        username: 'demo',
+        identifier: 'demo',
         password: 'secret',
       );
 

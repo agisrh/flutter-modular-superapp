@@ -22,9 +22,15 @@ class LoginForm extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(context.l10n.loginUsernameLabel, style: labelStyle),
+        BlocBuilder<LoginBloc, LoginState>(
+          buildWhen: (previous, current) => false,
+          builder: (context, state) => Text(
+            context.l10n.identifierLabel(state.identifierType),
+            style: labelStyle,
+          ),
+        ),
         const SizedBox(height: 8),
-        const LoginUsernameField(),
+        const LoginIdentifierField(),
         const SizedBox(height: 20),
         Text(context.l10n.loginPasswordLabel, style: labelStyle),
         const SizedBox(height: 8),

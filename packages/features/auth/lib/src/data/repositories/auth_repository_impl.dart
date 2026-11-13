@@ -15,12 +15,12 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<Either<Failure, UserEntity>> login({
-    required String username,
+    required String identifier,
     required String password,
   }) async {
     try {
       final userModel = await _remoteDataSource.login(
-        username: username,
+        identifier: identifier,
         password: password,
       );
 

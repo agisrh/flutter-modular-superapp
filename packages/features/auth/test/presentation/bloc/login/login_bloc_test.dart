@@ -12,7 +12,7 @@ void main() {
   late LoginBloc loginBloc;
 
   setUpAll(() {
-    registerFallbackValue(const LoginParams(username: '', password: ''));
+    registerFallbackValue(const LoginParams(identifier: '', password: ''));
   });
 
   setUp(() {
@@ -28,11 +28,11 @@ void main() {
     test('seeds initial credentials from AuthConfig when provided', () {
       final config = AuthConfig()
         ..demoCredentials = const AuthDemoCredentials(
-          username: 'demo',
+          identifier: 'demo',
           password: 'secret',
         );
       final seededBloc = LoginBloc(mockLoginUseCase, config);
-      expect(seededBloc.state.username, 'demo');
+      expect(seededBloc.state.identifier, 'demo');
       expect(seededBloc.state.password, 'secret');
       seededBloc.close();
     });
@@ -40,15 +40,16 @@ void main() {
     test('initial state should be LoginState() with InitialStatus', () {
       expect(loginBloc.state.submissionStatus, isA<InitialStatus>());
       // If run without --dart-define, isDemoMode is false
-      expect(loginBloc.state.username, '');
+      expect(loginBloc.state.identifier, '');
     });
 
     blocTest<LoginBloc, LoginState>(
-      'emits updated state when LoginUsernameChanged is added',
+      'emits updated state when LoginIdentifierChanged is added',
       build: () => loginBloc,
-      act: (bloc) => bloc.add(const LoginUsernameChanged('testuser')),
+      act: (bloc) => bloc.add(const LoginIdentifierChanged('testuser')),
       expect: () => [
-        const LoginState(username: 'testuser', submissionStatus: InitialStatus()),
+        const LoginState(
+            identifier: 'testuser', submissionStatus: InitialStatus()),
       ],
     );
 
@@ -57,7 +58,8 @@ void main() {
       build: () => loginBloc,
       act: (bloc) => bloc.add(const LoginPasswordChanged('password123')),
       expect: () => [
-        const LoginState(password: 'password123', submissionStatus: InitialStatus()),
+        const LoginState(
+            password: 'password123', submissionStatus: InitialStatus()),
       ],
     );
 
@@ -74,25 +76,26 @@ void main() {
       ],
     );
 
-    const credentials = LoginParams(username: 'demo', password: 'secret');
+    const credentials = LoginParams(identifier: 'demo', password: 'secret');
     const user = UserEntity(accessToken: 'access', refreshToken: 'refresh');
 
     blocTest<LoginBloc, LoginState>(
       'emits Submitting then Success when LoginSubmitted succeeds',
       build: () {
-        when(() => mockLoginUseCase(credentials)).thenAnswer((_) async => const Right(user));
+        when(() => mockLoginUseCase(credentials))
+            .thenAnswer((_) async => const Right(user));
         return loginBloc;
       },
-      seed: () => const LoginState(username: 'demo', password: 'secret'),
+      seed: () => const LoginState(identifier: 'demo', password: 'secret'),
       act: (bloc) => bloc.add(const LoginSubmitted()),
       expect: () => [
         const LoginState(
-          username: 'demo',
+          identifier: 'demo',
           password: 'secret',
           submissionStatus: SubmittingStatus(),
         ),
         const LoginState(
-          username: 'demo',
+          identifier: 'demo',
           password: 'secret',
           submissionStatus: SubmissionSuccess<UserEntity>(user),
         ),
@@ -113,16 +116,16 @@ void main() {
         );
         return loginBloc;
       },
-      seed: () => const LoginState(username: 'demo', password: 'secret'),
+      seed: () => const LoginState(identifier: 'demo', password: 'secret'),
       act: (bloc) => bloc.add(const LoginSubmitted()),
       expect: () => [
         const LoginState(
-          username: 'demo',
+          identifier: 'demo',
           password: 'secret',
           submissionStatus: SubmittingStatus(),
         ),
         const LoginState(
-          username: 'demo',
+          identifier: 'demo',
           password: 'secret',
           submissionStatus: LoginSubmissionFailure(
             'no token',

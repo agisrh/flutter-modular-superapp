@@ -32,7 +32,9 @@ void main() {
       expect(data['meta']['timestamp'], isNotNull);
     });
 
-    test('wrapError produces snapshot matching standard Spring Boot error envelope', () {
+    test(
+        'wrapError produces snapshot matching standard Spring Boot error envelope',
+        () {
       final response = envelope.wrapError(
         statusCode: 400,
         code: 'VALIDATION_ERROR',
@@ -108,7 +110,7 @@ void main() {
       final response = await dio.post<Map<String, dynamic>>(
         'api/v1/auth/login',
         data: {
-          'username': AuthFormSeed.username,
+          'username': AuthFormSeed.identifier,
           'password': AuthFormSeed.password,
         },
       );
@@ -118,7 +120,7 @@ void main() {
       expect(body.containsKey('success'), isFalse);
       expect(body['tokenType'], 'Bearer');
       expect(body['accessToken'], startsWith('demo-access-demo-'));
-      expect((body['user'] as Map)['username'], AuthFormSeed.username);
+      expect((body['user'] as Map)['username'], AuthFormSeed.identifier);
     });
 
     test('POST api/v1/auth/login returns raw error on 400', () async {

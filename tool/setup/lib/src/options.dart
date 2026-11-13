@@ -19,6 +19,7 @@ class SetupOptions {
     this.orgId,
     this.uiKit,
     this.envelope,
+    this.loginIdentifier,
     this.firebase,
     this.demoMode,
     Map<String, String>? baseUrls,
@@ -32,6 +33,7 @@ class SetupOptions {
   final String? orgId;
   final UiKit? uiKit;
   final EnvelopePreset? envelope;
+  final LoginIdentifierKind? loginIdentifier;
   final bool? firebase;
   final bool? demoMode;
   final Map<String, String> baseUrls;
@@ -53,6 +55,7 @@ Usage: dart run tool/setup/bin/setup.dart [options]
   --org <reverse.domain>   Organization id, for example com.acme (application id = org + package)
   --ui-kit <tecta|material>   Default: tecta
   --firebase / --no-firebase  Enable Firebase (default: no; placeholders keep the project buildable)
+  --login-identifier <email|username>  What users type to sign in (default: email)
   --envelope <standard|raw>   API response format (default: standard)
   --demo-mode / --no-demo-mode  Demo mode in the development flavor (default: on)
   --base-url-development <url>, --base-url-staging <url>, --base-url-production <url>
@@ -70,6 +73,7 @@ Usage: dart run tool/setup/bin/setup.dart [options]
     String? appName, packageName, orgId, root;
     UiKit? kit;
     EnvelopePreset? envelope;
+    LoginIdentifierKind? loginIdentifier;
     bool? firebase, demo;
     var defaults = false, force = false;
     final urls = <String, String>{};
@@ -87,6 +91,13 @@ Usage: dart run tool/setup/bin/setup.dart [options]
           final v = value(i++, arg)!;
           kit = UiKit.values.where((k) => k.name == v).firstOrNull ??
               (throw OptionsException('--ui-kit must be tecta or material.'));
+        case '--login-identifier':
+          final v = value(i++, arg)!;
+          loginIdentifier = LoginIdentifierKind.values
+                  .where((k) => k.name == v)
+                  .firstOrNull ??
+              (throw OptionsException(
+                  '--login-identifier must be email or username.'));
         case '--envelope':
           final v = value(i++, arg)!;
           envelope = EnvelopePreset.values
@@ -125,6 +136,7 @@ Usage: dart run tool/setup/bin/setup.dart [options]
       orgId: orgId,
       uiKit: kit,
       envelope: envelope,
+      loginIdentifier: loginIdentifier,
       firebase: firebase,
       demoMode: demo,
       baseUrls: urls,
@@ -184,6 +196,8 @@ Usage: dart run tool/setup/bin/setup.dart [options]
       orgId: orgValue,
       uiKit: kitValue,
       envelope: envelope ?? EnvelopePreset.standard,
+      loginIdentifier: loginIdentifier ??
+          (interactive ? _askLogin(prompter) : LoginIdentifierKind.email),
       firebase: firebase ??
           (interactive
               ? _askYesNo(prompter, 'Enable Firebase now?', false)
@@ -203,6 +217,18 @@ Usage: dart run tool/setup/bin/setup.dart [options]
         .replaceAll(RegExp(r'[^a-z0-9]+'), '_')
         .replaceAll(RegExp(r'^_+|_+$'), '');
     return RegExp(r'^[a-z]').hasMatch(slug) ? slug : 'app_$slug';
+  }
+
+  static LoginIdentifierKind _askLogin(Prompter prompter) {
+    while (true) {
+      final answer = prompter.ask('Users sign in with (email/username)',
+          defaultValue: 'email');
+      final kind = LoginIdentifierKind.values
+          .where((k) => k.name == answer.toLowerCase())
+          .firstOrNull;
+      if (kind != null) return kind;
+      print('Please answer email or username.');
+    }
   }
 
   static UiKit _askKit(Prompter prompter) {

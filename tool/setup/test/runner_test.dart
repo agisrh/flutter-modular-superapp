@@ -9,6 +9,7 @@ import 'support.dart';
 SetupAnswers answers(
         {UiKit kit = UiKit.material,
         EnvelopePreset envelope = EnvelopePreset.raw,
+        LoginIdentifierKind login = LoginIdentifierKind.username,
         bool firebase = false}) =>
     SetupAnswers(
       appName: 'Acme Ops',
@@ -16,6 +17,7 @@ SetupAnswers answers(
       orgId: 'com.acme',
       uiKit: kit,
       envelope: envelope,
+      loginIdentifier: login,
       firebase: firebase,
       demoMode: true,
       baseUrls: {
@@ -103,6 +105,22 @@ void main() {
     final on = SetupRunner(Repo(fresh.path))
         .run(answers(firebase: true), force: false);
     expect(on.nextSteps.any((s) => s.contains('flutterfire')), isTrue);
+  });
+
+  test('login identifier rewrites the AuthConfig default', () {
+    SetupRunner(repo)
+        .run(answers(login: LoginIdentifierKind.username), force: false);
+    expect(repo.read('packages/features/auth/lib/src/config/auth_config.dart'),
+        contains('identifier = LoginIdentifier.username;'));
+  });
+
+  test('email is the template default and stays unchanged', () {
+    final report = SetupRunner(repo)
+        .run(answers(login: LoginIdentifierKind.email), force: false);
+    expect(repo.read('packages/features/auth/lib/src/config/auth_config.dart'),
+        contains('identifier = LoginIdentifier.email;'));
+    expect(report.changes.any((c) => c.contains('Login identifier: email')),
+        isTrue);
   });
 
   test('refuses to run twice unless forced', () {

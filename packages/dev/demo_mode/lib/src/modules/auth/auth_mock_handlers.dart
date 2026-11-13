@@ -33,26 +33,27 @@ class AuthMockHandlers {
     final body = request.data is Map
         ? Map<String, dynamic>.from(request.data as Map)
         : const <String, dynamic>{};
-    final username = (body['username'] as String? ?? '').trim();
+    final typed = (body['username'] ?? body['email'] ?? '').toString().trim();
     final password = body['password'] as String? ?? '';
 
-    final fieldErrors = _missingFields(username, password);
+    final fieldErrors = _missingFields(typed, password);
     if (fieldErrors.isNotEmpty) return _incompleteLogin(fieldErrors);
 
-    if (!AuthFormSeed.isKnownAccount(username) ||
+    if (!AuthFormSeed.isKnownAccount(typed) ||
         password != AuthFormSeed.password) {
       return _invalidCredentials();
     }
-    return _loginSuccess(username);
+    return _loginSuccess(AuthFormSeed.accountFor(typed)!);
   }
 
-  List<Map<String, dynamic>> _missingFields(String username, String password) {
+  List<Map<String, dynamic>> _missingFields(
+      String identifier, String password) {
     return [
-      if (username.isEmpty)
+      if (identifier.isEmpty)
         {
-          'field': 'username',
+          'field': 'identifier',
           'code': 'REQUIRED',
-          'message': 'Username is required.',
+          'message': 'Username or email is required.',
         },
       if (password.isEmpty)
         {
@@ -80,7 +81,7 @@ class AuthMockHandlers {
     return DemoEnvelope.error(
       statusCode: 401,
       code: 'INVALID_CREDENTIALS',
-      message: 'Username or password is incorrect.',
+      message: 'Username/email or password is incorrect.',
       errors: const [
         {
           'field': 'password',
@@ -95,13 +96,13 @@ class AuthMockHandlers {
     );
   }
 
-  Future<MockApiResponse> _loginSuccess(String username) async {
-    _session.activeUsername = username;
+  Future<MockApiResponse> _loginSuccess(String account) async {
+    _session.activeAccount = account;
 
     final data = await _loader.load('auth/login_200.json');
     data['accessToken'] = _session.nextAccessToken();
     data['refreshToken'] = _session.nextRefreshToken();
-    data['user'] = AuthFormSeed.profileFor(username);
+    data['user'] = AuthFormSeed.profileFor(account);
 
     return DemoEnvelope.ok(
       data,
@@ -145,7 +146,7 @@ class AuthMockHandlers {
 
   Future<MockApiResponse> _handleProfile(MockApiRequest request) async {
     final data = await _loader.load('auth/me_200.json');
-    data.addAll(AuthFormSeed.profileFor(_session.activeUsername));
+    data.addAll(AuthFormSeed.profileFor(_session.activeAccount));
     return DemoEnvelope.ok(
       data,
       message: 'Profile loaded.',

@@ -7,13 +7,13 @@ abstract class LoginEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-/// Dispatched when the user types in the username field.
-class LoginUsernameChanged extends LoginEvent {
-  final String username;
-  const LoginUsernameChanged(this.username);
+/// Dispatched when the user types in the identifier field.
+class LoginIdentifierChanged extends LoginEvent {
+  final String identifier;
+  const LoginIdentifierChanged(this.identifier);
 
   @override
-  List<Object?> get props => [username];
+  List<Object?> get props => [identifier];
 }
 
 /// Dispatched when the user types in the password field.

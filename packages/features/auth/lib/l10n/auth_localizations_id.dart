@@ -27,7 +27,14 @@ class AuthLocalizationsId extends AuthLocalizations {
   String get loginUsernameHint => 'Masukkan username Anda';
 
   @override
-  String get loginSubtitle => 'Masuk untuk melanjutkan.';
+  String get loginEmailLabel => 'Email';
+
+  @override
+  String get loginEmailHint => 'Masukkan email Anda';
+
+  @override
+  String get loginSubtitle =>
+      'Masuk untuk melanjutkan.';
 
   @override
   String get loginForgotPassword => 'Lupa Kata Sandi?';

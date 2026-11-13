@@ -24,9 +24,9 @@ class _FieldIcon extends StatelessWidget {
   }
 }
 
-/// Username input of the login form.
-class LoginUsernameField extends StatelessWidget {
-  const LoginUsernameField({super.key});
+/// Identifier (username or email) input of the login form.
+class LoginIdentifierField extends StatelessWidget {
+  const LoginIdentifierField({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -36,13 +36,14 @@ class LoginUsernameField extends StatelessWidget {
         return SizedBox(
           height: 52,
           child: AppTextField(
-            placeholder: context.l10n.loginUsernameHint,
-            initialValue: state.username,
+            placeholder: context.l10n.identifierHint(state.identifierType),
+            initialValue: state.identifier,
+            keyboardType: state.identifierType.keyboardType,
             variant: AppTextFieldVariant.filled,
             borderRadius: 10,
             prefixIcon: const _FieldIcon(SolarIcons.user),
             onChanged: (val) =>
-                context.read<LoginBloc>().add(LoginUsernameChanged(val)),
+                context.read<LoginBloc>().add(LoginIdentifierChanged(val)),
           ),
         );
       },

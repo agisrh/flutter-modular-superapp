@@ -7,7 +7,7 @@ import 'package:auth/src/domain/entities/user_entity.dart';
 abstract class AuthRepository {
   /// Authenticats a user and returns their profile.
   Future<Either<Failure, UserEntity>> login({
-    required String username,
+    required String identifier,
     required String password,
   });
 
