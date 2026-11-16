@@ -3,11 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Widget _wrap(Widget child) {
-  return MaterialApp(
-    home: Scaffold(
-      body: child,
-    ),
-  );
+  return MaterialApp(home: Scaffold(body: child));
 }
 
 void main() {
@@ -29,12 +25,7 @@ void main() {
 
     testWidgets('does not render empty text when description is null', (tester) async {
       await tester.pumpWidget(
-        _wrap(
-          const AppEmptyState(
-            illustration: SizedBox(),
-            title: 'Title Only',
-          ),
-        ),
+        _wrap(const AppEmptyState(illustration: SizedBox(), title: 'Title Only')),
       );
 
       expect(find.text('Title Only'), findsOneWidget);
@@ -86,10 +77,7 @@ void main() {
           const AppEmptyState(
             illustration: SizedBox(),
             title: 'Custom Action',
-            action: ElevatedButton(
-              onPressed: null,
-              child: Text('Custom'),
-            ),
+            action: ElevatedButton(onPressed: null, child: Text('Custom')),
           ),
         ),
       );

@@ -11,7 +11,10 @@ import 'injection.config.dart';
 final GetIt serviceLocator = GetIt.instance;
 
 @InjectableInit(
-    initializerName: 'init', preferRelativeImports: true, asExtension: true)
+  initializerName: 'init',
+  preferRelativeImports: true,
+  asExtension: true,
+)
 Future<void> configureDependencies(List<FeatureModule> modules) async {
   ApiEnvelopes.use(const StandardEnvelope());
 

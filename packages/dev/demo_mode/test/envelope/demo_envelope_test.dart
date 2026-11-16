@@ -32,9 +32,7 @@ void main() {
       expect(data['meta']['timestamp'], isNotNull);
     });
 
-    test(
-        'wrapError produces snapshot matching standard Spring Boot error envelope',
-        () {
+    test('wrapError produces snapshot matching standard Spring Boot error envelope', () {
       final response = envelope.wrapError(
         statusCode: 400,
         code: 'VALIDATION_ERROR',
@@ -98,21 +96,14 @@ void main() {
       registry = MockApiRegistry(DemoMockRoutes.all(session: session));
       dio = Dio(BaseOptions(baseUrl: 'https://api.internal.local/'));
       dio.interceptors.add(
-        MockApiInterceptor(
-          registry,
-          isEnabled: true,
-          defaultDelay: Duration.zero,
-        ),
+        MockApiInterceptor(registry, isEnabled: true, defaultDelay: Duration.zero),
       );
     });
 
     test('POST api/v1/auth/login returns raw data on 200', () async {
       final response = await dio.post<Map<String, dynamic>>(
         'api/v1/auth/login',
-        data: {
-          'username': AuthFormSeed.identifier,
-          'password': AuthFormSeed.password,
-        },
+        data: {'username': AuthFormSeed.identifier, 'password': AuthFormSeed.password},
       );
 
       expect(response.statusCode, 200);
@@ -125,18 +116,11 @@ void main() {
 
     test('POST api/v1/auth/login returns raw error on 400', () async {
       await expectLater(
-        () => dio.post<void>(
-          'api/v1/auth/login',
-          data: {'username': '', 'password': ''},
-        ),
+        () => dio.post<void>('api/v1/auth/login', data: {'username': '', 'password': ''}),
         throwsA(
           isA<DioException>()
               .having((e) => e.response?.statusCode, 'statusCode', 400)
-              .having(
-                (e) => (e.response?.data as Map)['code'],
-                'code',
-                'VALIDATION_ERROR',
-              )
+              .having((e) => (e.response?.data as Map)['code'], 'code', 'VALIDATION_ERROR')
               .having(
                 (e) => (e.response?.data as Map).containsKey('success'),
                 'contains success',

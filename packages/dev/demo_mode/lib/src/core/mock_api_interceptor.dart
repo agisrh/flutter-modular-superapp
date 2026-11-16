@@ -19,10 +19,7 @@ class MockApiInterceptor extends Interceptor {
   final Duration defaultDelay;
 
   @override
-  Future<void> onRequest(
-    RequestOptions options,
-    RequestInterceptorHandler handler,
-  ) async {
+  Future<void> onRequest(RequestOptions options, RequestInterceptorHandler handler) async {
     if (!isEnabled) {
       handler.next(options);
       return;
@@ -70,8 +67,7 @@ class MockApiInterceptor extends Interceptor {
     }
 
     final responseHeaders = <String, List<String>>{
-      for (final entry in mockResponse.headers.entries)
-        entry.key: List<String>.of(entry.value),
+      for (final entry in mockResponse.headers.entries) entry.key: List<String>.of(entry.value),
     };
     final hasContentType = responseHeaders.keys.any(
       (key) => key.toLowerCase() == Headers.contentTypeHeader,
@@ -103,4 +99,3 @@ class MockApiInterceptor extends Interceptor {
     );
   }
 }
-

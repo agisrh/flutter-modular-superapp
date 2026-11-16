@@ -30,8 +30,7 @@ void main() {
     expect(keys.next().kind, KeyKind.left);
   });
 
-  test('Ctrl+C, Ctrl+D and Ctrl+Z cancel, the end of the input is its own key',
-      () {
+  test('Ctrl+C, Ctrl+D and Ctrl+Z cancel, the end of the input is its own key', () {
     expect(reader([3]).next().kind, KeyKind.cancel);
     expect(reader([4]).next().kind, KeyKind.cancel);
     expect(reader([26]).next().kind, KeyKind.cancel);

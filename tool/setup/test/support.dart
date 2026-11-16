@@ -7,18 +7,9 @@ import 'package:path/path.dart' as p;
 
 /// Copies the real repository (sources only) into a temp dir so steps run against true files.
 Directory copyRepo() {
-  final root =
-      Directory(p.normalize(p.join(Directory.current.path, '..', '..')));
+  final root = Directory(p.normalize(p.join(Directory.current.path, '..', '..')));
   final target = Directory.systemTemp.createTempSync('setup_test_');
-  const skip = {
-    '.git',
-    '.dart_tool',
-    'build',
-    '.fvm',
-    'Pods',
-    '.gradle',
-    'node_modules'
-  };
+  const skip = {'.git', '.dart_tool', 'build', '.fvm', 'Pods', '.gradle', 'node_modules'};
   for (final entity in root.listSync(recursive: true, followLinks: false)) {
     final rel = p.relative(entity.path, from: root.path);
     if (p.split(rel).any(skip.contains)) continue;
@@ -55,32 +46,26 @@ abstract class FakePrompter implements Prompter {
   String ask(String message, {String? defaultValue, AnswerCheck? check}) {
     asked.add(message);
     final given = answerFor(message);
-    final answer =
-        given == null || given.isEmpty ? (defaultValue ?? '') : given;
+    final answer = given == null || given.isEmpty ? (defaultValue ?? '') : given;
     final problem = check?.call(answer);
-    if (problem != null)
-      throw StateError('scripted answer "$answer" rejected: $problem');
+    if (problem != null) throw StateError('scripted answer "$answer" rejected: $problem');
     return answer;
   }
 
   @override
-  String choose(String question, List<PromptChoice> choices,
-      {required String defaultValue}) {
+  String choose(String question, List<PromptChoice> choices, {required String defaultValue}) {
     final answer = ask(question, defaultValue: defaultValue);
     return choices.any((c) => c.value == answer) ? answer : defaultValue;
   }
 
   @override
   bool yesNo(String question, {required bool defaultYes}) =>
-      ask(question, defaultValue: defaultYes ? 'y' : 'n')
-          .toLowerCase()
-          .startsWith('y');
+      ask(question, defaultValue: defaultYes ? 'y' : 'n').toLowerCase().startsWith('y');
 }
 
 /// Answers questions from a list; an empty answer (or none left) takes the question's default.
 class ScriptedPrompter extends FakePrompter {
-  ScriptedPrompter(this.answers,
-      {this.interactive = true, this.inputEnded = false});
+  ScriptedPrompter(this.answers, {this.interactive = true, this.inputEnded = false});
 
   final List<String> answers;
   @override
@@ -89,8 +74,7 @@ class ScriptedPrompter extends FakePrompter {
   final bool inputEnded;
 
   @override
-  String? answerFor(String message) =>
-      answers.isEmpty ? null : answers.removeAt(0);
+  String? answerFor(String message) => answers.isEmpty ? null : answers.removeAt(0);
 }
 
 /// Answers by a fragment of the question; every other question takes its default.
@@ -135,8 +119,7 @@ class FakeCommands implements CommandRunner {
       outputs['$command ${args.join(' ')}'];
 
   @override
-  Future<int> run(String command, List<String> args,
-      {String? workingDirectory}) async {
+  Future<int> run(String command, List<String> args, {String? workingDirectory}) async {
     runs.add([command, ...args]);
     directories.add(workingDirectory);
     return exitCodes[command] ?? 0;
@@ -147,7 +130,6 @@ class FakeCommands implements CommandRunner {
 Future<String> printed(Future<void> Function() body) async {
   final out = StringBuffer();
   await runZoned(body,
-      zoneSpecification:
-          ZoneSpecification(print: (_, __, ___, line) => out.writeln(line)));
+      zoneSpecification: ZoneSpecification(print: (_, __, ___, line) => out.writeln(line)));
   return out.toString();
 }

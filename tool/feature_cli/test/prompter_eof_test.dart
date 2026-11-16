@@ -18,11 +18,7 @@ void main() {
   group('Step E.1: EOF on prompts with and without defaults', () {
     test('EOF on prompt with default value returns the default value', () {
       final prompter = MockPrompter(eof: true, eofReturnsDefault: true);
-      final result = prompter.prompt(
-        'Use separate API host?',
-        defaultValue: 'N',
-        required: false,
-      );
+      final result = prompter.prompt('Use separate API host?', defaultValue: 'N', required: false);
       expect(result, equals('N'));
     });
 
@@ -86,25 +82,16 @@ void main() {
       expect(result.success, isTrue);
       expect(repo.dirExists('packages/features/orders'), isTrue);
       // Since it took 'N', no dedicated API service was generated.
-      expect(
-        repo.fileExists('packages/features/orders/lib/src/config/orders_api.dart'),
-        isFalse,
-      );
+      expect(repo.fileExists('packages/features/orders/lib/src/config/orders_api.dart'), isFalse);
     });
 
     test('Scaffolder add with static auth takes default token define name on EOF', () {
       final prompter = MockPrompter(eof: true, eofReturnsDefault: true);
       final scaffolder = repo.createScaffolder(prompter: prompter);
-      final result = scaffolder.add(
-        'orders',
-        title: 'Orders',
-        apiHost: true,
-        apiAuth: 'static',
-      );
+      final result = scaffolder.add('orders', title: 'Orders', apiHost: true, apiAuth: 'static');
 
       expect(result.success, isTrue);
-      final apiFile =
-          repo.readFile('packages/features/orders/lib/src/config/orders_api.dart');
+      final apiFile = repo.readFile('packages/features/orders/lib/src/config/orders_api.dart');
       expect(apiFile, contains("token: String.fromEnvironment('ORDERS_API_TOKEN')"));
     });
   });

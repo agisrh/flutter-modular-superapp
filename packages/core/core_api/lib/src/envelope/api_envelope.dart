@@ -62,41 +62,29 @@ class StandardEnvelope extends ApiEnvelope {
   @override
   List<Map<String, dynamic>> items(dynamic body) {
     if (body is List) {
-      return body
-          .whereType<Map>()
-          .map((item) => Map<String, dynamic>.from(item))
-          .toList();
+      return body.whereType<Map>().map((item) => Map<String, dynamic>.from(item)).toList();
     }
     if (body is! Map) return const [];
 
     final inner = data(body);
     if (inner is List) {
-      return inner
-          .whereType<Map>()
-          .map((item) => Map<String, dynamic>.from(item))
-          .toList();
+      return inner.whereType<Map>().map((item) => Map<String, dynamic>.from(item)).toList();
     }
 
-    final dataMap = inner is Map
-        ? Map<String, dynamic>.from(inner)
-        : const <String, dynamic>{};
+    final dataMap = inner is Map ? Map<String, dynamic>.from(inner) : const <String, dynamic>{};
     final rawItems = dataMap['items'] ?? dataMap['modules'] ?? body['items'];
     if (rawItems is! List) return const [];
 
-    return rawItems
-        .whereType<Map>()
-        .map((item) => Map<String, dynamic>.from(item))
-        .toList();
+    return rawItems.whereType<Map>().map((item) => Map<String, dynamic>.from(item)).toList();
   }
 
   @override
   ApiPagination? pagination(dynamic body) {
     if (body is! Map) return null;
     final inner = data(body);
-    final dataMap = inner is Map
-        ? Map<String, dynamic>.from(inner)
-        : const <String, dynamic>{};
-    final rawPagination = dataMap['pagination'] ??
+    final dataMap = inner is Map ? Map<String, dynamic>.from(inner) : const <String, dynamic>{};
+    final rawPagination =
+        dataMap['pagination'] ??
         (body['meta'] is Map ? body['meta']['pagination'] : null) ??
         body['pagination'];
     if (rawPagination is! Map) return null;
@@ -155,19 +143,13 @@ class RawEnvelope extends ApiEnvelope {
   @override
   List<Map<String, dynamic>> items(dynamic body) {
     if (body is List) {
-      return body
-          .whereType<Map>()
-          .map((item) => Map<String, dynamic>.from(item))
-          .toList();
+      return body.whereType<Map>().map((item) => Map<String, dynamic>.from(item)).toList();
     }
     if (body is! Map) return const [];
 
     final rawItems = body['items'] ?? body['data'];
     if (rawItems is List) {
-      return rawItems
-          .whereType<Map>()
-          .map((item) => Map<String, dynamic>.from(item))
-          .toList();
+      return rawItems.whereType<Map>().map((item) => Map<String, dynamic>.from(item)).toList();
     }
     return const [];
   }

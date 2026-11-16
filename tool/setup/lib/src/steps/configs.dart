@@ -8,11 +8,7 @@ import 'step.dart';
 class ConfigsStep implements SetupStep {
   const ConfigsStep();
 
-  static const _short = {
-    'development': 'dev',
-    'staging': 'stg',
-    'production': 'prd'
-  };
+  static const _short = {'development': 'dev', 'staging': 'stg', 'production': 'prd'};
 
   @override
   String get name => 'Run configs';

@@ -18,18 +18,14 @@ void main() {
   });
 
   group('LoginUseCase', () {
-    test('forwards credentials to the repository and returns the user',
-        () async {
-      when(
-        () => repository.login(identifier: 'demo', password: 'secret'),
-      ).thenAnswer((_) async => const Right(user));
+    test('forwards credentials to the repository and returns the user', () async {
+      when(() => repository.login(identifier: 'demo', password: 'secret'))
+          .thenAnswer((_) async => const Right(user));
 
       final result = await useCase(params);
 
       expect(result, const Right<Failure, UserEntity>(user));
-      verify(
-        () => repository.login(identifier: 'demo', password: 'secret'),
-      ).called(1);
+      verify(() => repository.login(identifier: 'demo', password: 'secret')).called(1);
     });
 
     test('returns the repository failure unchanged', () async {

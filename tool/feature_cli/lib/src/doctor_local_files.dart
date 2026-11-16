@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:path/path.dart' as p;
 
 import 'doctor.dart';
@@ -7,8 +8,17 @@ import 'doctor.dart';
 List<DoctorFinding> checkLocalFiles({required String repoRoot}) {
   final findings = <DoctorFinding>[];
 
-  final initializer = File(p.join(repoRoot, 'packages', 'core', 'core_firebase',
-      'lib', 'src', 'firebase_initializer.dart'));
+  final initializer = File(
+    p.join(
+      repoRoot,
+      'packages',
+      'core',
+      'core_firebase',
+      'lib',
+      'src',
+      'firebase_initializer.dart',
+    ),
+  );
   if (initializer.existsSync()) {
     final dir = initializer.parent.path;
     final imports = RegExp(r"'([^']*firebase_options_\w+\.dart)'")
@@ -19,36 +29,36 @@ List<DoctorFinding> checkLocalFiles({required String repoRoot}) {
       if (!File(p.join(dir, file)).existsSync()) missing.add(file);
     }
     if (missing.isNotEmpty) {
-      findings.add(DoctorFinding(
-        DoctorLevel.error,
-        'Firebase options are missing (git-ignored): ${missing.join(', ')}.',
-        fix:
-            'flutterfire configure --out=packages/core/core_firebase/lib/src/<file>',
-      ));
+      findings.add(
+        DoctorFinding(
+          DoctorLevel.error,
+          'Firebase options are missing (git-ignored): ${missing.join(', ')}.',
+          fix: 'flutterfire configure --out=packages/core/core_firebase/lib/src/<file>',
+        ),
+      );
     }
   }
 
-  final envFile = File(p.join(repoRoot, 'packages', 'core', 'core_config',
-      'lib', 'src', 'app_env.dart'));
+  final envFile = File(
+    p.join(repoRoot, 'packages', 'core', 'core_config', 'lib', 'src', 'app_env.dart'),
+  );
   if (envFile.existsSync()) {
-    final enumBody = RegExp(r'enum Flavor \{([^}]*)\}')
-            .firstMatch(envFile.readAsStringSync())
-            ?.group(1) ??
-        '';
-    final flavors =
-        enumBody.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty);
+    final enumBody =
+        RegExp(r'enum Flavor \{([^}]*)\}').firstMatch(envFile.readAsStringSync())?.group(1) ?? '';
+    final flavors = enumBody.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty);
     final configs = p.join(repoRoot, 'apps', 'main_app', 'configs');
     final missing = [
       for (final f in flavors)
-        if (!File(p.join(configs, '$f.json')).existsSync()) '$f.json'
+        if (!File(p.join(configs, '$f.json')).existsSync()) '$f.json',
     ];
     if (missing.isNotEmpty) {
-      findings.add(DoctorFinding(
-        DoctorLevel.warning,
-        'No run config for: ${missing.join(', ')} (apps/main_app/configs).',
-        fix:
-            'copy apps/main_app/configs/example.json and set FLAVOR, BASE_URL, LOCAL_STORAGE',
-      ));
+      findings.add(
+        DoctorFinding(
+          DoctorLevel.warning,
+          'No run config for: ${missing.join(', ')} (apps/main_app/configs).',
+          fix: 'copy apps/main_app/configs/example.json and set FLAVOR, BASE_URL, LOCAL_STORAGE',
+        ),
+      );
     }
   }
   return findings;
@@ -60,8 +70,7 @@ List<DoctorFinding> checkStaticTokens({required String repoRoot}) {
   if (!featuresDir.existsSync()) return findings;
 
   final tokenDefines = <String, Set<String>>{};
-  final tokenPattern =
-      RegExp(r'''token:\s*String\.fromEnvironment\(["']([^"']+)["']\)''');
+  final tokenPattern = RegExp(r'''token:\s*String\.fromEnvironment\(["']([^"']+)["']\)''');
 
   for (final dir in featuresDir.listSync().whereType<Directory>()) {
     final featureName = p.basename(dir.path);
@@ -74,9 +83,7 @@ List<DoctorFinding> checkStaticTokens({required String repoRoot}) {
         for (final match in tokenPattern.allMatches(content)) {
           final defineName = match.group(1);
           if (defineName != null && defineName.isNotEmpty) {
-            tokenDefines
-                .putIfAbsent(featureName, () => <String>{})
-                .add(defineName);
+            tokenDefines.putIfAbsent(featureName, () => <String>{}).add(defineName);
           }
         }
       }
@@ -91,8 +98,7 @@ List<DoctorFinding> checkStaticTokens({required String repoRoot}) {
   final configFiles = configsDir
       .listSync()
       .whereType<File>()
-      .where((f) =>
-          f.path.endsWith('.json') && p.basename(f.path) != 'example.json')
+      .where((f) => f.path.endsWith('.json') && p.basename(f.path) != 'example.json')
       .toList();
 
   if (configFiles.isEmpty) return findings;
@@ -117,11 +123,13 @@ List<DoctorFinding> checkStaticTokens({required String repoRoot}) {
       for (final define in entry.value) {
         if (!jsonContent.containsKey(define)) {
           final relPath = p.relative(file.path, from: repoRoot);
-          findings.add(DoctorFinding(
-            DoctorLevel.warning,
-            'Feature "$feature": define "$define" is missing in $relPath.',
-            fix: 'add "$define": "<token>" to $relPath',
-          ));
+          findings.add(
+            DoctorFinding(
+              DoctorLevel.warning,
+              'Feature "$feature": define "$define" is missing in $relPath.',
+              fix: 'add "$define": "<token>" to $relPath',
+            ),
+          );
         }
       }
     }

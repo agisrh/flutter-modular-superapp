@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:path/path.dart' as p;
 
 import 'api_config.dart';
@@ -38,20 +39,25 @@ class FeatureScaffolder {
   final IconLookup? iconLookup;
 
   static const List<String> reservedPackages = [
-    'main_app', 'core_api', 'core_config', 'core_storage', 'core_ui',
-    'shared_models', 'shared_test', 'demo_mode', 'auth', 'home',
+    'main_app',
+    'core_api',
+    'core_config',
+    'core_storage',
+    'core_ui',
+    'shared_models',
+    'shared_test',
+    'demo_mode',
+    'auth',
+    'home',
   ];
 
-  String get appModulesPath =>
-      p.join(repoRoot, 'apps', 'main_app', 'lib', 'app_modules.dart');
-  String get mainAppPubspecPath =>
-      p.join(repoRoot, 'apps', 'main_app', 'pubspec.yaml');
-  String get demoModulesPath => p.join(
-      repoRoot, 'packages', 'dev', 'demo_mode', 'lib', 'src', 'demo_modules.dart');
+  String get appModulesPath => p.join(repoRoot, 'apps', 'main_app', 'lib', 'app_modules.dart');
+  String get mainAppPubspecPath => p.join(repoRoot, 'apps', 'main_app', 'pubspec.yaml');
+  String get demoModulesPath =>
+      p.join(repoRoot, 'packages', 'dev', 'demo_mode', 'lib', 'src', 'demo_modules.dart');
   String get demoModePubspecPath =>
       p.join(repoRoot, 'packages', 'dev', 'demo_mode', 'pubspec.yaml');
-  String featurePackageDir(String name) =>
-      p.join(repoRoot, 'packages', 'features', name);
+  String featurePackageDir(String name) => p.join(repoRoot, 'packages', 'features', name);
 
   int findNextDefaultOrder() => MenuResolver.findNextDefaultOrder(repoRoot);
   void validateMenuIdUnique(String featureName) =>
@@ -81,10 +87,7 @@ class FeatureScaffolder {
     FeatureNaming.validate(name);
 
     if (reservedPackages.contains(name)) {
-      return FeatureCliResult(
-        success: false,
-        message: 'Cannot use reserved package name "$name".',
-      );
+      return FeatureCliResult(success: false, message: 'Cannot use reserved package name "$name".');
     }
 
     final featureDir = Directory(featurePackageDir(name));
@@ -152,10 +155,7 @@ class FeatureScaffolder {
     } on PrompterEofException catch (e) {
       return FeatureCliResult(success: false, message: e.message);
     } on ArgumentError catch (e) {
-      return FeatureCliResult(
-        success: false,
-        message: e.message?.toString() ?? e.toString(),
-      );
+      return FeatureCliResult(success: false, message: e.message?.toString() ?? e.toString());
     }
 
     // Check registration markers and files
@@ -227,15 +227,6 @@ class FeatureScaffolder {
     return FeatureCliResult(success: true, message: buffer.toString().trim());
   }
 
-  FeatureCliResult remove(
-    String name, {
-    bool force = false,
-    bool dryRun = false,
-  }) =>
-      RemoveCommand.execute(
-        repoRoot: repoRoot,
-        name: name,
-        force: force,
-        dryRun: dryRun,
-      );
+  FeatureCliResult remove(String name, {bool force = false, bool dryRun = false}) =>
+      RemoveCommand.execute(repoRoot: repoRoot, name: name, force: force, dryRun: dryRun);
 }

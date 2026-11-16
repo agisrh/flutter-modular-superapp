@@ -25,24 +25,16 @@ class ApiValidator {
 
     if (apiAuth != null) {
       if (apiAuth != 'session' && apiAuth != 'static' && apiAuth != 'none') {
-        throw ArgumentError(
-          'Invalid --api-auth "$apiAuth". Must be session, static, or none.',
-        );
+        throw ArgumentError('Invalid --api-auth "$apiAuth". Must be session, static, or none.');
       }
       if (apiAuth != 'static' && apiTokenDefine != null) {
-        throw ArgumentError(
-          'Option --api-token-define is only allowed for static auth.',
-        );
+        throw ArgumentError('Option --api-token-define is only allowed for static auth.');
       }
       if (apiAuth == 'none' && apiHeader != null) {
-        throw ArgumentError(
-          'Option --api-header is not allowed for auth none.',
-        );
+        throw ArgumentError('Option --api-header is not allowed for auth none.');
       }
       if (apiAuth == 'none' && apiPrefix != null) {
-        throw ArgumentError(
-          'Option --api-prefix is not allowed for auth none.',
-        );
+        throw ArgumentError('Option --api-prefix is not allowed for auth none.');
       }
     }
 
@@ -84,9 +76,7 @@ class ApiValidator {
             );
           }
           if (flavor == 'production' && uri.scheme != 'https') {
-            throw ArgumentError(
-              'Production URL must use https: "$url".',
-            );
+            throw ArgumentError('Production URL must use https: "$url".');
           }
         }
       }
@@ -99,27 +89,19 @@ class ApiValidator {
     String? resolvedApiHeader,
     String? resolvedApiPrefix,
   }) {
-    if (resolvedApiAuth != 'session' &&
-        resolvedApiAuth != 'static' &&
-        resolvedApiAuth != 'none') {
+    if (resolvedApiAuth != 'session' && resolvedApiAuth != 'static' && resolvedApiAuth != 'none') {
       throw ArgumentError(
         'Invalid --api-auth "$resolvedApiAuth". Must be session, static, or none.',
       );
     }
     if (resolvedApiAuth != 'static' && resolvedApiTokenDefine != null) {
-      throw ArgumentError(
-        'Option --api-token-define is only allowed for static auth.',
-      );
+      throw ArgumentError('Option --api-token-define is only allowed for static auth.');
     }
     if (resolvedApiAuth == 'none' && resolvedApiHeader != null) {
-      throw ArgumentError(
-        'Option --api-header is not allowed for auth none.',
-      );
+      throw ArgumentError('Option --api-header is not allowed for auth none.');
     }
     if (resolvedApiAuth == 'none' && resolvedApiPrefix != null) {
-      throw ArgumentError(
-        'Option --api-prefix is not allowed for auth none.',
-      );
+      throw ArgumentError('Option --api-prefix is not allowed for auth none.');
     }
   }
 }

@@ -12,48 +12,33 @@ class HomeMockHandlers {
   final DemoJsonLoader _loader;
 
   List<MockApiRoute> get routes => [
-        MockApiRoute(
-          method: 'GET',
-          path: 'api/v1/modules',
-          handler: _handleModules,
-        ),
-      ];
+    MockApiRoute(method: 'GET', path: 'api/v1/modules', handler: _handleModules),
+  ];
 
   Future<MockApiResponse> _handleModules(MockApiRequest request) async {
     final scenario = request.queryParameters['scenario'];
 
-    if (scenario == 'error' ||
-        _session.activeAccount == DemoScenarios.errorModulesIdentifier) {
+    if (scenario == 'error' || _session.activeAccount == DemoScenarios.errorModulesIdentifier) {
       return DemoEnvelope.error(
         statusCode: 500,
         code: 'MODULE_SERVICE_UNAVAILABLE',
         message: 'Failed to load the module list. Please try again.',
-        meta: const {
-          'requestId': 'demo-modules-err-500',
-          'path': '/api/v1/modules',
-        },
+        meta: const {'requestId': 'demo-modules-err-500', 'path': '/api/v1/modules'},
       );
     }
 
-    if (scenario == 'empty' ||
-        _session.activeAccount == DemoScenarios.emptyModulesIdentifier) {
+    if (scenario == 'empty' || _session.activeAccount == DemoScenarios.emptyModulesIdentifier) {
       final data = await _loader.load('home/modules_200_empty.json');
       return DemoEnvelope.ok(
         data,
         message: 'No active modules for this account.',
-        meta: const {
-          'requestId': 'demo-modules-empty-001',
-        },
+        meta: const {'requestId': 'demo-modules-empty-001'},
       );
     }
 
     final items = [
       for (final perm in _session.modulePermissions)
-        {
-          'code': perm.code,
-          'enabled': perm.enabled,
-          if (perm.order != null) 'order': perm.order,
-        },
+        {'code': perm.code, 'enabled': perm.enabled, if (perm.order != null) 'order': perm.order},
     ];
 
     return DemoEnvelope.ok(

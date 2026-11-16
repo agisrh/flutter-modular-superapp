@@ -1,4 +1,5 @@
 import 'dart:developer' as dev;
+
 import 'package:injectable/injectable.dart';
 import 'package:core_config/core_config.dart';
 import 'package:core_storage/core_storage.dart';
@@ -25,8 +26,7 @@ class HiveStorageProvider implements LocalStorageProvider {
       _box = await Hive.openBox(_boxName);
       dev.log("Hive Box '$_boxName' initialized", name: "HiveStorageProvider");
     } catch (e) {
-      dev.log("Failed to initialize Hive: $e",
-          name: "HiveStorageProvider", error: e);
+      dev.log("Failed to initialize Hive: $e", name: "HiveStorageProvider", error: e);
       rethrow;
     }
   }
@@ -35,8 +35,9 @@ class HiveStorageProvider implements LocalStorageProvider {
   dynamic get(String key) {
     if (_box == null) {
       dev.log(
-          "Warning: Box not initialized. Attempting to get key '$key' before init.",
-          name: "HiveStorageProvider");
+        "Warning: Box not initialized. Attempting to get key '$key' before init.",
+        name: "HiveStorageProvider",
+      );
       return null;
     }
     return _box!.get(key);

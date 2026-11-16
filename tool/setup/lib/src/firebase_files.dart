@@ -14,8 +14,7 @@ abstract final class FirebaseFiles {
       'apps/main_app/ios/config/$flavor/GoogleService-Info.plist';
 
   /// Arguments for `flutterfire configure` that register the flavor's apps in [project].
-  static List<String> flutterfireArgs(
-      SetupAnswers a, String flavor, String project) {
+  static List<String> flutterfireArgs(SetupAnswers a, String flavor, String project) {
     return [
       'configure',
       '--project=$project',
@@ -59,8 +58,7 @@ abstract final class FirebaseFiles {
             'configuration_version': '1',
           })}\n';
 
-  static String iosPlaceholder(String bundleId) =>
-      '''<?xml version="1.0" encoding="UTF-8"?>
+  static String iosPlaceholder(String bundleId) => '''<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
@@ -73,8 +71,7 @@ abstract final class FirebaseFiles {
 </plist>
 ''';
 
-  static const dartPlaceholder =
-      '''import 'package:firebase_core/firebase_core.dart';
+  static const dartPlaceholder = '''import 'package:firebase_core/firebase_core.dart';
 
 /// Placeholder written by the install wizard; `flutterfire configure` replaces it.
 class DefaultFirebaseOptions {

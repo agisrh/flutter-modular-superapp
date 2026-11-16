@@ -32,9 +32,7 @@ void main() {
     });
 
     test('use the ids of an app that exists, with the flavor suffixes', () {
-      final a = _answers(
-          androidId: 'id.kalogistics.mone.hub',
-          iosId: 'id.kalogistics.mone-hub');
+      final a = _answers(androidId: 'id.kalogistics.mone.hub', iosId: 'id.kalogistics.mone-hub');
       expect(a.androidIdFor('staging'), 'id.kalogistics.mone.hub.stg');
       expect(a.iosIdFor('production'), 'id.kalogistics.mone-hub');
     });
@@ -42,20 +40,16 @@ void main() {
 
   group('validation', () {
     test('accepts real store ids', () {
-      expect(SetupAnswers.validateAndroidId('id.kalogistics.mone.hub'),
-          isNotEmpty);
+      expect(SetupAnswers.validateAndroidId('id.kalogistics.mone.hub'), isNotEmpty);
       expect(SetupAnswers.validateIosId('id.kalogistics.mone-hub'), isNotEmpty);
     });
 
     test('rejects ids a store would refuse', () {
-      expect(() => SetupAnswers.validateAndroidId('mone-hub'),
-          throwsA(isA<AnswerException>()));
-      expect(() => SetupAnswers.validateAndroidId('id.mone-hub.app'),
-          throwsA(isA<AnswerException>()));
-      expect(() => SetupAnswers.validateIosId('nodots'),
-          throwsA(isA<AnswerException>()));
-      expect(() => SetupAnswers.validateIosId('id.mone_hub'),
-          throwsA(isA<AnswerException>()));
+      expect(() => SetupAnswers.validateAndroidId('mone-hub'), throwsA(isA<AnswerException>()));
+      expect(
+          () => SetupAnswers.validateAndroidId('id.mone-hub.app'), throwsA(isA<AnswerException>()));
+      expect(() => SetupAnswers.validateIosId('nodots'), throwsA(isA<AnswerException>()));
+      expect(() => SetupAnswers.validateIosId('id.mone_hub'), throwsA(isA<AnswerException>()));
     });
   });
 
@@ -65,13 +59,10 @@ void main() {
       final a = SetupOptions.parse([]).resolve(prompter);
       expect(a.androidId, isNull);
       expect(a.iosId, isNull);
-      expect(prompter.asked.any((q) => q.contains('Android application id')),
-          isFalse);
+      expect(prompter.asked.any((q) => q.contains('Android application id')), isFalse);
     });
 
-    test(
-        'an existing app is asked for both ids and the iOS one defaults to the Android one',
-        () {
+    test('an existing app is asked for both ids and the iOS one defaults to the Android one', () {
       final prompter = KeyedPrompter({
         'App name': 'Acme Ops',
         'already exist': 'y',
@@ -95,8 +86,7 @@ void main() {
       expect(a.androidBaseId, 'id.kalogistics.mone.hub');
       expect(a.iosBaseId, 'id.kalogistics.mone-hub');
       expect(
-          () => SetupOptions.parse(
-                  ['--defaults', '--app-name', 'A', '--android-id', 'bad'])
+          () => SetupOptions.parse(['--defaults', '--app-name', 'A', '--android-id', 'bad'])
               .resolve(KeyedPrompter()),
           throwsA(isA<AnswerException>()));
     });
@@ -114,30 +104,22 @@ void main() {
 
     test('Android and iOS get their own id and the placeholders match', () {
       SetupRunner(repo).run(
-          _answers(
-              androidId: 'id.kalogistics.mone.hub',
-              iosId: 'id.kalogistics.mone-hub'),
+          _answers(androidId: 'id.kalogistics.mone.hub', iosId: 'id.kalogistics.mone-hub'),
           force: false);
 
       expect(repo.read('apps/main_app/android/app-config.properties'),
           startsWith('applicationId=id.kalogistics.mone.hub\n'));
       expect(repo.read('apps/main_app/ios/Flutter/AppConfig.xcconfig'),
           contains('APP_BUNDLE_ID = id.kalogistics.mone-hub'));
-      expect(
-          repo.read(
-              'apps/main_app/android/app/src/staging/google-services.json'),
+      expect(repo.read('apps/main_app/android/app/src/staging/google-services.json'),
           contains('"package_name": "id.kalogistics.mone.hub.stg"'));
-      expect(
-          repo.read(
-              'apps/main_app/ios/config/staging/GoogleService-Info.plist'),
+      expect(repo.read('apps/main_app/ios/config/staging/GoogleService-Info.plist'),
           contains('id.kalogistics.mone-hub.stg'));
     });
 
     test('the flutterfire command uses the id of each platform', () {
       final args = FirebaseFiles.flutterfireArgs(
-          _answers(
-              androidId: 'id.kalogistics.mone.hub',
-              iosId: 'id.kalogistics.mone-hub'),
+          _answers(androidId: 'id.kalogistics.mone.hub', iosId: 'id.kalogistics.mone-hub'),
           'production',
           'acme-prod');
       expect(args, contains('--android-package-name=id.kalogistics.mone.hub'));

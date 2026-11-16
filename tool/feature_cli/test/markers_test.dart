@@ -10,11 +10,13 @@ void main() {
           beginMarker: '// begin',
           endMarker: '// end',
         ),
-        throwsA(isA<MarkerException>().having(
-          (e) => e.message,
-          'message',
-          contains('Begin marker "// begin" not found'),
-        )),
+        throwsA(
+          isA<MarkerException>().having(
+            (e) => e.message,
+            'message',
+            contains('Begin marker "// begin" not found'),
+          ),
+        ),
       );
     });
 
@@ -25,11 +27,13 @@ void main() {
           beginMarker: '// begin',
           endMarker: '// end',
         ),
-        throwsA(isA<MarkerException>().having(
-          (e) => e.message,
-          'message',
-          contains('End marker "// end" not found'),
-        )),
+        throwsA(
+          isA<MarkerException>().having(
+            (e) => e.message,
+            'message',
+            contains('End marker "// end" not found'),
+          ),
+        ),
       );
     });
 
@@ -55,12 +59,9 @@ void main() {
         snippet: 'new line;',
       );
 
-      expect(
-        result,
-        '''// begin
+      expect(result, '''// begin
 new line;
-// end''',
-      );
+// end''');
     });
 
     test('insertIntoBlock is idempotent when same snippet inserted twice', () {
@@ -97,12 +98,9 @@ import 'package:bar/bar.dart';
         pattern: RegExp(r'package:foo/'),
       );
 
-      expect(
-        result,
-        '''// begin
+      expect(result, '''// begin
 import 'package:bar/bar.dart';
-// end''',
-      );
+// end''');
     });
 
     test('removeYamlDependencyFromBlock removes package key and child path', () {
@@ -120,13 +118,10 @@ import 'package:bar/bar.dart';
         packageName: 'orders',
       );
 
-      expect(
-        result,
-        '''# deps begin
+      expect(result, '''# deps begin
   auth:
     path: ../../packages/features/auth
-# deps end''',
-      );
+# deps end''');
     });
   });
 

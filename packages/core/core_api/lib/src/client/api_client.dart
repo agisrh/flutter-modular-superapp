@@ -15,10 +15,7 @@ class CoreApiService {
   /// Creates the primary client (the global base URL and the session auth interceptor).
   @factoryMethod
   factory CoreApiService.primary(CoreAuthInterceptor authInterceptor) {
-    return CoreApiService._(
-      baseUrl: AppEnv.api.baseUrl(),
-      authInterceptor: authInterceptor,
-    );
+    return CoreApiService._(baseUrl: AppEnv.api.baseUrl(), authInterceptor: authInterceptor);
   }
 
   /// Creates a [CoreApiService] configured for a specific declared service.
@@ -32,30 +29,23 @@ class CoreApiService {
     String? refreshBaseUrl,
     CoreAuthInterceptor? authInterceptor,
   }) {
-    final interceptor = authInterceptor ??
+    final interceptor =
+        authInterceptor ??
         (auth != null && storage != null
-            ? CoreAuthInterceptor(
-                storage,
-                auth: auth,
-                refreshBaseUrl: refreshBaseUrl,
-              )
+            ? CoreAuthInterceptor(storage, auth: auth, refreshBaseUrl: refreshBaseUrl)
             : (storage != null ? CoreAuthInterceptor.none(storage) : null));
     return CoreApiService._(baseUrl: baseUrl, authInterceptor: interceptor);
   }
 
-  CoreApiService._({
-    required String baseUrl,
-    required CoreAuthInterceptor? authInterceptor,
-  })  : _baseUrl = baseUrl,
-        _authInterceptor = authInterceptor {
+  CoreApiService._({required String baseUrl, required CoreAuthInterceptor? authInterceptor})
+    : _baseUrl = baseUrl,
+      _authInterceptor = authInterceptor {
     _service = TcHttp(
       baseUrl: baseUrl,
       connectTimeout: const Duration(seconds: 30),
       receiveTimeout: const Duration(seconds: 30),
       checkConnectivity: !AppEnv.features.isDemoMode,
-      interceptors: [
-        if (authInterceptor != null) authInterceptor,
-      ],
+      interceptors: [if (authInterceptor != null) authInterceptor],
     );
   }
 
@@ -70,10 +60,7 @@ class CoreApiService {
 
   /// Registers an additional Dio [Interceptor] on the HTTP client and, by
   /// default, also on the refresh-token client used after `401` responses.
-  void addInterceptor(
-    Interceptor interceptor, {
-    bool includeRefreshClient = true,
-  }) {
+  void addInterceptor(Interceptor interceptor, {bool includeRefreshClient = true}) {
     if (!_service.dio.interceptors.contains(interceptor)) {
       _service.dio.interceptors.add(interceptor);
     }

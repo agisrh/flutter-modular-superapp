@@ -1,9 +1,7 @@
 import 'dart:io';
 
 class PrompterEofException implements Exception {
-  const PrompterEofException([
-    this.message = 'Input ended. Provide --title or --no-menu.',
-  ]);
+  const PrompterEofException([this.message = 'Input ended. Provide --title or --no-menu.']);
 
   final String message;
 
@@ -17,11 +15,7 @@ abstract class Prompter {
   /// Prompts user for input.
   /// If [required] is true, repeats prompt until non-empty input is received.
   /// If [defaultValue] is provided and user input is empty, returns [defaultValue].
-  String prompt(
-    String message, {
-    String? defaultValue,
-    bool required = false,
-  });
+  String prompt(String message, {String? defaultValue, bool required = false});
 }
 
 class StdinPrompter implements Prompter {
@@ -31,13 +25,10 @@ class StdinPrompter implements Prompter {
   bool get hasTerminal => stdin.hasTerminal;
 
   @override
-  String prompt(
-    String message, {
-    String? defaultValue,
-    bool required = false,
-  }) {
-    final promptSuffix =
-        (defaultValue != null && defaultValue.isNotEmpty) ? ' [$defaultValue]: ' : ': ';
+  String prompt(String message, {String? defaultValue, bool required = false}) {
+    final promptSuffix = (defaultValue != null && defaultValue.isNotEmpty)
+        ? ' [$defaultValue]: '
+        : ': ';
     while (true) {
       stdout.write('$message$promptSuffix');
       final raw = stdin.readLineSync();

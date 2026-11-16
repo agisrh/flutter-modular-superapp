@@ -15,17 +15,11 @@ abstract final class DemoMockRoutes {
     final activeSession = session ?? DemoSessionState();
     final loader = jsonLoader ?? DemoJsonLoader(modules: activeModules);
 
-    final aggregatedPermissions = [
-      for (final module in activeModules) ...module.permissions,
-    ];
-    if (activeSession.modulePermissions.isEmpty &&
-        aggregatedPermissions.isNotEmpty) {
+    final aggregatedPermissions = [for (final module in activeModules) ...module.permissions];
+    if (activeSession.modulePermissions.isEmpty && aggregatedPermissions.isNotEmpty) {
       activeSession.modulePermissions.addAll(aggregatedPermissions);
     }
 
-    return [
-      for (final module in activeModules)
-        ...module.routes(activeSession, loader),
-    ];
+    return [for (final module in activeModules) ...module.routes(activeSession, loader)];
   }
 }

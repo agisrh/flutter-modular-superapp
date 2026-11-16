@@ -1,5 +1,2 @@
 /// Visual variants for [AppTextField].
-enum AppTextFieldVariant {
-  filled,
-  outlined,
-}
+enum AppTextFieldVariant { filled, outlined }

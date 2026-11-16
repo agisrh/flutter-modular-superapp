@@ -30,21 +30,29 @@ void main(List<String> args) {
   }
 
   final allowlistFile = File('$root/tool/size_check/allowlist.txt');
-  final allowlist = allowlistFile.existsSync() ? parseAllowlist(allowlistFile.readAsStringSync()) : <AllowlistEntry>[];
+  final allowlist = allowlistFile.existsSync()
+      ? parseAllowlist(allowlistFile.readAsStringSync())
+      : <AllowlistEntry>[];
   final report = evaluate(sizes, allowlist, limit: limit);
 
   if (report.ok) {
-    stdout.writeln('size_check: every file is within $limit lines (${allowlist.length} temporary exceptions).');
+    stdout.writeln(
+      'size_check: every file is within $limit lines (${allowlist.length} temporary exceptions).',
+    );
     return;
   }
   for (final e in report.tooLong.entries) {
     stderr.writeln('TOO LONG  ${e.key}: ${e.value} lines (limit $limit). Split it.');
   }
   for (final e in report.grown.entries) {
-    stderr.writeln('GREW      ${e.key}: ${e.value} lines, above its recorded exception. Split it instead of growing it.');
+    stderr.writeln(
+      'GREW      ${e.key}: ${e.value} lines, above its recorded exception. Split it instead of growing it.',
+    );
   }
   for (final path in report.stale) {
-    stderr.writeln('STALE     $path is within the limit (or gone): remove it from tool/size_check/allowlist.txt.');
+    stderr.writeln(
+      'STALE     $path is within the limit (or gone): remove it from tool/size_check/allowlist.txt.',
+    );
   }
   exit(1);
 }

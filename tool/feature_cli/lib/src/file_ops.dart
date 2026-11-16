@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:path/path.dart' as p;
 
 import 'registration.dart';
@@ -18,9 +19,7 @@ class FileOps {
       final destRel = tmpl.resolvePath(name, pascalName);
       final file = File(p.join(repoRoot, destRel));
       file.parent.createSync(recursive: true);
-      file.writeAsStringSync(
-        tmpl.render(name, pascalName, variables: variables),
-      );
+      file.writeAsStringSync(tmpl.render(name, pascalName, variables: variables));
       writtenFiles.add(file);
     }
     return writtenFiles;

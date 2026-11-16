@@ -31,15 +31,11 @@ Future<int> _run(List<String> args) async {
     final printer = ReportPrinter(ansi, stdout.write);
 
     printer.banner();
-    stdout.writeln(
-        Preflight.format(await Preflight(commands).run(repo), ansi: ansi));
+    stdout.writeln(Preflight.format(await Preflight(commands).run(repo), ansi: ansi));
     final answers = options.resolve(prompter);
     final report = SetupRunner(repo).run(answers, force: options.force);
-    await GitSetup(
-            commands: commands, prompter: prompter, actions: options.post)
-        .run(repo, report);
-    await FirebaseConfigurator(commands: commands, prompter: prompter)
-        .run(repo, answers, report);
+    await GitSetup(commands: commands, prompter: prompter, actions: options.post).run(repo, report);
+    await FirebaseConfigurator(commands: commands, prompter: prompter).run(repo, answers, report);
     await FinishSetup(
       commands: commands,
       prompter: prompter,

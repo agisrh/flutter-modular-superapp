@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:tecta_ui/tecta_ui.dart';
+
 import '../app_snackbar_variant.dart';
 
 /// Snackbar component backed by [TcSnackbar].
@@ -18,11 +19,7 @@ abstract final class AppSnackbar {
         duration: duration,
       );
     } else {
-      TcSnackbar.show(
-        context,
-        message: message,
-        variant: _toTcVariant(variant),
-      );
+      TcSnackbar.show(context, message: message, variant: _toTcVariant(variant));
     }
   }
 

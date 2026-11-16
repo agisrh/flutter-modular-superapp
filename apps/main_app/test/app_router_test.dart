@@ -25,11 +25,12 @@ class _FakeModule extends FeatureModule {
 
   @override
   List<RouteBase> get routes => [
-        GoRoute(path: path, builder: (_, __) => Text(path)),
-      ];
+    GoRoute(path: path, builder: (_, __) => Text(path)),
+  ];
 
   @override
-  Iterable<LocalizationsDelegate<dynamic>> get localizationsDelegates => const [];
+  Iterable<LocalizationsDelegate<dynamic>> get localizationsDelegates =>
+      const [];
 
   @override
   String? redirect(BuildContext context, GoRouterState state) => null;
@@ -38,7 +39,10 @@ class _FakeModule extends FeatureModule {
   void registerDependencies(GetIt getIt, {String? environment}) {}
 }
 
-Future<String> _landingPath(WidgetTester tester, {required String token}) async {
+Future<String> _landingPath(
+  WidgetTester tester, {
+  required String token,
+}) async {
   GetIt.instance.registerSingleton<AppStorage>(_FakeAppStorage(token));
   final router = AppRouter.buildRouter([
     _FakeModule('/login'),
@@ -53,11 +57,16 @@ Future<String> _landingPath(WidgetTester tester, {required String token}) async 
 void main() {
   tearDown(() => GetIt.instance.reset());
 
-  testWidgets('logged in: root lands on home even when another module is last', (tester) async {
-    expect(await _landingPath(tester, token: 'token'), AppRoutes.home);
-  });
+  testWidgets(
+    'logged in: root lands on home even when another module is last',
+    (tester) async {
+      expect(await _landingPath(tester, token: 'token'), AppRoutes.home);
+    },
+  );
 
-  testWidgets('logged out: root lands on the first module route', (tester) async {
+  testWidgets('logged out: root lands on the first module route', (
+    tester,
+  ) async {
     expect(await _landingPath(tester, token: ''), '/login');
   });
 }

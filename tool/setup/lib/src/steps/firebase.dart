@@ -32,23 +32,20 @@ class FirebaseStep implements SetupStep {
     for (final flavor in flavors) {
       repo.write(FirebaseFiles.androidConfig(flavor),
           FirebaseFiles.androidPlaceholder(a.androidIdFor(flavor)));
-      repo.write(FirebaseFiles.iosConfig(flavor),
-          FirebaseFiles.iosPlaceholder(a.iosIdFor(flavor)));
-      repo.write(
-          FirebaseFiles.dartOptions(flavor), FirebaseFiles.dartPlaceholder);
+      repo.write(FirebaseFiles.iosConfig(flavor), FirebaseFiles.iosPlaceholder(a.iosIdFor(flavor)));
+      repo.write(FirebaseFiles.dartOptions(flavor), FirebaseFiles.dartPlaceholder);
     }
     report.changes.add(
         'Firebase: kept the core_firebase package and wrote git-ignored placeholder files (no keys) so the project builds.');
   }
 
   void _explainLater(SetupAnswers a, SetupReport report) {
-    report.changes
-        .add('Firebase: not configured yet (FIREBASE_ENABLED is false).');
+    report.changes.add('Firebase: not configured yet (FIREBASE_ENABLED is false).');
     report.nextSteps.add(
         'When your Firebase projects exist: dart pub global activate flutterfire_cli, firebase login, then run for each flavor:');
     for (final flavor in flavors) {
-      report.nextSteps.add(
-          '  ${FirebaseFiles.commandLine(a, flavor, '<$flavor-firebase-project>')}');
+      report.nextSteps
+          .add('  ${FirebaseFiles.commandLine(a, flavor, '<$flavor-firebase-project>')}');
     }
     report.nextSteps.add(
         'Then set FIREBASE_ENABLED to true in apps/main_app/configs/<flavor>.json (CRASHLYTICS_ENABLED for production).');
@@ -81,19 +78,15 @@ class FirebaseStep implements SetupStep {
     'apps/main_app/android/app/build.gradle.kts',
     'apps/main_app/android/settings.gradle.kts',
   ];
-  static const iosProject =
-      'apps/main_app/ios/Runner.xcodeproj/project.pbxproj';
+  static const iosProject = 'apps/main_app/ios/Runner.xcodeproj/project.pbxproj';
   static const iosPhase = 'Copy GoogleService-Info.plist to correct location';
 
   /// Removes the `com.google.gms.google-services` plugin line; returns what could not be found.
   List<String> _unwireAndroid(Repo repo) {
-    final plugin = RegExp(
-        r'^[ \t]*id\("com\.google\.gms\.google-services"\).*\n',
-        multiLine: true);
+    final plugin = RegExp(r'^[ \t]*id\("com\.google\.gms\.google-services"\).*\n', multiLine: true);
     return [
       for (final file in gradleFiles)
-        if (!_replace(repo, file, plugin, ''))
-          'the google-services plugin in $file',
+        if (!_replace(repo, file, plugin, '')) 'the google-services plugin in $file',
     ];
   }
 
@@ -101,22 +94,15 @@ class FirebaseStep implements SetupStep {
   List<String> _unwireIos(Repo repo) {
     if (!repo.exists(iosProject)) return ['the Xcode project'];
     final text = repo.read(iosProject);
-    final id = RegExp(r'(\w{24}) /\* ' + RegExp.escape(iosPhase) + r' \*/,')
-        .firstMatch(text)
-        ?.group(1);
+    final id =
+        RegExp(r'(\w{24}) /\* ' + RegExp.escape(iosPhase) + r' \*/,').firstMatch(text)?.group(1);
     if (id == null) return ['the "$iosPhase" build phase'];
-    final reference = RegExp(
-        r'^[ \t]*' + id + r' /\* ' + RegExp.escape(iosPhase) + r' \*/,\n',
-        multiLine: true);
+    final reference =
+        RegExp(r'^[ \t]*' + id + r' /\* ' + RegExp.escape(iosPhase) + r' \*/,\n', multiLine: true);
     final block = RegExp(
-        r'^\t\t' +
-            id +
-            r' /\* ' +
-            RegExp.escape(iosPhase) +
-            r' \*/ = \{\n[\s\S]*?\n\t\t\};\n',
+        r'^\t\t' + id + r' /\* ' + RegExp.escape(iosPhase) + r' \*/ = \{\n[\s\S]*?\n\t\t\};\n',
         multiLine: true);
-    repo.write(
-        iosProject, text.replaceFirst(reference, '').replaceFirst(block, ''));
+    repo.write(iosProject, text.replaceFirst(reference, '').replaceFirst(block, ''));
     return const [];
   }
 
@@ -137,10 +123,7 @@ class FirebaseStep implements SetupStep {
     repo.write(pubspec, deps);
     repo.write(
       injection,
-      init
-          .split('\n')
-          .where((l) => !l.contains('// firebase:import'))
-          .join('\n'),
+      init.split('\n').where((l) => !l.contains('// firebase:import')).join('\n'),
     );
     return true;
   }

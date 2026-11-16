@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:path/path.dart' as p;
 
 import 'file_ops.dart';
@@ -26,30 +27,45 @@ class RemoveCommand {
     if (offendingFiles.isNotEmpty) {
       final buffer = StringBuffer();
       buffer.writeln(
-          'Cannot remove feature "$name" because other packages depend on or import it:');
+        'Cannot remove feature "$name" because other packages depend on or import it:',
+      );
       for (final f in offendingFiles) {
         buffer.writeln('  - ${p.relative(f, from: repoRoot)}');
       }
       return FeatureCliResult(success: false, message: buffer.toString().trim());
     }
 
-    final featureDir =
-        Directory(p.join(repoRoot, 'packages', 'features', name));
-    final demoModDir = Directory(p.join(
-        repoRoot, 'packages', 'dev', 'demo_mode', 'lib', 'src', 'modules', name));
-    final demoFixDir = Directory(p.join(
-        repoRoot, 'packages', 'dev', 'demo_mode', 'fixtures', 'json', name));
-    final demoTest = File(p.join(repoRoot, 'packages', 'dev', 'demo_mode',
-        'test', 'handlers', '${name}_mock_handlers_test.dart'));
+    final featureDir = Directory(p.join(repoRoot, 'packages', 'features', name));
+    final demoModDir = Directory(
+      p.join(repoRoot, 'packages', 'dev', 'demo_mode', 'lib', 'src', 'modules', name),
+    );
+    final demoFixDir = Directory(
+      p.join(repoRoot, 'packages', 'dev', 'demo_mode', 'fixtures', 'json', name),
+    );
+    final demoTest = File(
+      p.join(
+        repoRoot,
+        'packages',
+        'dev',
+        'demo_mode',
+        'test',
+        'handlers',
+        '${name}_mock_handlers_test.dart',
+      ),
+    );
 
-    final appModulesPath =
-        p.join(repoRoot, 'apps', 'main_app', 'lib', 'app_modules.dart');
-    final mainAppPubspecPath =
-        p.join(repoRoot, 'apps', 'main_app', 'pubspec.yaml');
+    final appModulesPath = p.join(repoRoot, 'apps', 'main_app', 'lib', 'app_modules.dart');
+    final mainAppPubspecPath = p.join(repoRoot, 'apps', 'main_app', 'pubspec.yaml');
     final demoModulesPath = p.join(
-        repoRoot, 'packages', 'dev', 'demo_mode', 'lib', 'src', 'demo_modules.dart');
-    final demoModePubspecPath =
-        p.join(repoRoot, 'packages', 'dev', 'demo_mode', 'pubspec.yaml');
+      repoRoot,
+      'packages',
+      'dev',
+      'demo_mode',
+      'lib',
+      'src',
+      'demo_modules.dart',
+    );
+    final demoModePubspecPath = p.join(repoRoot, 'packages', 'dev', 'demo_mode', 'pubspec.yaml');
 
     final appModulesFile = File(appModulesPath);
     final mainAppPubspecFile = File(mainAppPubspecPath);
@@ -87,7 +103,8 @@ class RemoveCommand {
       demoTest.deleteSync();
     }
     final testHandlersDir = Directory(
-        p.join(repoRoot, 'packages', 'dev', 'demo_mode', 'test', 'handlers'));
+      p.join(repoRoot, 'packages', 'dev', 'demo_mode', 'test', 'handlers'),
+    );
     if (testHandlersDir.existsSync()) {
       for (final entity in testHandlersDir.listSync()) {
         if (entity is File && p.basename(entity.path).startsWith('${name}_')) {
@@ -121,8 +138,7 @@ class RemoveCommand {
 
     final buffer = StringBuffer();
     buffer.writeln('Feature "$name" removed successfully.');
-    buffer.writeln(
-        'Run "dart run melos bootstrap" to update workspace dependencies.');
+    buffer.writeln('Run "dart run melos bootstrap" to update workspace dependencies.');
 
     if (danglingDocRefs.isNotEmpty) {
       buffer.writeln('Notice: remaining doc references (informational):');
@@ -162,8 +178,7 @@ class RemoveCommand {
 
       if (path.endsWith('pubspec.yaml')) {
         final content = entity.readAsStringSync();
-        if (RegExp(r'^\s*' + featureName + r'\s*:', multiLine: true)
-            .hasMatch(content)) {
+        if (RegExp(r'^\s*' + featureName + r'\s*:', multiLine: true).hasMatch(content)) {
           offending.add(entity.path);
         }
       } else if (path.endsWith('.dart')) {
@@ -184,11 +199,7 @@ class RemoveCommand {
     required List<String> docRefs,
   }) {
     final searchDirs = ['apps', 'packages', 'docs'];
-    final patterns = [
-      'package:$name/',
-      '${pascalName}Module',
-      '${pascalName}DemoModule',
-    ];
+    final patterns = ['package:$name/', '${pascalName}Module', '${pascalName}DemoModule'];
     const textExtensions = {'.dart', '.yaml', '.md', '.json', '.arb'};
 
     for (final dirName in searchDirs) {
@@ -197,17 +208,14 @@ class RemoveCommand {
 
       for (final entity in dir.listSync(recursive: true)) {
         if (entity is! File) continue;
-        final rel =
-            p.relative(entity.path, from: repoRoot).replaceAll('\\', '/');
+        final rel = p.relative(entity.path, from: repoRoot).replaceAll('\\', '/');
 
         if (rel.startsWith('docs/tasks/')) continue;
 
         final segments = rel.split('/');
-        if (segments.any((seg) =>
-            seg.startsWith('.') ||
-            seg == 'build' ||
-            seg == 'ios' ||
-            seg == 'android')) {
+        if (segments.any(
+          (seg) => seg.startsWith('.') || seg == 'build' || seg == 'ios' || seg == 'android',
+        )) {
           continue;
         }
 
@@ -224,8 +232,7 @@ class RemoveCommand {
           }
         }
         if (!matched && entity.path.endsWith('pubspec.yaml')) {
-          if (RegExp(r'^\s*' + name + r'\s*:', multiLine: true)
-              .hasMatch(content)) {
+          if (RegExp(r'^\s*' + name + r'\s*:', multiLine: true).hasMatch(content)) {
             matched = true;
           }
         }

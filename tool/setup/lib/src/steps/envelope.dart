@@ -14,23 +14,19 @@ class EnvelopeStep implements SetupStep {
   @override
   void apply(Repo repo, SetupAnswers a, SetupReport report) {
     if (a.envelope == EnvelopePreset.standard) {
-      report.changes.add(
-          'API envelope: standard ({success, code, message, data, errors, meta}), unchanged.');
+      report.changes
+          .add('API envelope: standard ({success, code, message, data, errors, meta}), unchanged.');
       return;
     }
     final changed = repo.replace(injection, [
-      (
-        'ApiEnvelopes.use(const StandardEnvelope());',
-        'ApiEnvelopes.use(const RawEnvelope());'
-      ),
+      ('ApiEnvelopes.use(const StandardEnvelope());', 'ApiEnvelopes.use(const RawEnvelope());'),
     ]);
     if (!changed) {
       report.warnings.add(
           'API envelope: could not find ApiEnvelopes.use in injection.dart; select RawEnvelope by hand.');
       return;
     }
-    report.changes.add(
-        'API envelope: raw (the body is the data, success by HTTP status).');
+    report.changes.add('API envelope: raw (the body is the data, success by HTTP status).');
     report.nextSteps.add(
         'Check that your login and refresh responses match docs/guides/api-envelope-and-auth.md.');
   }

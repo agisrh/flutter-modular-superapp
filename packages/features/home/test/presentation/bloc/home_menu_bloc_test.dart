@@ -9,8 +9,7 @@ import 'package:home/src/domain/usecases/get_visible_home_menus_usecase.dart';
 import 'package:home/src/presentation/bloc/home_menu/home_menu_bloc.dart';
 import 'package:mocktail/mocktail.dart';
 
-class MockGetVisibleHomeMenusUseCase extends Mock
-    implements GetVisibleHomeMenusUseCase {}
+class MockGetVisibleHomeMenusUseCase extends Mock implements GetVisibleHomeMenusUseCase {}
 
 FeatureMenuEntry _entry(String id) {
   return FeatureMenuEntry(
@@ -49,9 +48,7 @@ void main() {
         when(() => useCase(any())).thenAnswer(
           (_) async => Right(
             HomeMenuResult(
-              menus: [
-                ResolvedFeatureMenuEntity(entry: _entry('orders'), order: 1),
-              ],
+              menus: [ResolvedFeatureMenuEntity(entry: _entry('orders'), order: 1)],
               permissionsUnavailable: false,
             ),
           ),
@@ -67,9 +64,7 @@ void main() {
         ),
         HomeMenuState(
           status: HomeMenuStatus.loaded,
-          menus: [
-            ResolvedFeatureMenuEntity(entry: _entry('orders'), order: 1),
-          ],
+          menus: [ResolvedFeatureMenuEntity(entry: _entry('orders'), order: 1)],
           permissionsUnavailable: false,
         ),
       ],
@@ -78,9 +73,8 @@ void main() {
     blocTest<HomeMenuBloc, HomeMenuState>(
       'emits [loading, failure] when use case returns Left(Failure)',
       build: () {
-        when(() => useCase(any())).thenAnswer(
-          (_) async => const Left(ServerFailure('Failed to load modules')),
-        );
+        when(() => useCase(any()))
+            .thenAnswer((_) async => const Left(ServerFailure('Failed to load modules')));
         return HomeMenuBloc(useCase);
       },
       act: (bloc) => bloc.add(const HomeMenuRequested()),
@@ -105,12 +99,7 @@ void main() {
         when(() => useCase(any())).thenAnswer(
           (_) async => Right(
             HomeMenuResult(
-              menus: [
-                ResolvedFeatureMenuEntity(
-                  entry: _entry('public_app'),
-                  order: 1,
-                ),
-              ],
+              menus: [ResolvedFeatureMenuEntity(entry: _entry('public_app'), order: 1)],
               permissionsUnavailable: true,
             ),
           ),
@@ -126,12 +115,7 @@ void main() {
         ),
         HomeMenuState(
           status: HomeMenuStatus.loaded,
-          menus: [
-            ResolvedFeatureMenuEntity(
-              entry: _entry('public_app'),
-              order: 1,
-            ),
-          ],
+          menus: [ResolvedFeatureMenuEntity(entry: _entry('public_app'), order: 1)],
           permissionsUnavailable: true,
         ),
       ],

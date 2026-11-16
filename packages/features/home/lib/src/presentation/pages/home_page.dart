@@ -21,10 +21,7 @@ class HomePage extends StatelessWidget {
           backgroundColor: AppColors.surface.white,
           surfaceTintColor: Colors.transparent,
         ),
-        body: const SingleChildScrollView(
-          padding: EdgeInsets.all(20),
-          child: HomeMenuContent(),
-        ),
+        body: const SingleChildScrollView(padding: EdgeInsets.all(20), child: HomeMenuContent()),
       ),
     );
   }

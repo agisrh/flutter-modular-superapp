@@ -12,22 +12,10 @@ class AuthMockHandlers {
   final DemoJsonLoader _loader;
 
   List<MockApiRoute> get routes => [
-        MockApiRoute(
-          method: 'POST',
-          path: 'api/v1/auth/login',
-          handler: _handleLogin,
-        ),
-        MockApiRoute(
-          method: 'POST',
-          path: 'api/v1/auth/refresh',
-          handler: _handleRefresh,
-        ),
-        MockApiRoute(
-          method: 'GET',
-          path: 'api/v1/me',
-          handler: _handleProfile,
-        ),
-      ];
+    MockApiRoute(method: 'POST', path: 'api/v1/auth/login', handler: _handleLogin),
+    MockApiRoute(method: 'POST', path: 'api/v1/auth/refresh', handler: _handleRefresh),
+    MockApiRoute(method: 'GET', path: 'api/v1/me', handler: _handleProfile),
+  ];
 
   Future<MockApiResponse> _handleLogin(MockApiRequest request) async {
     final body = request.data is Map
@@ -39,28 +27,18 @@ class AuthMockHandlers {
     final fieldErrors = _missingFields(typed, password);
     if (fieldErrors.isNotEmpty) return _incompleteLogin(fieldErrors);
 
-    if (!AuthFormSeed.isKnownAccount(typed) ||
-        password != AuthFormSeed.password) {
+    if (!AuthFormSeed.isKnownAccount(typed) || password != AuthFormSeed.password) {
       return _invalidCredentials();
     }
     return _loginSuccess(AuthFormSeed.accountFor(typed)!);
   }
 
-  List<Map<String, dynamic>> _missingFields(
-      String identifier, String password) {
+  List<Map<String, dynamic>> _missingFields(String identifier, String password) {
     return [
       if (identifier.isEmpty)
-        {
-          'field': 'identifier',
-          'code': 'REQUIRED',
-          'message': 'Username or email is required.',
-        },
+        {'field': 'identifier', 'code': 'REQUIRED', 'message': 'Username or email is required.'},
       if (password.isEmpty)
-        {
-          'field': 'password',
-          'code': 'REQUIRED',
-          'message': 'Password is required.',
-        },
+        {'field': 'password', 'code': 'REQUIRED', 'message': 'Password is required.'},
     ];
   }
 
@@ -70,10 +48,7 @@ class AuthMockHandlers {
       code: 'VALIDATION_ERROR',
       message: 'Login data is incomplete.',
       errors: fieldErrors,
-      meta: const {
-        'requestId': 'demo-login-err-400',
-        'path': '/api/v1/auth/login',
-      },
+      meta: const {'requestId': 'demo-login-err-400', 'path': '/api/v1/auth/login'},
     );
   }
 
@@ -83,16 +58,9 @@ class AuthMockHandlers {
       code: 'INVALID_CREDENTIALS',
       message: 'Username/email or password is incorrect.',
       errors: const [
-        {
-          'field': 'password',
-          'code': 'INVALID_VALUE',
-          'message': 'Invalid credentials.',
-        },
+        {'field': 'password', 'code': 'INVALID_VALUE', 'message': 'Invalid credentials.'},
       ],
-      meta: const {
-        'requestId': 'demo-login-err-401',
-        'path': '/api/v1/auth/login',
-      },
+      meta: const {'requestId': 'demo-login-err-401', 'path': '/api/v1/auth/login'},
     );
   }
 
@@ -107,9 +75,7 @@ class AuthMockHandlers {
     return DemoEnvelope.ok(
       data,
       message: 'Login successful.',
-      meta: const {
-        'requestId': 'demo-login-001',
-      },
+      meta: const {'requestId': 'demo-login-001'},
     );
   }
 
@@ -124,10 +90,7 @@ class AuthMockHandlers {
         statusCode: 401,
         code: 'INVALID_REFRESH_TOKEN',
         message: 'The session has expired. Please log in again.',
-        meta: const {
-          'requestId': 'demo-refresh-err-401',
-          'path': '/api/v1/auth/refresh',
-        },
+        meta: const {'requestId': 'demo-refresh-err-401', 'path': '/api/v1/auth/refresh'},
       );
     }
 
@@ -138,9 +101,7 @@ class AuthMockHandlers {
     return DemoEnvelope.ok(
       data,
       message: 'Token refreshed.',
-      meta: const {
-        'requestId': 'demo-refresh-001',
-      },
+      meta: const {'requestId': 'demo-refresh-001'},
     );
   }
 
@@ -150,9 +111,7 @@ class AuthMockHandlers {
     return DemoEnvelope.ok(
       data,
       message: 'Profile loaded.',
-      meta: const {
-        'requestId': 'demo-me-001',
-      },
+      meta: const {'requestId': 'demo-me-001'},
     );
   }
 }

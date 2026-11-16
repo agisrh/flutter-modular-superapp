@@ -36,10 +36,7 @@ class LoginFooter extends StatelessWidget {
           Container(
             width: 3.5,
             height: 3.5,
-            decoration: BoxDecoration(
-              color: AppColors.ink.c400,
-              shape: BoxShape.circle,
-            ),
+            decoration: BoxDecoration(color: AppColors.ink.c400, shape: BoxShape.circle),
           ),
           Text(
             '$version ($buildNumber)',

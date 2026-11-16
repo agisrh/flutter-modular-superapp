@@ -1,0 +1,4 @@
+# Shared by every package that has no analysis_options.yaml of its own.
+# dart format reads the page width from the nearest file up the tree.
+formatter:
+  page_width: 100

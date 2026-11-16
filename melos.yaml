@@ -18,6 +18,8 @@ scripts:
     run: >-
       dart run melos run bootstrap
       && dart pub get --directory tool/feature_cli
+      && dart pub get --directory tool/size_check
+      && dart pub get --directory tool/setup
       && dart run melos run gen:all
       && dart run tool/feature_cli/bin/feature.dart doctor
     description: First-time setup after cloning or switching branches — bootstrap, generate all code, then check the toolchain and git-ignored local files.

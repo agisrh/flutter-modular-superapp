@@ -25,7 +25,10 @@ class AppRouter {
           final bool loggedIn = storage.accessToken.isNotEmpty;
 
           // Logged-in landing is fixed so adding or reordering modules never changes it.
-          final firstAuthRoute = modules.expand((m) => m.routes).whereType<GoRoute>().firstOrNull;
+          final firstAuthRoute = modules
+              .expand((m) => m.routes)
+              .whereType<GoRoute>()
+              .firstOrNull;
           return loggedIn ? AppRoutes.home : firstAuthRoute?.path;
         }
 

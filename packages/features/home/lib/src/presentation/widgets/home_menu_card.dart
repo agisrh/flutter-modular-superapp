@@ -56,9 +56,7 @@ class HomeMenuCard extends StatelessWidget {
                   subtitle,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: AppColors.ink.c500,
-                  ),
+                  style: textTheme.bodySmall?.copyWith(color: AppColors.ink.c500),
                 ),
               ],
             ],

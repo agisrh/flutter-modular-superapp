@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../assets/app_images.dart';
 import '../../colors/app_colors.dart';
 import '../app_button_variant.dart';
@@ -73,8 +74,7 @@ class AppEmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final resolvedTitleStyle =
-        (compact ? textTheme.titleSmall : textTheme.titleMedium)?.copyWith(
+    final resolvedTitleStyle = (compact ? textTheme.titleSmall : textTheme.titleMedium)?.copyWith(
       color: AppColors.ink.c900,
       fontWeight: FontWeight.w700,
     );
@@ -83,7 +83,8 @@ class AppEmptyState extends StatelessWidget {
       height: 1.45,
     );
 
-    final resolvedIllustration = illustration ??
+    final resolvedIllustration =
+        illustration ??
         AppImages.emptyState(
           variant.assetPath,
           height: illustrationHeight ?? (compact ? 112 : 152),
@@ -98,29 +99,19 @@ class AppEmptyState extends StatelessWidget {
       children: [
         resolvedIllustration,
         SizedBox(height: compact ? 10 : 14),
-        Text(
-          title,
-          style: resolvedTitleStyle,
-          textAlign: TextAlign.center,
-        ),
+        Text(title, style: resolvedTitleStyle, textAlign: TextAlign.center),
         if (description != null && description!.isNotEmpty) ...[
           const SizedBox(height: 6),
-          Text(
-            description!,
-            style: resolvedDescriptionStyle,
-            textAlign: TextAlign.center,
-          ),
+          Text(description!, style: resolvedDescriptionStyle, textAlign: TextAlign.center),
         ],
-        if (actionWidget != null) ...[
-          SizedBox(height: compact ? 12 : 16),
-          actionWidget,
-        ],
+        if (actionWidget != null) ...[SizedBox(height: compact ? 12 : 16), actionWidget],
       ],
     );
 
     return Container(
       decoration: decoration,
-      padding: padding ??
+      padding:
+          padding ??
           (compact
               ? const EdgeInsets.symmetric(horizontal: 16, vertical: 20)
               : const EdgeInsets.symmetric(horizontal: 24, vertical: 32)),

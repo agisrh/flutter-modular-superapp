@@ -1,6 +1,7 @@
 import 'package:auth/auth.dart';
 import 'package:core_config/core_config.dart';
 import 'package:home/home.dart';
+
 // feature-registry:imports begin
 // feature-registry:imports end
 

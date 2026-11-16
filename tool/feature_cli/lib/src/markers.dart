@@ -7,11 +7,7 @@ class MarkerException implements Exception {
 }
 
 class _BlockRange {
-  _BlockRange({
-    required this.beforeBlock,
-    required this.innerContent,
-    required this.afterBlock,
-  });
+  _BlockRange({required this.beforeBlock, required this.innerContent, required this.afterBlock});
 
   final String beforeBlock;
   final String innerContent;
@@ -19,26 +15,18 @@ class _BlockRange {
 }
 
 class MarkerEditor {
-  static const String appModulesImportsBegin =
-      '// feature-registry:imports begin';
-  static const String appModulesImportsEnd =
-      '// feature-registry:imports end';
-  static const String appModulesModulesBegin =
-      '// feature-registry:modules begin';
-  static const String appModulesModulesEnd =
-      '// feature-registry:modules end';
+  static const String appModulesImportsBegin = '// feature-registry:imports begin';
+  static const String appModulesImportsEnd = '// feature-registry:imports end';
+  static const String appModulesModulesBegin = '// feature-registry:modules begin';
+  static const String appModulesModulesEnd = '// feature-registry:modules end';
 
   static const String mainAppDepsBegin = '# feature-registry:deps begin';
   static const String mainAppDepsEnd = '# feature-registry:deps end';
 
-  static const String demoModulesImportsBegin =
-      '// feature-registry:demo-imports begin';
-  static const String demoModulesImportsEnd =
-      '// feature-registry:demo-imports end';
-  static const String demoModulesModulesBegin =
-      '// feature-registry:demo-modules begin';
-  static const String demoModulesModulesEnd =
-      '// feature-registry:demo-modules end';
+  static const String demoModulesImportsBegin = '// feature-registry:demo-imports begin';
+  static const String demoModulesImportsEnd = '// feature-registry:demo-imports end';
+  static const String demoModulesModulesBegin = '// feature-registry:demo-modules begin';
+  static const String demoModulesModulesEnd = '// feature-registry:demo-modules end';
 
   static const String demoModeDepsBegin = '# feature-registry:deps begin';
   static const String demoModeDepsEnd = '# feature-registry:deps end';
@@ -53,9 +41,7 @@ class MarkerEditor {
   }) {
     final beginIndex = content.indexOf(beginMarker);
     if (beginIndex == -1) {
-      throw MarkerException(
-        'Begin marker "$beginMarker" not found in ${filePath ?? "content"}.',
-      );
+      throw MarkerException('Begin marker "$beginMarker" not found in ${filePath ?? "content"}.');
     }
     final endIndex = content.indexOf(endMarker, beginIndex + beginMarker.length);
     if (endIndex == -1) {
@@ -120,8 +106,7 @@ class MarkerEditor {
       filePath: filePath,
     );
 
-    if (identityCheck != null &&
-        identityCheck.allMatches(block.innerContent).isNotEmpty) {
+    if (identityCheck != null && identityCheck.allMatches(block.innerContent).isNotEmpty) {
       return content;
     }
     if (identityCheck == null && block.innerContent.contains(snippet.trim())) {
@@ -129,10 +114,9 @@ class MarkerEditor {
     }
 
     final newline = content.contains('\r\n') ? '\r\n' : '\n';
-    final formattedSnippet =
-        snippet.endsWith('\n') || snippet.endsWith('\r\n')
-            ? snippet
-            : '$snippet$newline';
+    final formattedSnippet = snippet.endsWith('\n') || snippet.endsWith('\r\n')
+        ? snippet
+        : '$snippet$newline';
 
     final newInner = '${block.innerContent}$formattedSnippet';
     return '${block.beforeBlock}$newInner${block.afterBlock}';
@@ -175,9 +159,7 @@ class MarkerEditor {
       filteredLines.add(line);
     }
 
-    final newInner = filteredLines.isEmpty
-        ? ''
-        : filteredLines.map((l) => '$l$newline').join();
+    final newInner = filteredLines.isEmpty ? '' : filteredLines.map((l) => '$l$newline').join();
     return '${block.beforeBlock}$newInner${block.afterBlock}';
   }
 
@@ -216,8 +198,7 @@ class MarkerEditor {
     var skippingPackage = false;
     var packageIndent = -1;
 
-    final targetPackageKeyRegex =
-        RegExp(r'^(\s*)' + RegExp.escape(packageName) + r':\s*(?:#.*)?$');
+    final targetPackageKeyRegex = RegExp(r'^(\s*)' + RegExp.escape(packageName) + r':\s*(?:#.*)?$');
 
     for (final line in lines) {
       final match = targetPackageKeyRegex.firstMatch(line);
@@ -244,9 +225,7 @@ class MarkerEditor {
       filteredLines.add(line);
     }
 
-    final newInner = filteredLines.isEmpty
-        ? ''
-        : filteredLines.map((l) => '$l$newline').join();
+    final newInner = filteredLines.isEmpty ? '' : filteredLines.map((l) => '$l$newline').join();
     return '${block.beforeBlock}$newInner${block.afterBlock}';
   }
 

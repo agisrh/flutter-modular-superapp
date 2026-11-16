@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:path/path.dart' as p;
 
 import 'doctor.dart';
@@ -7,26 +8,93 @@ import 'doctor.dart';
 /// in code, comments, messages or documentation is reported: everything in the repository is
 /// English, except the Indonesian l10n translation files.
 const _indonesianWords = [
-  'yang', 'dan', 'atau', 'dengan', 'untuk', 'tidak', 'belum', 'sudah', 'silakan', 'gagal',
-  'berhasil', 'wajib', 'diisi', 'harus', 'boleh', 'jangan', 'karena', 'masukkan', 'pilih',
-  'periksa', 'mohon', 'simpan', 'hapus', 'batal', 'tambah', 'kontainer', 'kosong', 'halaman',
-  'tombol', 'pesan', 'pengguna', 'aplikasi', 'layanan', 'teks', 'garis', 'warna', 'ikon',
-  'judul', 'subjudul', 'deskripsi', 'akses', 'urutan', 'coba', 'koneksi', 'terputus', 'sesi',
-  'sandi', 'profil', 'beranda', 'tampilan', 'lapangan', 'pencatatan', 'pelacakan',
-  'pergerakan', 'operasional', 'petugas', 'dari', 'pada', 'akan', 'juga', 'bisa', 'dapat',
-  'bila', 'jika', 'sebaiknya', 'penting', 'tinggal', 'lari',
+  'yang',
+  'dan',
+  'atau',
+  'dengan',
+  'untuk',
+  'tidak',
+  'belum',
+  'sudah',
+  'silakan',
+  'gagal',
+  'berhasil',
+  'wajib',
+  'diisi',
+  'harus',
+  'boleh',
+  'jangan',
+  'karena',
+  'masukkan',
+  'pilih',
+  'periksa',
+  'mohon',
+  'simpan',
+  'hapus',
+  'batal',
+  'tambah',
+  'kontainer',
+  'kosong',
+  'halaman',
+  'tombol',
+  'pesan',
+  'pengguna',
+  'aplikasi',
+  'layanan',
+  'teks',
+  'garis',
+  'warna',
+  'ikon',
+  'judul',
+  'subjudul',
+  'deskripsi',
+  'akses',
+  'urutan',
+  'coba',
+  'koneksi',
+  'terputus',
+  'sesi',
+  'sandi',
+  'profil',
+  'beranda',
+  'tampilan',
+  'lapangan',
+  'pencatatan',
+  'pelacakan',
+  'pergerakan',
+  'operasional',
+  'petugas',
+  'dari',
+  'pada',
+  'akan',
+  'juga',
+  'bisa',
+  'dapat',
+  'bila',
+  'jika',
+  'sebaiknya',
+  'penting',
+  'tinggal',
+  'lari',
 ];
 
-final _wordPattern = RegExp(
-  r'\b(' + _indonesianWords.join('|') + r')\b',
-  caseSensitive: false,
-);
+final _wordPattern = RegExp(r'\b(' + _indonesianWords.join('|') + r')\b', caseSensitive: false);
 
 const _extensions = {'.dart', '.tmpl', '.md', '.yaml', '.yml', '.json', '.arb', '.sh', '.kts'};
 
 const _skippedDirs = {
-  '.git', '.dart_tool', '.fvm', 'build', 'node_modules', 'ios', 'android', 'macos', 'linux',
-  'windows', 'web', 'Pods',
+  '.git',
+  '.dart_tool',
+  '.fvm',
+  'build',
+  'node_modules',
+  'ios',
+  'android',
+  'macos',
+  'linux',
+  'windows',
+  'web',
+  'Pods',
 };
 
 final _skippedFiles = RegExp(

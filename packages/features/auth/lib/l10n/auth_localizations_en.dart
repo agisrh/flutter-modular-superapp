@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'auth_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -33,8 +34,7 @@ class AuthLocalizationsEn extends AuthLocalizations {
   String get loginEmailHint => 'Enter your email';
 
   @override
-  String get loginSubtitle =>
-      'Sign in to continue.';
+  String get loginSubtitle => 'Sign in to continue.';
 
   @override
   String get loginForgotPassword => 'Forgot Password?';

@@ -49,22 +49,13 @@ class ApiClientRegistry {
   /// Attaches [interceptor] to the primary client and all registered service
   /// clients. Also queues [interceptor] so any clients registered in the future
   /// will receive it automatically.
-  void addInterceptor(
-    Interceptor interceptor, {
-    bool includeRefreshClient = true,
-  }) {
+  void addInterceptor(Interceptor interceptor, {bool includeRefreshClient = true}) {
     if (!_interceptors.contains(interceptor)) {
       _interceptors.add(interceptor);
     }
-    _primary?.addInterceptor(
-      interceptor,
-      includeRefreshClient: includeRefreshClient,
-    );
+    _primary?.addInterceptor(interceptor, includeRefreshClient: includeRefreshClient);
     for (final client in _services.values) {
-      client.addInterceptor(
-        interceptor,
-        includeRefreshClient: includeRefreshClient,
-      );
+      client.addInterceptor(interceptor, includeRefreshClient: includeRefreshClient);
     }
   }
 

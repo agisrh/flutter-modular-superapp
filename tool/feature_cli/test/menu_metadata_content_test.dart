@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:feature_cli/feature_cli.dart';
 import 'package:test/test.dart';
 
@@ -9,16 +10,7 @@ void main() {
   late FeatureScaffolder scaffolder;
   setUp(() {
     repo = TestRepo.create();
-    final testIcons = {
-      'widget2',
-      'box',
-      'lockPassword',
-      'user',
-      'home2',
-      'bell',
-      'gps',
-      'camera',
-    };
+    final testIcons = {'widget2', 'box', 'lockPassword', 'user', 'home2', 'bell', 'gps', 'camera'};
     scaffolder = repo.createScaffolder(iconLookup: (_) => testIcons);
   });
   tearDown(() {
@@ -33,9 +25,7 @@ void main() {
       expect(second.success, isFalse);
       expect(second.message, contains('already exists'));
 
-      repo.writeFile(
-        'packages/features/reports/lib/src/reports_module.dart',
-        '''
+      repo.writeFile('packages/features/reports/lib/src/reports_module.dart', '''
 class ReportsModule extends FeatureModule {
   @override
   FeatureMenuEntry? get menuEntry => FeatureMenuEntry(
@@ -48,8 +38,7 @@ class ReportsModule extends FeatureModule {
     descriptionBuilder: (_) => '',
   );
 }
-''',
-      );
+''');
 
       final third = scaffolder.add('duplicate_id', title: 'Duplicate');
       expect(third.success, isFalse);
@@ -80,25 +69,19 @@ class ReportsModule extends FeatureModule {
       expect(enJson['ordersMenuDescription'], 'Multi\nline\ndescription');
     });
     test('--order custom integer is written to module and default order increments by 10', () {
-      final first = scaffolder.add(
-        'first_feature',
-        title: 'First',
-        order: 35,
-      );
+      final first = scaffolder.add('first_feature', title: 'First', order: 35);
       expect(first.success, isTrue);
       final firstModule = repo.readFile(
-          'packages/features/first_feature/lib/src/first_feature_module.dart');
+        'packages/features/first_feature/lib/src/first_feature_module.dart',
+      );
       expect(firstModule, contains('order: 35'));
 
-      final second = scaffolder.add(
-        'second_feature',
-        title: 'Second',
-      );
+      final second = scaffolder.add('second_feature', title: 'Second');
       expect(second.success, isTrue);
       final secondModule = repo.readFile(
-          'packages/features/second_feature/lib/src/second_feature_module.dart');
+        'packages/features/second_feature/lib/src/second_feature_module.dart',
+      );
       expect(secondModule, contains('order: 45'));
     });
-
   });
 }

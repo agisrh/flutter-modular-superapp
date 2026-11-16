@@ -5,11 +5,7 @@ import 'package:get_it/get_it.dart';
 
 /// Module permission entry exposed by a demo module for `GET api/v1/modules`.
 class DemoModulePermission {
-  const DemoModulePermission({
-    required this.code,
-    this.enabled = true,
-    this.order,
-  });
+  const DemoModulePermission({required this.code, this.enabled = true, this.order});
 
   final String code;
   final bool enabled;
@@ -25,8 +21,7 @@ abstract class DemoModule {
   /// Fixture key ('auth/login_200.json') -> raw JSON string.
   Map<String, String> get fixtures => const {};
 
-  List<MockApiRoute> routes(DemoSessionState session, DemoJsonLoader loader) =>
-      const [];
+  List<MockApiRoute> routes(DemoSessionState session, DemoJsonLoader loader) => const [];
 
   /// Module permissions contributed to `GET api/v1/modules` in demo mode.
   List<DemoModulePermission> get permissions => const [];

@@ -72,7 +72,11 @@ c/d.md 310
       write('lib/a.dart', 5);
       write('templates/b.dart.tmpl', 7);
       write('docs/guides/c.md', 9);
-      expect(measure(root.path), {'lib/a.dart': 5, 'templates/b.dart.tmpl': 7, 'docs/guides/c.md': 9});
+      expect(measure(root.path), {
+        'lib/a.dart': 5,
+        'templates/b.dart.tmpl': 7,
+        'docs/guides/c.md': 9,
+      });
     });
 
     test('skips generated files, build output, platform folders and working notes', () {

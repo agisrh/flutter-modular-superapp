@@ -21,12 +21,10 @@ class _Commands implements CommandRunner {
   Future<bool> exists(String command) async => installed.contains(command);
 
   @override
-  Future<String?> output(String command, List<String> args) async =>
-      loginOutput;
+  Future<String?> output(String command, List<String> args) async => loginOutput;
 
   @override
-  Future<int> run(String command, List<String> args,
-      {String? workingDirectory}) async {
+  Future<int> run(String command, List<String> args, {String? workingDirectory}) async {
     runs.add([command, ...args]);
     return exitCode;
   }
@@ -69,13 +67,11 @@ void main() {
     ScriptedPrompter prompter,
   ) async {
     final report = SetupRunner(repo).run(answers, force: false);
-    await FirebaseConfigurator(commands: commands, prompter: prompter)
-        .run(repo, answers, report);
+    await FirebaseConfigurator(commands: commands, prompter: prompter).run(repo, answers, report);
     return report;
   }
 
-  String config(String flavor) =>
-      repo.read('apps/main_app/configs/$flavor.json');
+  String config(String flavor) => repo.read('apps/main_app/configs/$flavor.json');
 
   setUp(() {
     dir = copyRepo();
@@ -85,16 +81,13 @@ void main() {
 
   test('does nothing unless the mode is now', () async {
     final commands = _Commands();
-    await configure(
-        _answers(mode: FirebaseMode.later), commands, ScriptedPrompter([]));
+    await configure(_answers(mode: FirebaseMode.later), commands, ScriptedPrompter([]));
     expect(commands.runs, isEmpty);
   });
 
-  test('runs flutterfire once per flavor when allowed and turns Firebase on',
-      () async {
+  test('runs flutterfire once per flavor when allowed and turns Firebase on', () async {
     final commands = _Commands();
-    final report =
-        await configure(_answers(run: true), commands, ScriptedPrompter([]));
+    final report = await configure(_answers(run: true), commands, ScriptedPrompter([]));
 
     expect(commands.runs, hasLength(3));
     expect(commands.runs.first.first, 'flutterfire');
@@ -111,12 +104,10 @@ void main() {
     expect(config('development'), contains('"FIREBASE_ENABLED": true'));
     expect(config('development'), contains('"CRASHLYTICS_ENABLED": false'));
     expect(config('production'), contains('"CRASHLYTICS_ENABLED": true'));
-    expect(
-        report.changes.where((c) => c.contains('is configured')), hasLength(3));
+    expect(report.changes.where((c) => c.contains('is configured')), hasLength(3));
   });
 
-  test('asks before each flavor and leaves the declined one for later',
-      () async {
+  test('asks before each flavor and leaves the declined one for later', () async {
     final commands = _Commands();
     final prompter = ScriptedPrompter(['y', 'n', 'y']);
     final report = await configure(_answers(), commands, prompter);
@@ -125,8 +116,7 @@ void main() {
     expect(commands.runs, hasLength(2));
     expect(config('staging'), contains('"FIREBASE_ENABLED": false'));
     expect(config('production'), contains('"FIREBASE_ENABLED": true'));
-    expect(
-        report.nextSteps.any((s) => s.contains('--project=acme-stg')), isTrue);
+    expect(report.nextSteps.any((s) => s.contains('--project=acme-stg')), isTrue);
   });
 
   test('an empty answer or the end of the input is not a yes', () async {
@@ -139,15 +129,12 @@ void main() {
     expect(commands.runs, isEmpty);
   });
 
-  test('never runs flutterfire without --run-flutterfire when not interactive',
-      () async {
+  test('never runs flutterfire without --run-flutterfire when not interactive', () async {
     final commands = _Commands();
-    final report = await configure(
-        _answers(), commands, ScriptedPrompter([], interactive: false));
+    final report = await configure(_answers(), commands, ScriptedPrompter([], interactive: false));
 
     expect(commands.runs, isEmpty);
-    expect(report.nextSteps.any((s) => s.contains('flutterfire configure')),
-        isTrue);
+    expect(report.nextSteps.any((s) => s.contains('flutterfire configure')), isTrue);
   });
 
   test('keeps the placeholders and explains what is missing', () async {
@@ -160,14 +147,11 @@ void main() {
       addTearDown(() => fresh.deleteSync(recursive: true));
       final answers = _answers(run: true);
       final report = SetupRunner(Repo(fresh.path)).run(answers, force: false);
-      await FirebaseConfigurator(
-              commands: scenario.value, prompter: ScriptedPrompter([]))
+      await FirebaseConfigurator(commands: scenario.value, prompter: ScriptedPrompter([]))
           .run(Repo(fresh.path), answers, report);
 
       expect(scenario.value.runs, isEmpty, reason: scenario.key);
-      expect(
-          report.warnings.any((w) => w.contains('Firebase was not configured')),
-          isTrue,
+      expect(report.warnings.any((w) => w.contains('Firebase was not configured')), isTrue,
           reason: scenario.key);
       expect(Repo(fresh.path).read('apps/main_app/configs/development.json'),
           contains('"FIREBASE_ENABLED": false'));
@@ -176,21 +160,18 @@ void main() {
 
   test('a failing flutterfire leaves the flavor unconfigured', () async {
     final commands = _Commands(exitCode: 1);
-    final report =
-        await configure(_answers(run: true), commands, ScriptedPrompter([]));
+    final report = await configure(_answers(run: true), commands, ScriptedPrompter([]));
 
     expect(config('development'), contains('"FIREBASE_ENABLED": false'));
-    expect(report.warnings.where((w) => w.contains('flutterfire failed')),
-        hasLength(3));
+    expect(report.warnings.where((w) => w.contains('flutterfire failed')), hasLength(3));
   });
 
   test('without any project id everything is left as commands', () async {
     final commands = _Commands();
-    final report = await configure(_answers(projects: const {}, run: true),
-        commands, ScriptedPrompter([]));
+    final report =
+        await configure(_answers(projects: const {}, run: true), commands, ScriptedPrompter([]));
 
     expect(commands.runs, isEmpty);
-    expect(report.nextSteps.where((s) => s.contains('flutterfire configure')),
-        hasLength(3));
+    expect(report.nextSteps.where((s) => s.contains('flutterfire configure')), hasLength(3));
   });
 }

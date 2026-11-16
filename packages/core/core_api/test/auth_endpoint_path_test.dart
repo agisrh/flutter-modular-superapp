@@ -28,9 +28,18 @@ void main() {
     });
 
     test('treats the configured refresh endpoint as an auth endpoint', () {
-      expect(isAuthEndpointPath('api/v1/auth/refresh', refreshEndpoint: 'api/v1/auth/refresh'), isTrue);
-      expect(isAuthEndpointPath('/api/v1/auth/refresh?x=1', refreshEndpoint: 'api/v1/auth/refresh'), isTrue);
-      expect(isAuthEndpointPath('api/v1/reports/refresh', refreshEndpoint: 'api/v1/auth/refresh'), isFalse);
+      expect(
+        isAuthEndpointPath('api/v1/auth/refresh', refreshEndpoint: 'api/v1/auth/refresh'),
+        isTrue,
+      );
+      expect(
+        isAuthEndpointPath('/api/v1/auth/refresh?x=1', refreshEndpoint: 'api/v1/auth/refresh'),
+        isTrue,
+      );
+      expect(
+        isAuthEndpointPath('api/v1/reports/refresh', refreshEndpoint: 'api/v1/auth/refresh'),
+        isFalse,
+      );
       expect(isAuthEndpointPath('api/v1/auth/refresh'), isFalse);
     });
 

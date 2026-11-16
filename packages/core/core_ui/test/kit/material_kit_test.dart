@@ -3,11 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Widget _wrap(Widget child) {
-  return MaterialApp(
-    home: Scaffold(
-      body: child,
-    ),
-  );
+  return MaterialApp(home: Scaffold(body: child));
 }
 
 void main() {
@@ -16,12 +12,7 @@ void main() {
       testWidgets('renders label and handles tap', (tester) async {
         var tapped = false;
         await tester.pumpWidget(
-          _wrap(
-            material.AppButton(
-              label: 'Submit',
-              onPressed: () => tapped = true,
-            ),
-          ),
+          _wrap(material.AppButton(label: 'Submit', onPressed: () => tapped = true)),
         );
 
         expect(find.text('Submit'), findsOneWidget);
@@ -32,12 +23,7 @@ void main() {
 
       testWidgets('is disabled when onPressed is null', (tester) async {
         await tester.pumpWidget(
-          _wrap(
-            const material.AppButton(
-              label: 'Disabled',
-              onPressed: null,
-            ),
-          ),
+          _wrap(const material.AppButton(label: 'Disabled', onPressed: null)),
         );
 
         final btn = tester.widget<ElevatedButton>(find.byType(ElevatedButton));
@@ -46,13 +32,7 @@ void main() {
 
       testWidgets('shows loading state and disables tap', (tester) async {
         await tester.pumpWidget(
-          _wrap(
-            material.AppButton(
-              label: 'Loading Button',
-              loading: true,
-              onPressed: () {},
-            ),
-          ),
+          _wrap(material.AppButton(label: 'Loading Button', loading: true, onPressed: () {})),
         );
 
         expect(find.byType(CircularProgressIndicator), findsOneWidget);
@@ -60,8 +40,7 @@ void main() {
         expect(btn.onPressed, isNull);
       });
 
-      testWidgets('renders variants: contained, outlined, text',
-          (tester) async {
+      testWidgets('renders variants: contained, outlined, text', (tester) async {
         await tester.pumpWidget(
           _wrap(
             material.AppButton(
@@ -100,12 +79,7 @@ void main() {
     group('AppTextField', () {
       testWidgets('displays placeholder and initialValue', (tester) async {
         await tester.pumpWidget(
-          _wrap(
-            const material.AppTextField(
-              placeholder: 'Enter username',
-              initialValue: 'budi',
-            ),
-          ),
+          _wrap(const material.AppTextField(placeholder: 'Enter username', initialValue: 'budi')),
         );
 
         expect(find.text('budi'), findsOneWidget);
@@ -115,10 +89,7 @@ void main() {
         String? changedValue;
         await tester.pumpWidget(
           _wrap(
-            material.AppTextField(
-              placeholder: 'Type here',
-              onChanged: (val) => changedValue = val,
-            ),
+            material.AppTextField(placeholder: 'Type here', onChanged: (val) => changedValue = val),
           ),
         );
 
@@ -128,12 +99,7 @@ void main() {
 
       testWidgets('obscures text when obscureText is true', (tester) async {
         await tester.pumpWidget(
-          _wrap(
-            const material.AppTextField(
-              initialValue: 'secret',
-              obscureText: true,
-            ),
-          ),
+          _wrap(const material.AppTextField(initialValue: 'secret', obscureText: true)),
         );
 
         final textField = tester.widget<TextField>(find.byType(TextField));
@@ -168,8 +134,7 @@ void main() {
     });
 
     group('AppEmptyState', () {
-      testWidgets('renders title, description and triggers action callback',
-          (tester) async {
+      testWidgets('renders title, description and triggers action callback', (tester) async {
         var actionCalled = false;
         await tester.pumpWidget(
           _wrap(
