@@ -7,8 +7,10 @@ import 'package:core_config/src/feature_module.dart';
 /// with backend-granted user permissions without importing other feature packages.
 class FeatureMenuRegistry {
   FeatureMenuRegistry(List<FeatureMenuEntry> entries)
-    : _entries = List.unmodifiable(entries),
-      _byId = {for (final entry in entries) entry.normalizedId: entry};
+      : _entries = List.unmodifiable(entries),
+        _byId = {
+          for (final entry in entries) entry.normalizedId: entry,
+        };
 
   factory FeatureMenuRegistry.fromModules(Iterable<FeatureModule> modules) {
     final entries = <FeatureMenuEntry>[];

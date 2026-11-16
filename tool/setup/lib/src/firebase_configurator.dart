@@ -55,7 +55,10 @@ class FirebaseConfigurator {
             'Firebase: flutterfire failed for $flavor (exit code $code). The placeholders stay and FIREBASE_ENABLED is false.');
       }
     }
-    final unconfigured = [...left, ...flavors.where((f) => !withProject.contains(f))];
+    final unconfigured = [
+      ...left,
+      ...flavors.where((f) => !withProject.contains(f))
+    ];
     if (unconfigured.isNotEmpty) {
       _manual(a, report, unconfigured, null);
     }
@@ -76,7 +79,8 @@ class FirebaseConfigurator {
     return null;
   }
 
-  void _manual(SetupAnswers a, SetupReport report, List<String> forFlavors, String? reason) {
+  void _manual(SetupAnswers a, SetupReport report, List<String> forFlavors,
+      String? reason) {
     if (reason != null) {
       report.warnings.add(
           'Firebase was not configured: $reason. The project builds with placeholders (FIREBASE_ENABLED is false).');
@@ -95,12 +99,14 @@ class FirebaseConfigurator {
   void _enable(Repo repo, String flavor) {
     final pairs = [
       ('"FIREBASE_ENABLED": false', '"FIREBASE_ENABLED": true'),
-      if (flavor == 'production') ('"CRASHLYTICS_ENABLED": false', '"CRASHLYTICS_ENABLED": true'),
+      if (flavor == 'production')
+        ('"CRASHLYTICS_ENABLED": false', '"CRASHLYTICS_ENABLED": true'),
     ];
     repo.replace('apps/main_app/configs/$flavor.json', pairs);
   }
 
   /// Registering apps changes something outside this repository, so only an explicit yes counts: an empty
   /// answer or the end of the input is a no.
-  bool _confirm(String question) => prompter.confirm(question, defaultYes: false);
+  bool _confirm(String question) =>
+      prompter.confirm(question, defaultYes: false);
 }

@@ -37,22 +37,20 @@ void main(List<String> args) {
 
   if (report.ok) {
     stdout.writeln(
-      'size_check: every file is within $limit lines (${allowlist.length} temporary exceptions).',
-    );
+        'size_check: every file is within $limit lines (${allowlist.length} temporary exceptions).');
     return;
   }
   for (final e in report.tooLong.entries) {
-    stderr.writeln('TOO LONG  ${e.key}: ${e.value} lines (limit $limit). Split it.');
+    stderr.writeln(
+        'TOO LONG  ${e.key}: ${e.value} lines (limit $limit). Split it.');
   }
   for (final e in report.grown.entries) {
     stderr.writeln(
-      'GREW      ${e.key}: ${e.value} lines, above its recorded exception. Split it instead of growing it.',
-    );
+        'GREW      ${e.key}: ${e.value} lines, above its recorded exception. Split it instead of growing it.');
   }
   for (final path in report.stale) {
     stderr.writeln(
-      'STALE     $path is within the limit (or gone): remove it from tool/size_check/allowlist.txt.',
-    );
+        'STALE     $path is within the limit (or gone): remove it from tool/size_check/allowlist.txt.');
   }
   exit(1);
 }

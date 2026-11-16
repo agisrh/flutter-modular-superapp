@@ -66,136 +66,175 @@ void main() {
     setUp(() {
       storage = FakeAppStorage();
     });
-    test('empty accessToken from refresh is treated as invalid token (logs out)', () async {
-      storage.accessToken = 'stale-token';
-      storage.refreshToken = 'refresh-with-empty-access';
+    test(
+      'empty accessToken from refresh is treated as invalid token (logs out)',
+      () async {
+        storage.accessToken = 'stale-token';
+        storage.refreshToken = 'refresh-with-empty-access';
 
-      final refreshDio = Dio(BaseOptions(baseUrl: 'https://api.example.com/'));
-      refreshDio.httpClientAdapter = FakeHttpClientAdapter((options) async {
-        return ResponseBody.fromString(
-          jsonEncode({
-            'success': true,
-            'data': {'accessToken': ''},
-          }),
-          200,
-          headers: {
-            Headers.contentTypeHeader: [Headers.jsonContentType],
-          },
+        final refreshDio = Dio(
+          BaseOptions(baseUrl: 'https://api.example.com/'),
         );
-      });
+        refreshDio.httpClientAdapter = FakeHttpClientAdapter((options) async {
+          return ResponseBody.fromString(
+            jsonEncode({
+              'success': true,
+              'data': {'accessToken': ''},
+            }),
+            200,
+            headers: {
+              Headers.contentTypeHeader: [Headers.jsonContentType],
+            },
+          );
+        });
 
-      final interceptor = CoreAuthInterceptor(storage, refreshDio: refreshDio);
-
-      final mainDio = Dio(BaseOptions(baseUrl: 'https://api.example.com/'));
-      mainDio.httpClientAdapter = FakeHttpClientAdapter((options) async {
-        return ResponseBody.fromString(
-          jsonEncode({'message': 'Unauthorized'}),
-          401,
-          headers: {
-            Headers.contentTypeHeader: [Headers.jsonContentType],
-          },
+        final interceptor = CoreAuthInterceptor(
+          storage,
+          refreshDio: refreshDio,
         );
-      });
-      mainDio.interceptors.add(interceptor);
 
-      SessionEvent? receivedEvent;
-      final sub = SessionEventBus.instance.stream.listen((event) {
-        receivedEvent = event;
-      });
+        final mainDio = Dio(BaseOptions(baseUrl: 'https://api.example.com/'));
+        mainDio.httpClientAdapter = FakeHttpClientAdapter((options) async {
+          return ResponseBody.fromString(
+            jsonEncode({'message': 'Unauthorized'}),
+            401,
+            headers: {
+              Headers.contentTypeHeader: [Headers.jsonContentType],
+            },
+          );
+        });
+        mainDio.interceptors.add(interceptor);
 
-      await expectLater(() => mainDio.get<void>('api/v1/items'), throwsA(isA<DioException>()));
+        SessionEvent? receivedEvent;
+        final sub = SessionEventBus.instance.stream.listen((event) {
+          receivedEvent = event;
+        });
 
-      await Future<void>.delayed(Duration.zero);
-      expect(storage.loggedOut, isTrue);
-      expect(receivedEvent, isA<SessionExpired>());
-
-      await sub.cancel();
-    });
-    test('transient failure on refresh (500) does NOT clear session or logout', () async {
-      storage.accessToken = 'valid-token';
-      storage.refreshToken = 'valid-refresh';
-
-      final refreshDio = Dio(BaseOptions(baseUrl: 'https://api.example.com/'));
-      refreshDio.httpClientAdapter = FakeHttpClientAdapter((options) async {
-        return ResponseBody.fromString('Internal Server Error', 500);
-      });
-
-      final interceptor = CoreAuthInterceptor(storage, refreshDio: refreshDio);
-
-      final mainDio = Dio(BaseOptions(baseUrl: 'https://api.example.com/'));
-      mainDio.httpClientAdapter = FakeHttpClientAdapter((options) async {
-        return ResponseBody.fromString(
-          jsonEncode({'message': 'Unauthorized'}),
-          401,
-          headers: {
-            Headers.contentTypeHeader: [Headers.jsonContentType],
-          },
+        await expectLater(
+          () => mainDio.get<void>('api/v1/items'),
+          throwsA(isA<DioException>()),
         );
-      });
-      mainDio.interceptors.add(interceptor);
 
-      SessionEvent? receivedEvent;
-      final sub = SessionEventBus.instance.stream.listen((event) {
-        receivedEvent = event;
-      });
+        await Future<void>.delayed(Duration.zero);
+        expect(storage.loggedOut, isTrue);
+        expect(receivedEvent, isA<SessionExpired>());
 
-      await expectLater(
-        () => mainDio.get<void>('api/v1/items'),
-        throwsA(isA<DioException>().having((e) => e.response?.statusCode, 'status', 401)),
-      );
+        await sub.cancel();
+      },
+    );
+    test(
+      'transient failure on refresh (500) does NOT clear session or logout',
+      () async {
+        storage.accessToken = 'valid-token';
+        storage.refreshToken = 'valid-refresh';
 
-      await Future<void>.delayed(Duration.zero);
-      expect(storage.loggedOut, isFalse);
-      expect(storage.accessToken, 'valid-token');
-      expect(storage.refreshToken, 'valid-refresh');
-      expect(receivedEvent, isNull);
-
-      await sub.cancel();
-    });
-    test('transient network timeout on refresh does NOT clear session or logout', () async {
-      storage.accessToken = 'valid-token';
-      storage.refreshToken = 'valid-refresh';
-
-      final refreshDio = Dio(BaseOptions(baseUrl: 'https://api.example.com/'));
-      refreshDio.httpClientAdapter = FakeHttpClientAdapter((options) async {
-        throw DioException(
-          requestOptions: options,
-          type: DioExceptionType.connectionTimeout,
-          error: 'Connection timed out',
+        final refreshDio = Dio(
+          BaseOptions(baseUrl: 'https://api.example.com/'),
         );
-      });
+        refreshDio.httpClientAdapter = FakeHttpClientAdapter((options) async {
+          return ResponseBody.fromString('Internal Server Error', 500);
+        });
 
-      final interceptor = CoreAuthInterceptor(storage, refreshDio: refreshDio);
-
-      final mainDio = Dio(BaseOptions(baseUrl: 'https://api.example.com/'));
-      mainDio.httpClientAdapter = FakeHttpClientAdapter((options) async {
-        return ResponseBody.fromString(
-          jsonEncode({'message': 'Unauthorized'}),
-          401,
-          headers: {
-            Headers.contentTypeHeader: [Headers.jsonContentType],
-          },
+        final interceptor = CoreAuthInterceptor(
+          storage,
+          refreshDio: refreshDio,
         );
-      });
-      mainDio.interceptors.add(interceptor);
 
-      SessionEvent? receivedEvent;
-      final sub = SessionEventBus.instance.stream.listen((event) {
-        receivedEvent = event;
-      });
+        final mainDio = Dio(BaseOptions(baseUrl: 'https://api.example.com/'));
+        mainDio.httpClientAdapter = FakeHttpClientAdapter((options) async {
+          return ResponseBody.fromString(
+            jsonEncode({'message': 'Unauthorized'}),
+            401,
+            headers: {
+              Headers.contentTypeHeader: [Headers.jsonContentType],
+            },
+          );
+        });
+        mainDio.interceptors.add(interceptor);
 
-      await expectLater(
-        () => mainDio.get<void>('api/v1/items'),
-        throwsA(isA<DioException>().having((e) => e.response?.statusCode, 'status', 401)),
-      );
+        SessionEvent? receivedEvent;
+        final sub = SessionEventBus.instance.stream.listen((event) {
+          receivedEvent = event;
+        });
 
-      await Future<void>.delayed(Duration.zero);
-      expect(storage.loggedOut, isFalse);
-      expect(storage.accessToken, 'valid-token');
-      expect(storage.refreshToken, 'valid-refresh');
-      expect(receivedEvent, isNull);
+        await expectLater(
+          () => mainDio.get<void>('api/v1/items'),
+          throwsA(
+            isA<DioException>().having(
+              (e) => e.response?.statusCode,
+              'status',
+              401,
+            ),
+          ),
+        );
 
-      await sub.cancel();
-    });
+        await Future<void>.delayed(Duration.zero);
+        expect(storage.loggedOut, isFalse);
+        expect(storage.accessToken, 'valid-token');
+        expect(storage.refreshToken, 'valid-refresh');
+        expect(receivedEvent, isNull);
+
+        await sub.cancel();
+      },
+    );
+    test(
+      'transient network timeout on refresh does NOT clear session or logout',
+      () async {
+        storage.accessToken = 'valid-token';
+        storage.refreshToken = 'valid-refresh';
+
+        final refreshDio = Dio(
+          BaseOptions(baseUrl: 'https://api.example.com/'),
+        );
+        refreshDio.httpClientAdapter = FakeHttpClientAdapter((options) async {
+          throw DioException(
+            requestOptions: options,
+            type: DioExceptionType.connectionTimeout,
+            error: 'Connection timed out',
+          );
+        });
+
+        final interceptor = CoreAuthInterceptor(
+          storage,
+          refreshDio: refreshDio,
+        );
+
+        final mainDio = Dio(BaseOptions(baseUrl: 'https://api.example.com/'));
+        mainDio.httpClientAdapter = FakeHttpClientAdapter((options) async {
+          return ResponseBody.fromString(
+            jsonEncode({'message': 'Unauthorized'}),
+            401,
+            headers: {
+              Headers.contentTypeHeader: [Headers.jsonContentType],
+            },
+          );
+        });
+        mainDio.interceptors.add(interceptor);
+
+        SessionEvent? receivedEvent;
+        final sub = SessionEventBus.instance.stream.listen((event) {
+          receivedEvent = event;
+        });
+
+        await expectLater(
+          () => mainDio.get<void>('api/v1/items'),
+          throwsA(
+            isA<DioException>().having(
+              (e) => e.response?.statusCode,
+              'status',
+              401,
+            ),
+          ),
+        );
+
+        await Future<void>.delayed(Duration.zero);
+        expect(storage.loggedOut, isFalse);
+        expect(storage.accessToken, 'valid-token');
+        expect(storage.refreshToken, 'valid-refresh');
+        expect(receivedEvent, isNull);
+
+        await sub.cancel();
+      },
+    );
   });
 }

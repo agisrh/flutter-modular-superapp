@@ -17,7 +17,8 @@ class HomeMenuBloc extends Bloc<HomeMenuEvent, HomeMenuState> {
 
   final GetVisibleHomeMenusUseCase _getVisibleHomeMenus;
 
-  Future<void> _onMenuRequested(HomeMenuRequested event, Emitter<HomeMenuState> emit) async {
+  Future<void> _onMenuRequested(
+      HomeMenuRequested event, Emitter<HomeMenuState> emit) async {
     emit(
       state.copyWith(
         status: HomeMenuStatus.loading,

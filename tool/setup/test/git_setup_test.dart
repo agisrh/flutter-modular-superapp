@@ -26,7 +26,8 @@ void main() {
 
   Future<void> run(FakeCommands commands, ScriptedPrompter prompter,
           [PostActions actions = const PostActions()]) =>
-      GitSetup(commands: commands, prompter: prompter, actions: actions).run(repo, report);
+      GitSetup(commands: commands, prompter: prompter, actions: actions)
+          .run(repo, report);
 
   test('does nothing in a repository that is not the template', () async {
     makeRepo();
@@ -43,20 +44,25 @@ void main() {
     expect(report.warnings.single, contains('Git is not installed'));
   });
 
-  test('a folder that is not a repository gets a hint, or an init when asked', () async {
+  test('a folder that is not a repository gets a hint, or an init when asked',
+      () async {
     await run(FakeCommands(), ScriptedPrompter([]));
     expect(report.nextSteps.single, contains('git init -b main'));
 
     final commands = FakeCommands();
-    await run(commands, ScriptedPrompter([]),
-        const PostActions(freshGit: true, gitRemote: 'git@github.com:acme/app.git'));
+    await run(
+        commands,
+        ScriptedPrompter([]),
+        const PostActions(
+            freshGit: true, gitRemote: 'git@github.com:acme/app.git'));
     expect(commands.runs, [
       ['git', 'init', '-b', 'main'],
       ['git', 'remote', 'add', 'origin', 'git@github.com:acme/app.git'],
     ]);
   });
 
-  test('a clean history deletes the template history and starts a repository', () async {
+  test('a clean history deletes the template history and starts a repository',
+      () async {
     makeRepo();
     final commands = template();
     final prompter = ScriptedPrompter(['y', 'git@github.com:acme/app.git']);
@@ -64,8 +70,10 @@ void main() {
 
     expect(repo.exists('.git'), isFalse);
     expect(commands.runs.first, ['git', 'init', '-b', 'main']);
-    expect(commands.runs.last, ['git', 'remote', 'add', 'origin', 'git@github.com:acme/app.git']);
-    expect(report.changes.any((c) => c.contains('Nothing is committed yet')), isTrue);
+    expect(commands.runs.last,
+        ['git', 'remote', 'add', 'origin', 'git@github.com:acme/app.git']);
+    expect(report.changes.any((c) => c.contains('Nothing is committed yet')),
+        isTrue);
   });
 
   test('declining a clean history points origin at your repository', () async {
@@ -97,7 +105,8 @@ void main() {
     await run(commands, ScriptedPrompter([], inputEnded: true));
 
     expect(repo.exists('.git'), isTrue);
-    expect(commands.runs.where((r) => r[1] == 'init' || r.contains('remove')), isEmpty);
+    expect(commands.runs.where((r) => r[1] == 'init' || r.contains('remove')),
+        isEmpty);
   });
 
   test('not interactive without flags only warns', () async {
@@ -114,7 +123,8 @@ void main() {
     makeRepo();
     final commands = template();
     final prompter = ScriptedPrompter([]);
-    await run(commands, prompter, const PostActions(gitRemote: 'git@github.com:acme/app.git'));
+    await run(commands, prompter,
+        const PostActions(gitRemote: 'git@github.com:acme/app.git'));
 
     expect(prompter.asked, isEmpty);
     expect(commands.runs.single,

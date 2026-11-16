@@ -3,41 +3,41 @@ import 'package:test/test.dart';
 
 void main() {
   group('MarkerEditor', () {
-    test('validateMarkers throws MarkerException when begin marker is missing', () {
+    test('validateMarkers throws MarkerException when begin marker is missing',
+        () {
       expect(
         () => MarkerEditor.validateMarkers(
           content: 'some content without begin marker',
           beginMarker: '// begin',
           endMarker: '// end',
         ),
-        throwsA(
-          isA<MarkerException>().having(
-            (e) => e.message,
-            'message',
-            contains('Begin marker "// begin" not found'),
-          ),
-        ),
+        throwsA(isA<MarkerException>().having(
+          (e) => e.message,
+          'message',
+          contains('Begin marker "// begin" not found'),
+        )),
       );
     });
 
-    test('validateMarkers throws MarkerException when end marker is missing', () {
+    test('validateMarkers throws MarkerException when end marker is missing',
+        () {
       expect(
         () => MarkerEditor.validateMarkers(
           content: '// begin\nsome content',
           beginMarker: '// begin',
           endMarker: '// end',
         ),
-        throwsA(
-          isA<MarkerException>().having(
-            (e) => e.message,
-            'message',
-            contains('End marker "// end" not found'),
-          ),
-        ),
+        throwsA(isA<MarkerException>().having(
+          (e) => e.message,
+          'message',
+          contains('End marker "// end" not found'),
+        )),
       );
     });
 
-    test('validateMarkers throws MarkerException when end marker precedes begin marker', () {
+    test(
+        'validateMarkers throws MarkerException when end marker precedes begin marker',
+        () {
       expect(
         () => MarkerEditor.validateMarkers(
           content: '// end\n// begin',
@@ -59,9 +59,12 @@ void main() {
         snippet: 'new line;',
       );
 
-      expect(result, '''// begin
+      expect(
+        result,
+        '''// begin
 new line;
-// end''');
+// end''',
+      );
     });
 
     test('insertIntoBlock is idempotent when same snippet inserted twice', () {
@@ -98,12 +101,16 @@ import 'package:bar/bar.dart';
         pattern: RegExp(r'package:foo/'),
       );
 
-      expect(result, '''// begin
+      expect(
+        result,
+        '''// begin
 import 'package:bar/bar.dart';
-// end''');
+// end''',
+      );
     });
 
-    test('removeYamlDependencyFromBlock removes package key and child path', () {
+    test('removeYamlDependencyFromBlock removes package key and child path',
+        () {
       const content = '''# deps begin
   auth:
     path: ../../packages/features/auth
@@ -118,10 +125,13 @@ import 'package:bar/bar.dart';
         packageName: 'orders',
       );
 
-      expect(result, '''# deps begin
+      expect(
+        result,
+        '''# deps begin
   auth:
     path: ../../packages/features/auth
-# deps end''');
+# deps end''',
+      );
     });
   });
 
@@ -142,7 +152,8 @@ import 'package:bar/bar.dart';
 
     test('converts snake_case to PascalCase correctly', () {
       expect(FeatureNaming.toPascalCase('orders'), 'Orders');
-      expect(FeatureNaming.toPascalCase('container_movement'), 'ContainerMovement');
+      expect(FeatureNaming.toPascalCase('container_movement'),
+          'ContainerMovement');
       expect(FeatureNaming.toPascalCase('revenue_report'), 'RevenueReport');
     });
   });

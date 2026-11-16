@@ -7,6 +7,6 @@ class HomeRoutes {
   static const String home = AppRoutes.home;
 
   static List<GoRoute> get routes => [
-    GoRoute(path: home, builder: (context, state) => const HomePage()),
-  ];
+        GoRoute(path: home, builder: (context, state) => const HomePage()),
+      ];
 }

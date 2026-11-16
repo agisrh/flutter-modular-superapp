@@ -15,8 +15,8 @@ class HomeModule extends FeatureModule {
 
   @override
   Iterable<LocalizationsDelegate<dynamic>> get localizationsDelegates => [
-    HomeLocalizations.delegate,
-  ];
+        HomeLocalizations.delegate,
+      ];
 
   @override
   FeatureMenuEntry? get menuEntry => null;

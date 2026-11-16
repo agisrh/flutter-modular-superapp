@@ -26,7 +26,14 @@ abstract class DemoEnvelope {
     String code = 'OK',
     Map<String, dynamic>? meta,
     Duration? delay,
-  }) => _current.wrapOk(data, message: message, code: code, meta: meta, delay: delay);
+  }) =>
+      _current.wrapOk(
+        data,
+        message: message,
+        code: code,
+        meta: meta,
+        delay: delay,
+      );
 
   /// Convenience wrapper producing an error [MockApiResponse] with the active envelope.
   static MockApiResponse error({
@@ -37,15 +44,16 @@ abstract class DemoEnvelope {
     List<Map<String, dynamic>> errors = const [],
     Map<String, dynamic>? meta,
     Duration? delay,
-  }) => _current.wrapError(
-    statusCode: statusCode,
-    code: code,
-    message: message,
-    statusMessage: statusMessage,
-    errors: errors,
-    meta: meta,
-    delay: delay,
-  );
+  }) =>
+      _current.wrapError(
+        statusCode: statusCode,
+        code: code,
+        message: message,
+        statusMessage: statusMessage,
+        errors: errors,
+        meta: meta,
+        delay: delay,
+      );
 
   /// Wraps [data] in a successful response.
   MockApiResponse wrapOk(
@@ -175,8 +183,8 @@ class RawDemoEnvelope extends DemoEnvelope {
     };
     return MockApiResponse.error(
       statusCode: statusCode,
-      statusMessage:
-          statusMessage ?? (statusCode >= 500 ? 'Internal Server Error' : 'Client Error'),
+      statusMessage: statusMessage ??
+          (statusCode >= 500 ? 'Internal Server Error' : 'Client Error'),
       data: payload,
       delay: delay,
     );

@@ -55,12 +55,18 @@ class AppStorageImpl implements AppStorage {
   // it belongs to, and a logout cannot be undone by a write that was still in flight.
   Future<void> _secureWrites = Future<void>.value();
 
-  AppStorageImpl(this._hive, @Named('secure') this._secure);
+  AppStorageImpl(
+    this._hive,
+    @Named('secure') this._secure,
+  );
 
   @override
   Future<void> init() async {
     // Initialize both storage providers in parallel.
-    await Future.wait([_hive.init(), _secure.init()]);
+    await Future.wait([
+      _hive.init(),
+      _secure.init(),
+    ]);
 
     // Pre-load secure tokens into memory cache for synchronous access. An unreadable keystore must
     // not stop the app from starting: the user signs in again.
@@ -72,12 +78,8 @@ class AppStorageImpl implements AppStorage {
       _accessTokenCache = tokens[0] as String?;
       _refreshTokenCache = tokens[1] as String?;
     } catch (error, stackTrace) {
-      dev.log(
-        'Could not read the stored session; starting signed out',
-        name: 'AppStorage',
-        error: error,
-        stackTrace: stackTrace,
-      );
+      dev.log('Could not read the stored session; starting signed out',
+          name: 'AppStorage', error: error, stackTrace: stackTrace);
       _accessTokenCache = null;
       _refreshTokenCache = null;
       _enqueueSecure(() async {
@@ -95,17 +97,11 @@ class AppStorageImpl implements AppStorage {
   /// outcome; the queue itself never fails, so one bad write cannot block the next.
   Future<void> _enqueueSecure(Future<void> Function() write) {
     final result = _secureWrites.then((_) => write());
-    _secureWrites = result.then<void>(
-      (_) {},
-      onError: (Object error, StackTrace stackTrace) {
-        dev.log(
-          'Secure storage write failed',
-          name: 'AppStorage',
-          error: error,
-          stackTrace: stackTrace,
-        );
-      },
-    );
+    _secureWrites = result.then<void>((_) {},
+        onError: (Object error, StackTrace stackTrace) {
+      dev.log('Secure storage write failed',
+          name: 'AppStorage', error: error, stackTrace: stackTrace);
+    });
     return result;
   }
 

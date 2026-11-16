@@ -1,5 +1,4 @@
 import 'dart:io';
-
 import 'package:path/path.dart' as p;
 
 import 'registration.dart';
@@ -19,7 +18,9 @@ class FileOps {
       final destRel = tmpl.resolvePath(name, pascalName);
       final file = File(p.join(repoRoot, destRel));
       file.parent.createSync(recursive: true);
-      file.writeAsStringSync(tmpl.render(name, pascalName, variables: variables));
+      file.writeAsStringSync(
+        tmpl.render(name, pascalName, variables: variables),
+      );
       writtenFiles.add(file);
     }
     return writtenFiles;
@@ -152,13 +153,16 @@ class FileOps {
     final buffer = StringBuffer();
     buffer.writeln('[dry-run] Would remove feature "$name":');
     if (featureDir.existsSync()) {
-      buffer.writeln('  delete: ${p.relative(featureDir.path, from: repoRoot)}');
+      buffer
+          .writeln('  delete: ${p.relative(featureDir.path, from: repoRoot)}');
     }
     if (demoModDir.existsSync()) {
-      buffer.writeln('  delete: ${p.relative(demoModDir.path, from: repoRoot)}');
+      buffer
+          .writeln('  delete: ${p.relative(demoModDir.path, from: repoRoot)}');
     }
     if (demoFixDir.existsSync()) {
-      buffer.writeln('  delete: ${p.relative(demoFixDir.path, from: repoRoot)}');
+      buffer
+          .writeln('  delete: ${p.relative(demoFixDir.path, from: repoRoot)}');
     }
     if (demoTest.existsSync()) {
       buffer.writeln('  delete: ${p.relative(demoTest.path, from: repoRoot)}');

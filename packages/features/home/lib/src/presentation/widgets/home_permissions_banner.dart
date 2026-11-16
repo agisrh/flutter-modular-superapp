@@ -21,18 +21,20 @@ class HomePermissionsBanner extends StatelessWidget {
       ),
       child: Row(
         children: [
-          SolarIcon(SolarIcons.infoCircle, size: 20, color: AppColors.orange.main),
+          SolarIcon(SolarIcons.infoCircle,
+              size: 20, color: AppColors.orange.main),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               l10n.homePermissionsUnavailableBanner,
-              style: Theme.of(context).textTheme.bodySmall
-                  ?.copyWith(color: AppColors.ink.c900, fontWeight: FontWeight.w500),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: AppColors.ink.c900, fontWeight: FontWeight.w500),
             ),
           ),
           const SizedBox(width: 8),
           TextButton(
-            onPressed: () => context.read<HomeMenuBloc>().add(const HomeMenuRequested()),
+            onPressed: () =>
+                context.read<HomeMenuBloc>().add(const HomeMenuRequested()),
             style: TextButton.styleFrom(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               minimumSize: Size.zero,

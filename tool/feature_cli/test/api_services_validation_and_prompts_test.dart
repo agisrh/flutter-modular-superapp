@@ -9,7 +9,16 @@ void main() {
   late FeatureScaffolder scaffolder;
   setUp(() {
     repo = TestRepo.create();
-    final testIcons = {'widget2', 'box', 'lockPassword', 'user', 'home2', 'bell', 'gps', 'camera'};
+    final testIcons = {
+      'widget2',
+      'box',
+      'lockPassword',
+      'user',
+      'home2',
+      'bell',
+      'gps',
+      'camera',
+    };
     scaffolder = repo.createScaffolder(iconLookup: (_) => testIcons);
   });
   tearDown(() {
@@ -27,9 +36,12 @@ void main() {
         apiAuth: 'session',
       );
       expect(result.success, isTrue);
-      final apiFile = repo.readFile('packages/features/reports/lib/src/config/reports_api.dart');
-      expect(apiFile, contains("Flavor.development: 'https://reports-dev.example.com'"));
-      expect(apiFile, contains("Flavor.production: 'https://reports.example.com'"));
+      final apiFile = repo.readFile(
+          'packages/features/reports/lib/src/config/reports_api.dart');
+      expect(apiFile,
+          contains("Flavor.development: 'https://reports-dev.example.com'"));
+      expect(apiFile,
+          contains("Flavor.production: 'https://reports.example.com'"));
     });
     test('rejects unknown flavor with valid flavor list', () {
       final result = scaffolder.add(
@@ -81,9 +93,9 @@ void main() {
       );
       expect(noneResult.success, isFalse);
       expect(
-        noneResult.message,
-        contains('Option --api-token-define is only allowed for static auth'),
-      );
+          noneResult.message,
+          contains(
+              'Option --api-token-define is only allowed for static auth'));
 
       final sessionResult = scaffolder.add(
         'reports_session',
@@ -93,9 +105,9 @@ void main() {
       );
       expect(sessionResult.success, isFalse);
       expect(
-        sessionResult.message,
-        contains('Option --api-token-define is only allowed for static auth'),
-      );
+          sessionResult.message,
+          contains(
+              'Option --api-token-define is only allowed for static auth'));
     });
     test('rejects --api-header and --api-prefix on auth none', () {
       final headerResult = scaffolder.add(
@@ -105,7 +117,8 @@ void main() {
         apiHeader: 'X-Token',
       );
       expect(headerResult.success, isFalse);
-      expect(headerResult.message, contains('Option --api-header is not allowed for auth none'));
+      expect(headerResult.message,
+          contains('Option --api-header is not allowed for auth none'));
 
       final prefixResult = scaffolder.add(
         'reports_pfx',
@@ -114,7 +127,8 @@ void main() {
         apiPrefix: 'Bearer',
       );
       expect(prefixResult.success, isFalse);
-      expect(prefixResult.message, contains('Option --api-prefix is not allowed for auth none'));
+      expect(prefixResult.message,
+          contains('Option --api-prefix is not allowed for auth none'));
     });
     test('rejects invalid token define name', () {
       final result = scaffolder.add(
@@ -146,7 +160,8 @@ void main() {
       expect(result.success, isTrue);
       expect(result.message, contains('Warning: header "X-Custom-Identifier"'));
     });
-    test('interactive mode: answers yes, partially empty URLs, session auth', () {
+    test('interactive mode: answers yes, partially empty URLs, session auth',
+        () {
       final prompter = MockPrompter(
         answers: [
           'Reports Feature', // Menu title
@@ -165,8 +180,10 @@ void main() {
       final result = scaffolder.add('reports', prompter: prompter);
       expect(result.success, isTrue);
 
-      final apiFile = repo.readFile('packages/features/reports/lib/src/config/reports_api.dart');
-      expect(apiFile, contains("Flavor.development: 'https://reports-dev.example.com'"));
+      final apiFile = repo.readFile(
+          'packages/features/reports/lib/src/config/reports_api.dart');
+      expect(apiFile,
+          contains("Flavor.development: 'https://reports-dev.example.com'"));
       expect(apiFile, isNot(contains('Flavor.production')));
       expect(apiFile, contains('ApiAuthSpec.session()'));
     });
@@ -182,11 +199,17 @@ void main() {
           'REPORTS_CUSTOM_TOKEN', // Token define name
         ],
       );
-      final result = scaffolder.add('reports', title: 'Reports', prompter: prompter);
+      final result = scaffolder.add(
+        'reports',
+        title: 'Reports',
+        prompter: prompter,
+      );
       expect(result.success, isTrue);
 
-      final apiFile = repo.readFile('packages/features/reports/lib/src/config/reports_api.dart');
-      expect(apiFile, contains("token: String.fromEnvironment('REPORTS_CUSTOM_TOKEN')"));
+      final apiFile = repo.readFile(
+          'packages/features/reports/lib/src/config/reports_api.dart');
+      expect(apiFile,
+          contains("token: String.fromEnvironment('REPORTS_CUSTOM_TOKEN')"));
     });
     test('interactive mode: EOF during API prompt terminates cleanly', () {
       final prompter = MockPrompter(
@@ -214,11 +237,16 @@ void main() {
           'none', // Auth
         ],
       );
-      final result = scaffolder.add('reports', noMenu: true, prompter: prompter);
+      final result =
+          scaffolder.add('reports', noMenu: true, prompter: prompter);
       expect(result.success, isTrue);
 
-      expect(repo.fileExists('packages/features/reports/lib/src/config/reports_api.dart'), isTrue);
-      final apiFile = repo.readFile('packages/features/reports/lib/src/config/reports_api.dart');
+      expect(
+          repo.fileExists(
+              'packages/features/reports/lib/src/config/reports_api.dart'),
+          isTrue);
+      final apiFile = repo.readFile(
+          'packages/features/reports/lib/src/config/reports_api.dart');
       expect(apiFile, contains('ApiAuthSpec.none()'));
     });
   });

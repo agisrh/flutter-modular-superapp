@@ -97,7 +97,8 @@ class FeatureRegistration {
       content: demoModulesContent,
       beginMarker: MarkerEditor.demoModulesImportsBegin,
       endMarker: MarkerEditor.demoModulesImportsEnd,
-      snippet: "import 'package:demo_mode/src/modules/$name/${name}_demo_module.dart';",
+      snippet:
+          "import 'package:demo_mode/src/modules/$name/${name}_demo_module.dart';",
       filePath: demoModulesFile.path,
     );
     updatedDemoModules = MarkerEditor.insertIntoBlock(
@@ -168,8 +169,7 @@ class FeatureRegistration {
         beginMarker: MarkerEditor.demoModulesImportsBegin,
         endMarker: MarkerEditor.demoModulesImportsEnd,
         pattern: RegExp(
-          "import\\s+['\"]package:demo_mode/src/modules/$name/${name}_demo_module\\.dart['\"];",
-        ),
+            "import\\s+['\"]package:demo_mode/src/modules/$name/${name}_demo_module\\.dart['\"];"),
         filePath: demoModulesFile.path,
       );
       content = MarkerEditor.removeFromBlock(

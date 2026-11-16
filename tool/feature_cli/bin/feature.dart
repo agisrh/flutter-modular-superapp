@@ -1,5 +1,4 @@
 import 'dart:io';
-
 import 'package:feature_cli/feature_cli.dart';
 import 'package:feature_cli/src/cli_options.dart';
 import 'package:feature_cli/src/usage.dart';
@@ -90,7 +89,11 @@ void _handleAdd(FeatureScaffolder scaffolder, List<String> args) {
 
 void _handleRemove(FeatureScaffolder scaffolder, List<String> args) {
   final opts = RemoveOptions.parse(args);
-  final result = scaffolder.remove(opts.name, force: opts.force, dryRun: opts.dryRun);
+  final result = scaffolder.remove(
+    opts.name,
+    force: opts.force,
+    dryRun: opts.dryRun,
+  );
   if (!result.success) {
     stderr.writeln('Error: ${result.message}');
     exit(1);

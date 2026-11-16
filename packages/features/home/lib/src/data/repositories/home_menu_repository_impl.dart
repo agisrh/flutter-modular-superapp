@@ -18,17 +18,18 @@ class HomeMenuRepositoryImpl implements HomeMenuRepository {
 
   @override
   Future<Either<Failure, HomeMenuResult>> getVisibleMenus() async {
-    final hasPermissionEntries = _registry.entries.any((e) => e.access == MenuAccess.permission);
+    final hasPermissionEntries =
+        _registry.entries.any((e) => e.access == MenuAccess.permission);
 
     // If no compiled modules require permission check, bypass backend call completely.
     if (!hasPermissionEntries) {
-      final resolved =
-          _registry.entries
-              .where((e) => e.access == MenuAccess.public)
-              .map((e) => ResolvedFeatureMenuEntity(entry: e, order: e.order))
-              .toList()
-            ..sort((a, b) => a.order.compareTo(b.order));
-      return Right(HomeMenuResult(menus: resolved, permissionsUnavailable: false));
+      final resolved = _registry.entries
+          .where((e) => e.access == MenuAccess.public)
+          .map((e) => ResolvedFeatureMenuEntity(entry: e, order: e.order))
+          .toList()
+        ..sort((a, b) => a.order.compareTo(b.order));
+      return Right(
+          HomeMenuResult(menus: resolved, permissionsUnavailable: false));
     }
 
     try {
@@ -68,24 +69,30 @@ class HomeMenuRepositoryImpl implements HomeMenuRepository {
         }
 
         if (isVisible) {
-          resolved.add(ResolvedFeatureMenuEntity(entry: entry, order: resolvedOrder));
+          resolved.add(
+              ResolvedFeatureMenuEntity(entry: entry, order: resolvedOrder));
         }
       }
 
       resolved.sort((a, b) => a.order.compareTo(b.order));
-      return Right(HomeMenuResult(menus: resolved, permissionsUnavailable: false));
+      return Right(
+          HomeMenuResult(menus: resolved, permissionsUnavailable: false));
     } catch (e) {
-      final publicEntries = _registry.entries.where((e) => e.access == MenuAccess.public).toList();
+      final publicEntries = _registry.entries
+          .where((e) => e.access == MenuAccess.public)
+          .toList();
 
       if (publicEntries.isEmpty) {
         return ErrorHandler.handle(e);
       }
 
-      final resolved =
-          publicEntries.map((e) => ResolvedFeatureMenuEntity(entry: e, order: e.order)).toList()
-            ..sort((a, b) => a.order.compareTo(b.order));
+      final resolved = publicEntries
+          .map((e) => ResolvedFeatureMenuEntity(entry: e, order: e.order))
+          .toList()
+        ..sort((a, b) => a.order.compareTo(b.order));
 
-      return Right(HomeMenuResult(menus: resolved, permissionsUnavailable: true));
+      return Right(
+          HomeMenuResult(menus: resolved, permissionsUnavailable: true));
     }
   }
 }

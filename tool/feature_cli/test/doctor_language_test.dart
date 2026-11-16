@@ -14,17 +14,22 @@ void main() {
     file.writeAsStringSync(content);
   }
 
-  setUp(() => root = Directory.systemTemp.createTempSync('doctor_language_test_'));
+  setUp(() =>
+      root = Directory.systemTemp.createTempSync('doctor_language_test_'));
   tearDown(() => root.deleteSync(recursive: true));
 
   test('is ok when everything is English', () {
-    write('lib/a.dart', '// Loads the items for the current user.\nconst x = 1;\n');
+    write('lib/a.dart',
+        '// Loads the items for the current user.\nconst x = 1;\n');
     final findings = checkLanguage(repoRoot: root.path);
     expect(findings.single.level, DoctorLevel.ok);
   });
 
-  test('reports Indonesian comments, messages and documentation with the file and line', () {
-    write('lib/a.dart', 'const a = 1;\n// Ini untuk menyimpan data yang baru.\n');
+  test(
+      'reports Indonesian comments, messages and documentation with the file and line',
+      () {
+    write(
+        'lib/a.dart', 'const a = 1;\n// Ini untuk menyimpan data yang baru.\n');
     write('docs/guides/g.md', '# Guide\n\nJangan hapus bagian ini.\n');
     final finding = checkLanguage(repoRoot: root.path).single;
     expect(finding.level, DoctorLevel.error);
@@ -32,9 +37,13 @@ void main() {
     expect(finding.message, contains('docs/guides/g.md:3'));
   });
 
-  test('ignores l10n translation files, generated code, platform folders and working notes', () {
-    write('packages/f/lib/l10n/f_id.arb', '{"title": "Tidak ada data yang tersedia"}');
-    write('packages/f/lib/l10n/f_localizations_id.dart', "const s = 'Tidak ada data';");
+  test(
+      'ignores l10n translation files, generated code, platform folders and working notes',
+      () {
+    write('packages/f/lib/l10n/f_id.arb',
+        '{"title": "Tidak ada data yang tersedia"}');
+    write('packages/f/lib/l10n/f_localizations_id.dart',
+        "const s = 'Tidak ada data';");
     write('packages/f/lib/di/injection.config.dart', '// yang dan untuk');
     write('apps/main_app/ios/Runner/Info.plist.json', '{"a": "yang"}');
     write('docs/tasks/task.md', 'Tidak boleh');
@@ -43,7 +52,8 @@ void main() {
   });
 
   test('does not flag English words that look similar', () {
-    write('lib/a.dart', '// The data is dangerous and done; operator == is overridden.\n');
+    write('lib/a.dart',
+        '// The data is dangerous and done; operator == is overridden.\n');
     expect(checkLanguage(repoRoot: root.path).single.level, DoctorLevel.ok);
   });
 

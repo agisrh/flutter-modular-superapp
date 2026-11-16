@@ -1,24 +1,33 @@
 import 'app_env.dart';
 
 /// Authentication policy type for an API service.
-enum ApiAuthType { session, staticToken, none }
+enum ApiAuthType {
+  session,
+  staticToken,
+  none,
+}
 
 /// Pure data specification of authentication requirements for an API service.
 ///
 /// Decoupled from Dio and `core_api`. Mapped to concrete `ApiAuth` in `core_api`.
 class ApiAuthSpec {
-  const ApiAuthSpec.session({this.headerName, this.prefix})
-    : type = ApiAuthType.session,
-      token = null;
+  const ApiAuthSpec.session({
+    this.headerName,
+    this.prefix,
+  })  : type = ApiAuthType.session,
+        token = null;
 
-  const ApiAuthSpec.staticToken({required String this.token, this.headerName, this.prefix})
-    : type = ApiAuthType.staticToken;
+  const ApiAuthSpec.staticToken({
+    required String this.token,
+    this.headerName,
+    this.prefix,
+  }) : type = ApiAuthType.staticToken;
 
   const ApiAuthSpec.none()
-    : type = ApiAuthType.none,
-      token = null,
-      headerName = null,
-      prefix = null;
+      : type = ApiAuthType.none,
+        token = null,
+        headerName = null,
+        prefix = null;
 
   final ApiAuthType type;
   final String? token;

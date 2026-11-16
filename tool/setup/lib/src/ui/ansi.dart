@@ -9,9 +9,11 @@ class Ansi {
 
   /// Whether the owner has not turned colors off (`NO_COLOR`) and the terminal is not a dumb one.
   static bool allowed() =>
-      !Platform.environment.containsKey('NO_COLOR') && Platform.environment['TERM'] != 'dumb';
+      !Platform.environment.containsKey('NO_COLOR') &&
+      Platform.environment['TERM'] != 'dumb';
 
-  String _wrap(String code, String text) => colors ? '\x1b[${code}m$text\x1b[0m' : text;
+  String _wrap(String code, String text) =>
+      colors ? '\x1b[${code}m$text\x1b[0m' : text;
 
   String bold(String text) => _wrap('1', text);
   String dim(String text) => _wrap('2', text);

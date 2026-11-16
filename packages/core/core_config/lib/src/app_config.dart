@@ -1,5 +1,4 @@
 import 'app_env.dart';
-
 import 'package:flutter/material.dart';
 
 class AppConfig extends InheritedWidget {

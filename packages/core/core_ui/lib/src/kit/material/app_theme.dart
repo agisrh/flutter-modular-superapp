@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import '../../colors/app_colors.dart';
 
 /// Application theme builder implemented using standard Material Design 3.
@@ -23,7 +22,8 @@ abstract final class AppTheme {
       brightness: brightness,
       colorScheme: colorScheme,
       primaryColor: primaryColor,
-      scaffoldBackgroundColor: brightness == Brightness.light ? AppColors.surface.canvas : null,
+      scaffoldBackgroundColor:
+          brightness == Brightness.light ? AppColors.surface.canvas : null,
     );
   }
 }

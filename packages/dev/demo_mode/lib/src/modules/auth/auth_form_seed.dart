@@ -52,7 +52,8 @@ abstract final class AuthFormSeed {
   }
 
   /// Returns whether [identifier] (username or email) exists in the demo user directory.
-  static bool isKnownAccount(String identifier) => accountFor(identifier) != null;
+  static bool isKnownAccount(String identifier) =>
+      accountFor(identifier) != null;
 
   /// Returns the profile map for the account behind [identifier], defaulting to the primary one.
   static Map<String, dynamic> profileFor(String identifier) {

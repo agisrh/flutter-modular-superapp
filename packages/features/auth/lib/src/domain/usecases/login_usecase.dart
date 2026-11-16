@@ -12,7 +12,10 @@ class LoginUseCase implements UseCase<UserEntity, LoginParams> {
 
   @override
   Future<Either<Failure, UserEntity>> call(LoginParams params) {
-    return _repository.login(identifier: params.identifier, password: params.password);
+    return _repository.login(
+      identifier: params.identifier,
+      password: params.password,
+    );
   }
 }
 
@@ -20,8 +23,14 @@ class LoginParams extends Equatable {
   final String identifier;
   final String password;
 
-  const LoginParams({required this.identifier, required this.password});
+  const LoginParams({
+    required this.identifier,
+    required this.password,
+  });
 
   @override
-  List<Object?> get props => [identifier, password];
+  List<Object?> get props => [
+        identifier,
+        password,
+      ];
 }

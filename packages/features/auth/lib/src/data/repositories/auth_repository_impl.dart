@@ -19,7 +19,10 @@ class AuthRepositoryImpl implements AuthRepository {
     required String password,
   }) async {
     try {
-      final userModel = await _remoteDataSource.login(identifier: identifier, password: password);
+      final userModel = await _remoteDataSource.login(
+        identifier: identifier,
+        password: password,
+      );
 
       if (userModel.accessToken.isEmpty) {
         return const Left(

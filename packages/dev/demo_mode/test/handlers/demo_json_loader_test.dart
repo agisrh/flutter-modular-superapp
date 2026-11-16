@@ -17,7 +17,8 @@ class _ConflictingModule extends DemoModule {
   Map<String, String> get fixtures => moduleFixtures;
 
   @override
-  List<MockApiRoute> routes(DemoSessionState session, DemoJsonLoader loader) => const [];
+  List<MockApiRoute> routes(DemoSessionState session, DemoJsonLoader loader) =>
+      const [];
 }
 
 void main() {
@@ -38,7 +39,9 @@ void main() {
         if (entity is File && entity.path.endsWith('.json')) {
           final normalizedPath = entity.path.replaceAll('\\', '/');
           final marker = 'fixtures/json/';
-          final key = normalizedPath.substring(normalizedPath.indexOf(marker) + marker.length);
+          final key = normalizedPath.substring(
+            normalizedPath.indexOf(marker) + marker.length,
+          );
           diskKeys.add(key);
           expect(
             demoJsonFixtures.containsKey(key),
@@ -55,52 +58,68 @@ void main() {
       expect(demoJsonFixtures.keys.toSet(), equals(diskKeys));
     });
 
-    test('returns a deep copy so caller mutations do not corrupt cached JSON', () async {
-      final loader = DemoJsonLoader();
+    test(
+      'returns a deep copy so caller mutations do not corrupt cached JSON',
+      () async {
+        final loader = DemoJsonLoader();
 
-      final first = await loader.load('auth/login_200.json');
-      first['accessToken'] = 'mutated';
+        final first = await loader.load('auth/login_200.json');
+        first['accessToken'] = 'mutated';
 
-      final second = await loader.load('auth/login_200.json');
+        final second = await loader.load('auth/login_200.json');
 
-      expect(second['accessToken'], 'demo-access-demo-1');
-    });
+        expect(second['accessToken'], 'demo-access-demo-1');
+      },
+    );
 
-    test('throws StateError when two modules provide duplicate fixture keys', () {
-      final moduleA = _ConflictingModule(
-        moduleName: 'module_a',
-        moduleFixtures: {'shared/duplicate.json': '{"a": 1}'},
-      );
-      final moduleB = _ConflictingModule(
-        moduleName: 'module_b',
-        moduleFixtures: {'shared/duplicate.json': '{"b": 2}'},
-      );
+    test(
+      'throws StateError when two modules provide duplicate fixture keys',
+      () {
+        final moduleA = _ConflictingModule(
+          moduleName: 'module_a',
+          moduleFixtures: {'shared/duplicate.json': '{"a": 1}'},
+        );
+        final moduleB = _ConflictingModule(
+          moduleName: 'module_b',
+          moduleFixtures: {'shared/duplicate.json': '{"b": 2}'},
+        );
 
-      expect(
-        () => buildFixtureMap([moduleA, moduleB]),
-        throwsA(
-          isA<StateError>().having(
-            (e) => e.message,
-            'message',
-            allOf(contains('shared/duplicate.json'), contains('module_a'), contains('module_b')),
+        expect(
+          () => buildFixtureMap([moduleA, moduleB]),
+          throwsA(
+            isA<StateError>().having(
+              (e) => e.message,
+              'message',
+              allOf(
+                contains('shared/duplicate.json'),
+                contains('module_a'),
+                contains('module_b'),
+              ),
+            ),
           ),
-        ),
-      );
+        );
 
-      expect(
-        () => DemoJsonLoader(modules: [moduleA, moduleB]),
-        throwsA(
-          isA<StateError>().having(
-            (e) => e.message,
-            'message',
-            allOf(contains('shared/duplicate.json'), contains('module_a'), contains('module_b')),
+        expect(
+          () => DemoJsonLoader(modules: [moduleA, moduleB]),
+          throwsA(
+            isA<StateError>().having(
+              (e) => e.message,
+              'message',
+              allOf(
+                contains('shared/duplicate.json'),
+                contains('module_a'),
+                contains('module_b'),
+              ),
+            ),
           ),
-        ),
-      );
-    });
+        );
+      },
+    );
   });
   group('demoModules registry', () {
-    test('contains exactly one auth module, one home module, and all module names are unique', () {
+    test(
+        'contains exactly one auth module, one home module, and all module names are unique',
+        () {
       final authModules = demoModules.where((m) => m.name == 'auth');
       expect(authModules.length, 1);
       expect(authModules.first, isA<AuthDemoModule>());

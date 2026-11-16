@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:io';
-
 import 'package:feature_cli/feature_cli.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
@@ -39,7 +38,10 @@ void main() {
           isA<ArgumentError>().having(
             (e) => e.message,
             'message',
-            allOf(contains('Unknown icon "boxx" in SolarIcons'), contains('Did you mean "box"?')),
+            allOf(
+              contains('Unknown icon "boxx" in SolarIcons'),
+              contains('Did you mean "box"?'),
+            ),
           ),
         ),
       );
@@ -56,7 +58,9 @@ void main() {
       expect(SolarIconValidator.findClosest('unknown', []), equals('unknown'));
     });
 
-    test('package config inspection discovers declarations from package_config.json', () {
+    test(
+        'package config inspection discovers declarations from package_config.json',
+        () {
       final tempRepo = Directory.systemTemp.createTempSync('icon_test_');
       addTearDown(() {
         if (tempRepo.existsSync()) tempRepo.deleteSync(recursive: true);
@@ -65,10 +69,12 @@ void main() {
       // Structure:
       // apps/main_app/.dart_tool/package_config.json
       // fake_solar/lib/src/icons.dart
-      final mainAppDartTool = Directory(p.join(tempRepo.path, 'apps', 'main_app', '.dart_tool'))
-        ..createSync(recursive: true);
-      final solarLibDir = Directory(p.join(tempRepo.path, 'fake_solar', 'lib', 'src'))
-        ..createSync(recursive: true);
+      final mainAppDartTool =
+          Directory(p.join(tempRepo.path, 'apps', 'main_app', '.dart_tool'))
+            ..createSync(recursive: true);
+      final solarLibDir =
+          Directory(p.join(tempRepo.path, 'fake_solar', 'lib', 'src'))
+            ..createSync(recursive: true);
 
       File(p.join(solarLibDir.path, 'icons.dart')).writeAsStringSync('''
 class SolarIcons {
@@ -77,14 +83,17 @@ class SolarIcons {
 }
 ''');
 
-      File(p.join(mainAppDartTool.path, 'package_config.json')).writeAsStringSync(
-        jsonEncode({
-          'configVersion': 2,
-          'packages': [
-            {'name': 'solar_iconkit', 'rootUri': '../../../fake_solar', 'packageUri': 'lib/'},
-          ],
-        }),
-      );
+      File(p.join(mainAppDartTool.path, 'package_config.json'))
+          .writeAsStringSync(jsonEncode({
+        'configVersion': 2,
+        'packages': [
+          {
+            'name': 'solar_iconkit',
+            'rootUri': '../../../fake_solar',
+            'packageUri': 'lib/',
+          },
+        ],
+      }));
 
       final icons = SolarIconValidator.loadValidIcons(tempRepo.path);
       expect(icons, isNotNull);
@@ -92,16 +101,17 @@ class SolarIcons {
       expect(icons, contains('calendar'));
       expect(icons, isNot(contains('box')));
 
-      expect(() => SolarIconValidator.validate('bell', repoRoot: tempRepo.path), returnsNormally);
+      expect(
+        () => SolarIconValidator.validate('bell', repoRoot: tempRepo.path),
+        returnsNormally,
+      );
       expect(
         () => SolarIconValidator.validate('belll', repoRoot: tempRepo.path),
-        throwsA(
-          isA<ArgumentError>().having(
-            (e) => e.message,
-            'message',
-            contains('Did you mean "bell"?'),
-          ),
-        ),
+        throwsA(isA<ArgumentError>().having(
+          (e) => e.message,
+          'message',
+          contains('Did you mean "bell"?'),
+        )),
       );
     });
   });

@@ -40,24 +40,32 @@ class DemoJsonLoader {
     Map<String, String>? fixtures,
     List<DemoModule>? modules,
     DemoAssetReader? assetReader,
-  }) : _fixtures = fixtures ?? (modules != null ? buildFixtureMap(modules) : demoJsonFixtures),
-       _assetReader = assetReader;
+  })  : _fixtures = fixtures ??
+            (modules != null ? buildFixtureMap(modules) : demoJsonFixtures),
+        _assetReader = assetReader;
 
   final Map<String, String> _fixtures;
   final DemoAssetReader? _assetReader;
-  final Map<String, Map<String, dynamic>> _cache = <String, Map<String, dynamic>>{};
+  final Map<String, Map<String, dynamic>> _cache =
+      <String, Map<String, dynamic>>{};
 
   /// Loads fixture `[relativePath]` (e.g. `'auth/login_200.json'`).
   /// Set [stampTimestamp] to false to preserve the raw fixture `meta.timestamp`.
-  Future<Map<String, dynamic>> load(String relativePath, {bool stampTimestamp = true}) async {
-    final normalized = relativePath.startsWith('/') ? relativePath.substring(1) : relativePath;
+  Future<Map<String, dynamic>> load(
+    String relativePath, {
+    bool stampTimestamp = true,
+  }) async {
+    final normalized =
+        relativePath.startsWith('/') ? relativePath.substring(1) : relativePath;
 
     var template = _cache[normalized];
     if (template == null) {
       final raw = await _readRaw(normalized);
       final decoded = jsonDecode(raw);
       if (decoded is! Map<String, dynamic>) {
-        throw FormatException('Demo fixture "$normalized" must decode to a JSON object.');
+        throw FormatException(
+          'Demo fixture "$normalized" must decode to a JSON object.',
+        );
       }
       template = decoded;
       _cache[normalized] = template;
@@ -80,7 +88,11 @@ class DemoJsonLoader {
     }
     final raw = _fixtures[normalizedKey];
     if (raw == null) {
-      throw ArgumentError.value(normalizedKey, 'relativePath', 'Unknown demo JSON fixture');
+      throw ArgumentError.value(
+        normalizedKey,
+        'relativePath',
+        'Unknown demo JSON fixture',
+      );
     }
     return raw;
   }

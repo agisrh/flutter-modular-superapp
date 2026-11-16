@@ -1,5 +1,4 @@
 import 'dart:io';
-
 import 'package:path/path.dart' as p;
 
 import 'doctor.dart';
@@ -78,9 +77,22 @@ const _indonesianWords = [
   'lari',
 ];
 
-final _wordPattern = RegExp(r'\b(' + _indonesianWords.join('|') + r')\b', caseSensitive: false);
+final _wordPattern = RegExp(
+  r'\b(' + _indonesianWords.join('|') + r')\b',
+  caseSensitive: false,
+);
 
-const _extensions = {'.dart', '.tmpl', '.md', '.yaml', '.yml', '.json', '.arb', '.sh', '.kts'};
+const _extensions = {
+  '.dart',
+  '.tmpl',
+  '.md',
+  '.yaml',
+  '.yml',
+  '.json',
+  '.arb',
+  '.sh',
+  '.kts'
+};
 
 const _skippedDirs = {
   '.git',
@@ -104,14 +116,18 @@ final _skippedFiles = RegExp(
 const _skippedPrefixes = ['docs/tasks/', 'docs/audit/'];
 
 /// Reports Indonesian text outside the l10n translation files.
-List<DoctorFinding> checkLanguage({required String repoRoot, int maxLines = 10}) {
+List<DoctorFinding> checkLanguage(
+    {required String repoRoot, int maxLines = 10}) {
   final hits = <String>[];
-  for (final entity in Directory(repoRoot).listSync(recursive: true, followLinks: false)) {
+  for (final entity
+      in Directory(repoRoot).listSync(recursive: true, followLinks: false)) {
     if (entity is! File) continue;
-    final relative = p.relative(entity.path, from: repoRoot).replaceAll('\\', '/');
+    final relative =
+        p.relative(entity.path, from: repoRoot).replaceAll('\\', '/');
     final segments = relative.split('/');
     if (segments.take(segments.length - 1).any(_skippedDirs.contains)) continue;
-    if (!_extensions.contains(p.extension(relative)) || _skippedFiles.hasMatch(relative)) continue;
+    if (!_extensions.contains(p.extension(relative)) ||
+        _skippedFiles.hasMatch(relative)) continue;
     if (_skippedPrefixes.any(relative.startsWith)) continue;
     final lines = entity.readAsLinesSync();
     for (var i = 0; i < lines.length; i++) {
@@ -120,15 +136,20 @@ List<DoctorFinding> checkLanguage({required String repoRoot, int maxLines = 10})
     }
   }
   if (hits.isEmpty) {
-    return const [DoctorFinding(DoctorLevel.ok, 'Everything outside l10n translations is English')];
+    return const [
+      DoctorFinding(
+          DoctorLevel.ok, 'Everything outside l10n translations is English')
+    ];
   }
   final shown = hits.take(maxLines).join(', ');
-  final more = hits.length > maxLines ? ' and ${hits.length - maxLines} more' : '';
+  final more =
+      hits.length > maxLines ? ' and ${hits.length - maxLines} more' : '';
   return [
     DoctorFinding(
       DoctorLevel.error,
       'Indonesian text found outside the l10n translation files: $shown$more.',
-      fix: 'translate it to English (only *_id.arb and its generated Dart may stay Indonesian)',
+      fix:
+          'translate it to English (only *_id.arb and its generated Dart may stay Indonesian)',
     ),
   ];
 }
