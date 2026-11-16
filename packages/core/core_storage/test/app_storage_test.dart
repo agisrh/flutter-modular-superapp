@@ -18,8 +18,7 @@ class _MemoryProvider implements LocalStorageProvider {
 
   @override
   dynamic get(String key) {
-    if (failReads)
-      return Future<dynamic>.error(StateError('keystore unreadable'));
+    if (failReads) return Future<dynamic>.error(StateError('keystore unreadable'));
     return Future<dynamic>.value(values[key]);
   }
 
@@ -115,9 +114,7 @@ void main() {
       expect(storage.refreshToken, 'stored-refresh');
     });
 
-    test(
-        'starts signed out instead of crashing when the keystore is unreadable',
-        () async {
+    test('starts signed out instead of crashing when the keystore is unreadable', () async {
       secure.values['accessToken'] = 'stored-access';
       secure.failReads = true;
 

@@ -42,8 +42,7 @@ class LoginIdentifierField extends StatelessWidget {
             variant: AppTextFieldVariant.filled,
             borderRadius: 10,
             prefixIcon: const _FieldIcon(SolarIcons.user),
-            onChanged: (val) =>
-                context.read<LoginBloc>().add(LoginIdentifierChanged(val)),
+            onChanged: (val) => context.read<LoginBloc>().add(LoginIdentifierChanged(val)),
           ),
         );
       },
@@ -58,8 +57,7 @@ class LoginPasswordField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<LoginBloc, LoginState>(
-      buildWhen: (previous, current) =>
-          previous.obscurePassword != current.obscurePassword,
+      buildWhen: (previous, current) => previous.obscurePassword != current.obscurePassword,
       builder: (context, state) {
         return SizedBox(
           height: 52,
@@ -71,9 +69,8 @@ class LoginPasswordField extends StatelessWidget {
             borderRadius: 10,
             prefixIcon: const _FieldIcon(SolarIcons.lockPassword),
             suffixIcon: IconButton(
-              onPressed: () => context
-                  .read<LoginBloc>()
-                  .add(const LoginPasswordVisibilityToggled()),
+              onPressed: () =>
+                  context.read<LoginBloc>().add(const LoginPasswordVisibilityToggled()),
               splashRadius: 20,
               icon: SolarIcon(
                 state.obscurePassword ? SolarIcons.eyeClosed : SolarIcons.eye,
@@ -82,8 +79,7 @@ class LoginPasswordField extends StatelessWidget {
                 style: SolarIconStyle.boldDuotone,
               ),
             ),
-            onChanged: (val) =>
-                context.read<LoginBloc>().add(LoginPasswordChanged(val)),
+            onChanged: (val) => context.read<LoginBloc>().add(LoginPasswordChanged(val)),
           ),
         );
       },

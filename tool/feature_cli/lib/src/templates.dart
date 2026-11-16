@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:path/path.dart' as p;
 
 class TemplateFile {
@@ -18,16 +19,10 @@ class TemplateFile {
   final bool apiOnly;
 
   String resolvePath(String name, String pascalName) {
-    return relativePath
-        .replaceAll('{{name}}', name)
-        .replaceAll('{{Name}}', pascalName);
+    return relativePath.replaceAll('{{name}}', name).replaceAll('{{Name}}', pascalName);
   }
 
-  String render(
-    String name,
-    String pascalName, {
-    Map<String, String> variables = const {},
-  }) {
+  String render(String name, String pascalName, {Map<String, String> variables = const {}}) {
     var rendered = content;
     for (final entry in variables.entries) {
       rendered = rendered.replaceAll('{{${entry.key}}}', entry.value);
@@ -54,8 +49,7 @@ class FeatureTemplates {
     required bool includeSeed,
     bool includeApi = false,
   }) {
-    final templatesDir =
-        Directory(p.join(repoRoot, 'tool', 'feature_cli', 'templates'));
+    final templatesDir = Directory(p.join(repoRoot, 'tool', 'feature_cli', 'templates'));
     if (!templatesDir.existsSync()) {
       throw FileSystemException(
         'Templates directory not found: ${templatesDir.path}',
@@ -65,9 +59,7 @@ class FeatureTemplates {
 
     final all = _loadFromDisk(templatesDir);
     if (all.isEmpty) {
-      throw StateError(
-        'No templates found in directory: ${templatesDir.path}',
-      );
+      throw StateError('No templates found in directory: ${templatesDir.path}');
     }
 
     return all.where((t) {
@@ -85,10 +77,11 @@ class FeatureTemplates {
         final rel = p.relative(entity.path, from: templatesDir.path);
         // rel: e.g. "feature/pubspec.yaml.tmpl" or "demo/lib/{{name}}_demo_module_seed.dart.tmpl"
         final isSeed = rel.contains('_config.') || rel.contains('_seed.');
-        final isNoSeedOnly = rel == 'feature/lib/{{name}}.dart.tmpl' ||
+        final isNoSeedOnly =
+            rel == 'feature/lib/{{name}}.dart.tmpl' ||
             rel == 'demo/lib/{{name}}_demo_module.dart.tmpl';
-        final isApiOnly = rel.replaceAll('\\', '/') ==
-            'feature/lib/src/config/{{name}}_api.dart.tmpl';
+        final isApiOnly =
+            rel.replaceAll('\\', '/') == 'feature/lib/src/config/{{name}}_api.dart.tmpl';
         final targetRel = _convertTemplatePathToTargetPath(rel);
         list.add(
           TemplateFile(

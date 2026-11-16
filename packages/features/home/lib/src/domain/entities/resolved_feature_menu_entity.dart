@@ -3,10 +3,7 @@ import 'package:equatable/equatable.dart';
 
 /// Pairs a compiled [FeatureMenuEntry] with its resolved display order.
 class ResolvedFeatureMenuEntity extends Equatable {
-  const ResolvedFeatureMenuEntity({
-    required this.entry,
-    required this.order,
-  });
+  const ResolvedFeatureMenuEntity({required this.entry, required this.order});
 
   final FeatureMenuEntry entry;
   final int order;

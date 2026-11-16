@@ -11,8 +11,7 @@ class Repo {
   String path(String relative) => p.join(root, relative);
 
   bool exists(String relative) =>
-      File(path(relative)).existsSync() ||
-      Directory(path(relative)).existsSync();
+      File(path(relative)).existsSync() || Directory(path(relative)).existsSync();
 
   String read(String relative) => File(path(relative)).readAsStringSync();
 

@@ -79,12 +79,7 @@ void main() {
       final prompter = MockPrompter(hasTerminal: true);
       final scaffolder = repo.createScaffolder(prompter: prompter);
 
-      final result = scaffolder.add(
-        'orders',
-        title: 'Orders',
-        apiHost: false,
-        apiAuth: 'session',
-      );
+      final result = scaffolder.add('orders', title: 'Orders', apiHost: false, apiAuth: 'session');
 
       expect(result.success, isFalse);
       expect(result.message, contains('Cannot specify API options when api-host is false'));
@@ -96,12 +91,7 @@ void main() {
       final prompter = MockPrompter(hasTerminal: true);
       final scaffolder = repo.createScaffolder(prompter: prompter);
 
-      final result = scaffolder.add(
-        'orders',
-        title: 'Orders',
-        apiHost: true,
-        apiAuth: 'bearer',
-      );
+      final result = scaffolder.add('orders', title: 'Orders', apiHost: true, apiAuth: 'bearer');
 
       expect(result.success, isFalse);
       expect(result.message, contains('Invalid --api-auth "bearer"'));
@@ -181,13 +171,9 @@ void main() {
       );
 
       expect(result.success, isTrue);
-      expect(
-        prompter.promptsAsked.any((p) => p.contains('URL for production')),
-        isFalse,
-      );
+      expect(prompter.promptsAsked.any((p) => p.contains('URL for production')), isFalse);
 
-      final apiFile =
-          repo.readFile('packages/features/orders/lib/src/config/orders_api.dart');
+      final apiFile = repo.readFile('packages/features/orders/lib/src/config/orders_api.dart');
       expect(apiFile, contains("Flavor.development: 'https://dev.example.com'"));
       expect(apiFile, isNot(contains('Flavor.production')));
     });

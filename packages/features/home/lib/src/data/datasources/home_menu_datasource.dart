@@ -17,10 +17,7 @@ class HomeMenuDataSourceImpl implements HomeMenuDataSource {
 
   @override
   Future<List<FeaturePermissionModel>> getModulePermissions() async {
-    final response = await _apiService.call(
-      'api/v1/modules',
-      method: MethodRequest.GET,
-    );
+    final response = await _apiService.call('api/v1/modules', method: MethodRequest.GET);
     return FeaturePermissionModel.listFromResponseJson(response.data);
   }
 }

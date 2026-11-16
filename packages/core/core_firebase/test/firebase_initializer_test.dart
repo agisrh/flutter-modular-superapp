@@ -11,8 +11,7 @@ class _Storage implements AppStorage {
 void main() {
   tearDown(CrashReporters.reset);
 
-  test('init does nothing and installs no reporter while Firebase is disabled',
-      () async {
+  test('init does nothing and installs no reporter while Firebase is disabled', () async {
     // FIREBASE_ENABLED is not defined in tests, so it defaults to false.
     await FirebaseInitializer.withStorage(_Storage()).init();
     expect(CrashReporters.current, isA<NoCrashReporter>());

@@ -32,16 +32,11 @@ class LoginState extends Equatable {
     String identifier = '',
     String password = '',
   }) {
-    return LoginState(
-      identifierType: identifierType,
-      identifier: identifier,
-      password: password,
-    );
+    return LoginState(identifierType: identifierType, identifier: identifier, password: password);
   }
 
   /// Helper to check if the current input is valid.
-  bool get isFormValid =>
-      identifierType.isValid(identifier) && password.isNotEmpty;
+  bool get isFormValid => identifierType.isValid(identifier) && password.isNotEmpty;
 
   /// Creates a copy of the state with some fields replaced.
   LoginState copyWith({
@@ -61,10 +56,10 @@ class LoginState extends Equatable {
 
   @override
   List<Object?> get props => [
-        identifierType,
-        identifier,
-        password,
-        obscurePassword,
-        submissionStatus,
-      ];
+    identifierType,
+    identifier,
+    password,
+    obscurePassword,
+    submissionStatus,
+  ];
 }

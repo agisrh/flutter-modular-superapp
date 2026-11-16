@@ -24,10 +24,8 @@ class LoginForm extends StatelessWidget {
       children: [
         BlocBuilder<LoginBloc, LoginState>(
           buildWhen: (previous, current) => false,
-          builder: (context, state) => Text(
-            context.l10n.identifierLabel(state.identifierType),
-            style: labelStyle,
-          ),
+          builder: (context, state) =>
+              Text(context.l10n.identifierLabel(state.identifierType), style: labelStyle),
         ),
         const SizedBox(height: 8),
         const LoginIdentifierField(),

@@ -16,10 +16,7 @@ class LoginPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.surface.canvas,
-      body: const _LoginContent(),
-    );
+    return Scaffold(backgroundColor: AppColors.surface.canvas, body: const _LoginContent());
   }
 }
 
@@ -37,7 +34,8 @@ class _LoginContent extends StatelessWidget {
             context,
             duration: const Duration(seconds: 5),
             variant: AppSnackbarVariant.error,
-            message: status is LoginSubmissionFailure &&
+            message:
+                status is LoginSubmissionFailure &&
                     status.errorCode == AuthErrorCodes.emptyAccessToken
                 ? context.l10n.loginErrorNoToken
                 : status.message,
@@ -65,10 +63,7 @@ class _LoginContent extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: AppColors.surface.white,
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: AppColors.line.soft,
-                        width: 1,
-                      ),
+                      border: Border.all(color: AppColors.line.soft, width: 1),
                     ),
                     child: const LoginForm(),
                   ),

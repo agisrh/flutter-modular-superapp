@@ -2,16 +2,8 @@
 const flavors = ['development', 'staging', 'production'];
 
 /// Suffix of the application id and of the display name per flavor.
-const flavorIdSuffix = {
-  'development': '.dev',
-  'staging': '.stg',
-  'production': ''
-};
-const flavorNameSuffix = {
-  'development': ' Dev',
-  'staging': ' Stg',
-  'production': ''
-};
+const flavorIdSuffix = {'development': '.dev', 'staging': '.stg', 'production': ''};
+const flavorNameSuffix = {'development': ' Dev', 'staging': ' Stg', 'production': ''};
 
 enum UiKit { tecta, material }
 
@@ -96,30 +88,24 @@ class SetupAnswers {
   String get androidBaseId => androidId ?? applicationId;
   String get iosBaseId => iosId ?? applicationId;
 
-  String androidIdFor(String flavor) =>
-      '$androidBaseId${flavorIdSuffix[flavor]}';
+  String androidIdFor(String flavor) => '$androidBaseId${flavorIdSuffix[flavor]}';
 
   String iosIdFor(String flavor) => '$iosBaseId${flavorIdSuffix[flavor]}';
 
   /// Class name of the root widget, for example `MyShopApp`.
   String get className {
-    final pascal = packageName
-        .split('_')
-        .map((w) => w[0].toUpperCase() + w.substring(1))
-        .join();
+    final pascal = packageName.split('_').map((w) => w[0].toUpperCase() + w.substring(1)).join();
     return pascal.endsWith('App') ? pascal : '${pascal}App';
   }
 
   static final _package = RegExp(r'^[a-z][a-z0-9_]*$');
   static final _org = RegExp(r'^[a-z][a-z0-9]*(\.[a-z][a-z0-9]*)+$');
-  static final _androidId =
-      RegExp(r'^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+$');
+  static final _androidId = RegExp(r'^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+$');
   static final _iosId = RegExp(r'^[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)+$');
 
   static String validateAppName(String value) {
     final v = value.trim();
-    if (v.isEmpty)
-      throw const AnswerException('The app name must not be empty.');
+    if (v.isEmpty) throw const AnswerException('The app name must not be empty.');
     if (v.contains('"') || v.contains(r'\') || v.contains('\n')) {
       throw const AnswerException(
           'The app name must not contain quotes, backslashes or line breaks.');
@@ -173,8 +159,7 @@ class SetupAnswers {
         !uri.hasScheme ||
         uri.host.isEmpty ||
         !(uri.scheme == 'http' || uri.scheme == 'https')) {
-      throw AnswerException(
-          'Base URL for $flavor "$v" must be an absolute http(s) URL.');
+      throw AnswerException('Base URL for $flavor "$v" must be an absolute http(s) URL.');
     }
     if (flavor == 'production' && uri.scheme != 'https') {
       throw AnswerException('Base URL for production "$v" must use https.');

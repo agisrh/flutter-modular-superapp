@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:feature_cli/feature_cli.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
@@ -12,16 +13,7 @@ void main() {
   late FeatureScaffolder scaffolder;
   setUp(() {
     repo = TestRepo.create();
-    final testIcons = {
-      'widget2',
-      'box',
-      'lockPassword',
-      'user',
-      'home2',
-      'bell',
-      'gps',
-      'camera',
-    };
+    final testIcons = {'widget2', 'box', 'lockPassword', 'user', 'home2', 'bell', 'gps', 'camera'};
     scaffolder = repo.createScaffolder(iconLookup: (_) => testIcons);
   });
   tearDown(() {
@@ -72,29 +64,29 @@ void main() {
       expect(module, contains('context.ordersL10n.ordersMenuDescription'));
 
       // Check ARB files
-      final idArb = jsonDecode(repo.readFile('packages/features/orders/lib/l10n/orders_id.arb'))
-          as Map<String, dynamic>;
+      final idArb = jsonDecode(
+        repo.readFile('packages/features/orders/lib/l10n/orders_id.arb'),
+      ) as Map<String, dynamic>;
       expect(idArb['ordersMenuTitle'], 'Orders');
       expect(idArb['ordersMenuSubtitle'], '');
       expect(idArb['ordersMenuDescription'], 'Container monitoring');
 
-      final enArb = jsonDecode(repo.readFile('packages/features/orders/lib/l10n/orders_en.arb'))
-          as Map<String, dynamic>;
+      final enArb = jsonDecode(
+        repo.readFile('packages/features/orders/lib/l10n/orders_en.arb'),
+      ) as Map<String, dynamic>;
       expect(enArb['ordersMenuTitle'], 'Orders');
 
       // Check demo module permissions
       final demoModule = repo.readFile(
-          'packages/dev/demo_mode/lib/src/modules/orders/orders_demo_module.dart');
+        'packages/dev/demo_mode/lib/src/modules/orders/orders_demo_module.dart',
+      );
       expect(demoModule, contains("DemoModulePermission(code: 'orders')"));
 
       // Check notice about translating EN
       expect(result.message, contains('translate it in the en arb file'));
     });
     test('partial flags use defaults without prompting (partial flags do not prompt)', () {
-      final prompter = MockPrompter(
-        answers: ['N'],
-        hasTerminal: true,
-      );
+      final prompter = MockPrompter(answers: ['N'], hasTerminal: true);
 
       final result = scaffolder.add(
         'orders',
@@ -106,9 +98,7 @@ void main() {
       );
 
       expect(result.success, isTrue);
-      expect(prompter.promptsAsked, [
-        'Use a separate API host for this feature? (y/N)',
-      ]);
+      expect(prompter.promptsAsked, ['Use a separate API host for this feature? (y/N)']);
 
       final module = repo.readFile('packages/features/orders/lib/src/orders_module.dart');
       expect(module, contains("id: 'orders'"));
@@ -156,7 +146,8 @@ void main() {
       expect(module, isNot(contains('solar_iconkit.dart')));
 
       final demoModule = repo.readFile(
-          'packages/dev/demo_mode/lib/src/modules/orders/orders_demo_module.dart');
+        'packages/dev/demo_mode/lib/src/modules/orders/orders_demo_module.dart',
+      );
       expect(demoModule, isNot(contains('DemoModulePermission')));
 
       final idArb = repo.readFile('packages/features/orders/lib/l10n/orders_id.arb');
@@ -165,26 +156,19 @@ void main() {
       expect(result.message, isNot(contains('translate it in the en arb file')));
     });
     test('--access public sets MenuAccess.public and generates no demo permissions', () {
-      final result = scaffolder.add(
-        'orders',
-        title: 'Orders',
-        access: 'public',
-      );
+      final result = scaffolder.add('orders', title: 'Orders', access: 'public');
       expect(result.success, isTrue);
 
       final module = repo.readFile('packages/features/orders/lib/src/orders_module.dart');
       expect(module, contains('access: MenuAccess.public'));
 
       final demoModule = repo.readFile(
-          'packages/dev/demo_mode/lib/src/modules/orders/orders_demo_module.dart');
+        'packages/dev/demo_mode/lib/src/modules/orders/orders_demo_module.dart',
+      );
       expect(demoModule, isNot(contains('DemoModulePermission')));
     });
     test('invalid icon suggests closest matching SolarIcons name via edit distance', () {
-      final result = scaffolder.add(
-        'orders',
-        title: 'Orders',
-        icon: 'boxs',
-      );
+      final result = scaffolder.add('orders', title: 'Orders', icon: 'boxs');
       expect(result.success, isFalse);
       expect(result.message, contains('Unknown icon "boxs" in SolarIcons'));
       expect(result.message, contains('Did you mean "box"?'));
@@ -199,12 +183,14 @@ void main() {
       // 1. Root .dart_tool/package_config.json WITHOUT solar_iconkit
       final rootDartTool = Directory(p.join(fakeRepo.path, '.dart_tool'))
         ..createSync(recursive: true);
-      File(p.join(rootDartTool.path, 'package_config.json')).writeAsStringSync(jsonEncode({
-        'configVersion': 2,
-        'packages': [
-          {'name': 'melos', 'rootUri': '../', 'packageUri': 'lib/'},
-        ],
-      }));
+      File(p.join(rootDartTool.path, 'package_config.json')).writeAsStringSync(
+        jsonEncode({
+          'configVersion': 2,
+          'packages': [
+            {'name': 'melos', 'rootUri': '../', 'packageUri': 'lib/'},
+          ],
+        }),
+      );
 
       // 2. Child package apps/main_app/.dart_tool/package_config.json WITH solar_iconkit
       final mainAppDartTool = Directory(p.join(fakeRepo.path, 'apps', 'main_app', '.dart_tool'))
@@ -219,16 +205,14 @@ class SolarIconsData {
 }
 ''');
 
-      File(p.join(mainAppDartTool.path, 'package_config.json')).writeAsStringSync(jsonEncode({
-        'configVersion': 2,
-        'packages': [
-          {
-            'name': 'solar_iconkit',
-            'rootUri': '../../../fake_solar_kit',
-            'packageUri': 'lib/',
-          },
-        ],
-      }));
+      File(p.join(mainAppDartTool.path, 'package_config.json')).writeAsStringSync(
+        jsonEncode({
+          'configVersion': 2,
+          'packages': [
+            {'name': 'solar_iconkit', 'rootUri': '../../../fake_solar_kit', 'packageUri': 'lib/'},
+          ],
+        }),
+      );
 
       final icons = SolarIconValidator.loadValidIcons(fakeRepo.path);
       expect(icons, isNotNull);
@@ -245,24 +229,16 @@ class SolarIconsData {
           isA<ArgumentError>().having(
             (e) => e.message,
             'message',
-            allOf(
-              contains('Unknown icon "boxx" in SolarIcons'),
-              contains('Did you mean "box"?'),
-            ),
+            allOf(contains('Unknown icon "boxx" in SolarIcons'), contains('Did you mean "box"?')),
           ),
         ),
       );
     });
     test('invalid color hex is rejected before writing files', () {
-      final result = scaffolder.add(
-        'orders',
-        title: 'Orders',
-        color: 'invalid-hex',
-      );
+      final result = scaffolder.add('orders', title: 'Orders', color: 'invalid-hex');
       expect(result.success, isFalse);
       expect(result.message, contains('Invalid color hex "invalid-hex"'));
       expect(repo.dirExists('packages/features/orders'), isFalse);
     });
-
   });
 }

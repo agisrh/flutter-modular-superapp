@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:path/path.dart' as p;
 
 import 'icon_validator.dart';
@@ -14,7 +15,8 @@ class MenuResolver {
     final orderPattern = RegExp(r'order:\s*(\d+)');
     for (final dir in featuresDir.listSync().whereType<Directory>()) {
       final moduleFile = File(
-          p.join(dir.path, 'lib', 'src', '${p.basename(dir.path)}_module.dart'));
+        p.join(dir.path, 'lib', 'src', '${p.basename(dir.path)}_module.dart'),
+      );
       if (moduleFile.existsSync()) {
         final content = moduleFile.readAsStringSync();
         for (final match in orderPattern.allMatches(content)) {
@@ -45,9 +47,7 @@ class MenuResolver {
           if (content.contains('FeatureMenuEntry')) {
             final match = idPattern.firstMatch(content);
             if (match != null && match.group(1) == featureName) {
-              throw ArgumentError(
-                'Menu ID "$featureName" is already used by module "$modName".',
-              );
+              throw ArgumentError('Menu ID "$featureName" is already used by module "$modName".');
             }
           }
         }
@@ -70,11 +70,7 @@ class MenuResolver {
       MenuAccessValidator.validate(access);
     }
     if (icon != null) {
-      SolarIconValidator.validate(
-        icon,
-        repoRoot: repoRoot,
-        iconLookup: iconLookup,
-      );
+      SolarIconValidator.validate(icon, repoRoot: repoRoot, iconLookup: iconLookup);
     }
   }
 
@@ -96,7 +92,8 @@ class MenuResolver {
 
     validateMenuIdUnique(repoRoot, name);
 
-    final hasAnyMenuFlag = title != null ||
+    final hasAnyMenuFlag =
+        title != null ||
         subtitle != null ||
         description != null ||
         icon != null ||
@@ -117,22 +114,15 @@ class MenuResolver {
 
     if (isInteractive) {
       resolvedTitle = prompter.prompt('Menu title', required: true).trim();
-      resolvedSubtitle =
-          prompter.prompt('Menu subtitle (optional)', required: false).trim();
-      resolvedDescription = prompter
-          .prompt('Menu description (optional)', required: false)
-          .trim();
-      resolvedIcon = prompter
-          .prompt('Menu icon (SolarIcons)', defaultValue: 'widget2')
-          .trim();
-      resolvedColor =
-          prompter.prompt('Hex color', defaultValue: '2563EB').trim();
+      resolvedSubtitle = prompter.prompt('Menu subtitle (optional)', required: false).trim();
+      resolvedDescription = prompter.prompt('Menu description (optional)', required: false).trim();
+      resolvedIcon = prompter.prompt('Menu icon (SolarIcons)', defaultValue: 'widget2').trim();
+      resolvedColor = prompter.prompt('Hex color', defaultValue: '2563EB').trim();
       resolvedAccess = prompter
           .prompt('Menu access (public/permission)', defaultValue: 'permission')
           .trim();
-      resolvedOrder = int.tryParse(prompter
-              .prompt('Menu order', defaultValue: '$nextOrder')
-              .trim()) ??
+      resolvedOrder =
+          int.tryParse(prompter.prompt('Menu order', defaultValue: '$nextOrder').trim()) ??
           nextOrder;
     } else {
       if (title == null || title.trim().isEmpty) {
@@ -151,11 +141,7 @@ class MenuResolver {
 
     final normalizedColor = MenuColorValidator.normalize(resolvedColor);
     final normalizedAccess = MenuAccessValidator.validate(resolvedAccess);
-    SolarIconValidator.validate(
-      resolvedIcon,
-      repoRoot: repoRoot,
-      iconLookup: iconLookup,
-    );
+    SolarIconValidator.validate(resolvedIcon, repoRoot: repoRoot, iconLookup: iconLookup);
 
     return FeatureMenuConfig(
       title: resolvedTitle,

@@ -49,8 +49,7 @@ void main() {
   });
 
   test('the project SDK counts even when flutter is not on the path', () async {
-    Directory('${dir.path}/apps/main_app/.fvm/flutter_sdk')
-        .createSync(recursive: true);
+    Directory('${dir.path}/apps/main_app/.fvm/flutter_sdk').createSync(recursive: true);
     final checks = await Preflight(
       FakeCommands(installed: {'git', 'fvm'}),
       isMacOS: false,
@@ -58,8 +57,7 @@ void main() {
     expect(find(checks, 'Flutter SDK').ok, isTrue);
   });
 
-  test('optional tools are shown as hints and the report is readable',
-      () async {
+  test('optional tools are shown as hints and the report is readable', () async {
     final checks = await Preflight(
       FakeCommands(installed: {'git', 'flutter'}),
       isMacOS: false,

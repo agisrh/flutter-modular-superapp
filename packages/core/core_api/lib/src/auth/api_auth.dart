@@ -10,8 +10,7 @@ import 'token_source.dart';
 typedef IsUnauthorizedPredicate = bool Function(DioException error);
 
 /// Default predicate identifying whether an error indicates an expired or unauthorized session.
-bool defaultIsUnauthorized(DioException error) =>
-    error.response?.statusCode == 401;
+bool defaultIsUnauthorized(DioException error) => error.response?.statusCode == 401;
 
 /// Complete authentication strategy configuration for an API client.
 class ApiAuth {
@@ -65,6 +64,5 @@ class ApiAuth {
   }
 
   /// Maps an [ApiAuthSpec] into a concrete [ApiAuth], or returns `null` for none.
-  static ApiAuth? fromSpec(ApiAuthSpec spec, AppStorage storage) =>
-      apiAuthFromSpec(spec, storage);
+  static ApiAuth? fromSpec(ApiAuthSpec spec, AppStorage storage) => apiAuthFromSpec(spec, storage);
 }

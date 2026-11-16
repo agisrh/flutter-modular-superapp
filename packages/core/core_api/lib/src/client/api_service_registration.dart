@@ -23,12 +23,7 @@ void registerApiServices(
   final registry = clients ?? ApiClientRegistry.instance;
   for (final spec in services.specs) {
     final client = CoreApiService.forService(
-      baseUrl: resolveServiceBaseUrl(
-        spec,
-        flavor,
-        globalBase: globalBaseUrl,
-        strict: strict,
-      ),
+      baseUrl: resolveServiceBaseUrl(spec, flavor, globalBase: globalBaseUrl, strict: strict),
       auth: apiAuthFromSpec(spec.auth, storage),
       storage: storage,
       refreshBaseUrl: globalBaseUrl,

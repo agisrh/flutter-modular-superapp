@@ -18,8 +18,8 @@ class AuthModule extends FeatureModule {
 
   @override
   Iterable<LocalizationsDelegate<dynamic>> get localizationsDelegates => [
-        AuthLocalizations.delegate,
-      ];
+    AuthLocalizations.delegate,
+  ];
 
   @override
   String? redirect(BuildContext context, GoRouterState state) {

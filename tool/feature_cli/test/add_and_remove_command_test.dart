@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:feature_cli/feature_cli.dart';
 import 'package:test/test.dart';
 
@@ -9,16 +10,7 @@ void main() {
   late FeatureScaffolder scaffolder;
   setUp(() {
     repo = TestRepo.create();
-    final testIcons = {
-      'widget2',
-      'box',
-      'lockPassword',
-      'user',
-      'home2',
-      'bell',
-      'gps',
-      'camera',
-    };
+    final testIcons = {'widget2', 'box', 'lockPassword', 'user', 'home2', 'bell', 'gps', 'camera'};
     scaffolder = repo.createScaffolder(iconLookup: (_) => testIcons);
   });
   tearDown(() {
@@ -35,40 +27,28 @@ void main() {
       expect(repo.fileExists('packages/features/orders/pubspec.yaml'), isTrue);
       expect(repo.fileExists('packages/features/orders/l10n.yaml'), isTrue);
       expect(repo.fileExists('packages/features/orders/lib/orders.dart'), isTrue);
+      expect(repo.fileExists('packages/features/orders/lib/src/orders_module.dart'), isTrue);
       expect(
-        repo.fileExists('packages/features/orders/lib/src/orders_module.dart'),
+        repo.fileExists('packages/features/orders/lib/src/presentation/routes/orders_routes.dart'),
         isTrue,
       );
       expect(
-        repo.fileExists(
-            'packages/features/orders/lib/src/presentation/routes/orders_routes.dart'),
-        isTrue,
-      );
-      expect(
-        repo.fileExists(
-            'packages/features/orders/lib/src/presentation/pages/orders_page.dart'),
+        repo.fileExists('packages/features/orders/lib/src/presentation/pages/orders_page.dart'),
         isTrue,
       );
 
       // Check demo_mode files exist
       expect(
-        repo.fileExists(
-            'packages/dev/demo_mode/lib/src/modules/orders/orders_demo_module.dart'),
+        repo.fileExists('packages/dev/demo_mode/lib/src/modules/orders/orders_demo_module.dart'),
         isTrue,
       );
       expect(
-        repo.fileExists(
-            'packages/dev/demo_mode/lib/src/modules/orders/orders_mock_handlers.dart'),
+        repo.fileExists('packages/dev/demo_mode/lib/src/modules/orders/orders_mock_handlers.dart'),
         isTrue,
       );
+      expect(repo.fileExists('packages/dev/demo_mode/fixtures/json/orders/items_200.json'), isTrue);
       expect(
-        repo.fileExists(
-            'packages/dev/demo_mode/fixtures/json/orders/items_200.json'),
-        isTrue,
-      );
-      expect(
-        repo.fileExists(
-            'packages/dev/demo_mode/test/handlers/orders_mock_handlers_test.dart'),
+        repo.fileExists('packages/dev/demo_mode/test/handlers/orders_mock_handlers_test.dart'),
         isTrue,
       );
 
@@ -82,12 +62,10 @@ void main() {
       expect(mainPubspec, contains('orders:\n    path: ../../packages/features/orders'));
 
       // Check markers filled in demo_modules.dart
-      final demoModules =
-          repo.readFile('packages/dev/demo_mode/lib/src/demo_modules.dart');
+      final demoModules = repo.readFile('packages/dev/demo_mode/lib/src/demo_modules.dart');
       expect(
         demoModules,
-        contains(
-            "import 'package:demo_mode/src/modules/orders/orders_demo_module.dart';"),
+        contains("import 'package:demo_mode/src/modules/orders/orders_demo_module.dart';"),
       );
       expect(demoModules, contains('OrdersDemoModule(),'));
 
@@ -98,11 +76,13 @@ void main() {
       // Exactly one demo module file, no _seed.dart file
       expect(
         repo.fileExists(
-            'packages/dev/demo_mode/lib/src/modules/orders/orders_demo_module_seed.dart'),
+          'packages/dev/demo_mode/lib/src/modules/orders/orders_demo_module_seed.dart',
+        ),
         isFalse,
       );
       final demoModule = repo.readFile(
-          'packages/dev/demo_mode/lib/src/modules/orders/orders_demo_module.dart');
+        'packages/dev/demo_mode/lib/src/modules/orders/orders_demo_module.dart',
+      );
       expect(demoModule, contains('void seed(GetIt getIt) {}'));
       expect(demoModule, isNot(contains('package:orders/orders.dart')));
 
@@ -116,12 +96,14 @@ void main() {
 
       // Repository test must not use non-existent ServerException
       final repoTest = repo.readFile(
-          'packages/features/orders/test/data/orders_repository_impl_test.dart');
+        'packages/features/orders/test/data/orders_repository_impl_test.dart',
+      );
       expect(repoTest, isNot(contains('ServerException')));
 
       // Bloc test must use positional ServerFailure message
       final blocTest = repo.readFile(
-          'packages/features/orders/test/presentation/bloc/orders_bloc_test.dart');
+        'packages/features/orders/test/presentation/bloc/orders_bloc_test.dart',
+      );
       expect(blocTest, isNot(contains('ServerFailure(message:')));
       expect(blocTest, contains("ServerFailure('Failed to load')"));
     });
@@ -133,11 +115,13 @@ void main() {
       // Exactly one demo module file, no _seed.dart file
       expect(
         repo.fileExists(
-            'packages/dev/demo_mode/lib/src/modules/orders/orders_demo_module_seed.dart'),
+          'packages/dev/demo_mode/lib/src/modules/orders/orders_demo_module_seed.dart',
+        ),
         isFalse,
       );
       final demoModule = repo.readFile(
-          'packages/dev/demo_mode/lib/src/modules/orders/orders_demo_module.dart');
+        'packages/dev/demo_mode/lib/src/modules/orders/orders_demo_module.dart',
+      );
       expect(demoModule, contains('void seed(GetIt getIt) {'));
       expect(demoModule, contains('OrdersConfig'));
       expect(demoModule, contains("import 'package:orders/orders.dart';"));
@@ -147,8 +131,7 @@ void main() {
       expect(libOrders, contains("export 'src/config/orders_config.dart';"));
 
       // orders_config.dart exists and declares OrdersConfig
-      final config = repo.readFile(
-          'packages/features/orders/lib/src/config/orders_config.dart');
+      final config = repo.readFile('packages/features/orders/lib/src/config/orders_config.dart');
       expect(config, contains('class OrdersConfig'));
     });
 
@@ -259,10 +242,31 @@ void main() {
 
     test('remove succeeds when repo contains binary files (e.g. PNGs in ios/assets)', () {
       // Add fake binary files with non-UTF8 bytes in ios and assets
-      repo.writeBytes('apps/main_app/ios/Runner/Assets.xcassets/AppIcon.appiconset/icon.png',
-          [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0xFF, 0xFE, 0xFD]);
-      repo.writeBytes('packages/features/auth/assets/logo.png',
-          [0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10, 0x4A, 0x46, 0x49, 0x46]);
+      repo.writeBytes('apps/main_app/ios/Runner/Assets.xcassets/AppIcon.appiconset/icon.png', [
+        0x89,
+        0x50,
+        0x4E,
+        0x47,
+        0x0D,
+        0x0A,
+        0x1A,
+        0x0A,
+        0xFF,
+        0xFE,
+        0xFD,
+      ]);
+      repo.writeBytes('packages/features/auth/assets/logo.png', [
+        0xFF,
+        0xD8,
+        0xFF,
+        0xE0,
+        0x00,
+        0x10,
+        0x4A,
+        0x46,
+        0x49,
+        0x46,
+      ]);
 
       scaffolder.add('orders', title: 'Orders');
       final result = scaffolder.remove('orders');

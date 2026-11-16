@@ -6,10 +6,7 @@ import 'package:core_api/core_api.dart';
 /// It extends [UserEntity] to satisfy domain requirements while providing
 /// mapping logic from/to the API format.
 class UserModel extends UserEntity {
-  const UserModel({
-    required super.accessToken,
-    required super.refreshToken,
-  });
+  const UserModel({required super.accessToken, required super.refreshToken});
 
   /// Creates a [UserModel] from an API response map (envelope or direct `data`).
   factory UserModel.fromJson(Map<String, dynamic> json) {
@@ -22,9 +19,6 @@ class UserModel extends UserEntity {
 
   /// Converts a [UserModel] instance to a JSON map.
   Map<String, dynamic> toJson() {
-    return {
-      'accessToken': accessToken,
-      'refreshToken': refreshToken,
-    };
+    return {'accessToken': accessToken, 'refreshToken': refreshToken};
   }
 }

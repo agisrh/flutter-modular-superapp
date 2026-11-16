@@ -6,17 +6,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Widget _wrap(Widget child) {
-  return MaterialApp(
-    home: Scaffold(
-      body: child,
-    ),
-  );
+  return MaterialApp(home: Scaffold(body: child));
 }
 
 void main() {
   group('Contract parity test between Tecta and Material kits', () {
-    testWidgets('both kits build equivalent button widgets with same contract',
-        (tester) async {
+    testWidgets('both kits build equivalent button widgets with same contract', (tester) async {
       Widget buildKitButton({
         required bool isTecta,
         required String label,
@@ -33,11 +28,7 @@ void main() {
         var tapped = false;
         await tester.pumpWidget(
           _wrap(
-            buildKitButton(
-              isTecta: isTecta,
-              label: 'Test Parity',
-              onPressed: () => tapped = true,
-            ),
+            buildKitButton(isTecta: isTecta, label: 'Test Parity', onPressed: () => tapped = true),
           ),
         );
 
@@ -48,24 +39,18 @@ void main() {
       }
     });
 
-    testWidgets(
-        'both kits build equivalent empty state widgets with same contract',
-        (tester) async {
+    testWidgets('both kits build equivalent empty state widgets with same contract', (
+      tester,
+    ) async {
       Widget buildKitEmptyState({
         required bool isTecta,
         required String title,
         required String description,
       }) {
         if (isTecta) {
-          return tecta.AppEmptyState(
-            title: title,
-            description: description,
-          );
+          return tecta.AppEmptyState(title: title, description: description);
         } else {
-          return material.AppEmptyState(
-            title: title,
-            description: description,
-          );
+          return material.AppEmptyState(title: title, description: description);
         }
       }
 

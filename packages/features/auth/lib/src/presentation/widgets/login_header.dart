@@ -47,9 +47,7 @@ class LoginHeader extends StatelessWidget {
           child: Text(
             context.l10n.loginSubtitle,
             textAlign: TextAlign.start,
-            style: textTheme.bodyMedium?.copyWith(
-              color: AppColors.ink.c500,
-            ),
+            style: textTheme.bodyMedium?.copyWith(color: AppColors.ink.c500),
           ),
         ),
       ],

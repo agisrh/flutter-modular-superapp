@@ -46,10 +46,7 @@ class AppInkColors {
 
 /// Border and divider color tokens (`line/*`).
 class AppLineColors {
-  const AppLineColors({
-    required this.soft,
-    required this.control,
-  });
+  const AppLineColors({required this.soft, required this.control});
 
   /// `line/soft` (#E3E6EC) — Subtle dividers and card borders.
   final Color soft;
@@ -82,11 +79,7 @@ class AppSurfaceColors {
 
 /// Status color tokens with `main`, `text`, and `tint` variants (`red/*`, `green/*`).
 class AppStatusColors {
-  const AppStatusColors({
-    required this.main,
-    required this.text,
-    required this.tint,
-  });
+  const AppStatusColors({required this.main, required this.text, required this.tint});
 
   final Color main;
   final Color text;
@@ -95,10 +88,7 @@ class AppStatusColors {
 
 /// Status color tokens with `main` and `tint` variants (`orange/*`).
 class AppWarningColors {
-  const AppWarningColors({
-    required this.main,
-    required this.tint,
-  });
+  const AppWarningColors({required this.main, required this.tint});
 
   final Color main;
   final Color tint;
@@ -123,10 +113,7 @@ abstract final class AppColors {
   );
 
   // ── Lines and surfaces ────────────────────────────────────────────
-  static const line = AppLineColors(
-    soft: Color(0xFFE3E6EC),
-    control: Color(0xFF858C9C),
-  );
+  static const line = AppLineColors(soft: Color(0xFFE3E6EC), control: Color(0xFF858C9C));
 
   static const surface = AppSurfaceColors(
     white: Color(0xFFFFFFFF),
@@ -142,10 +129,7 @@ abstract final class AppColors {
     tint: Color(0xFFFBDADB),
   );
 
-  static const orange = AppWarningColors(
-    main: Color(0xFFE8A04A),
-    tint: Color(0xFFFCEBD9),
-  );
+  static const orange = AppWarningColors(main: Color(0xFFE8A04A), tint: Color(0xFFFCEBD9));
 
   static const green = AppStatusColors(
     main: Color(0xFF3FA060),

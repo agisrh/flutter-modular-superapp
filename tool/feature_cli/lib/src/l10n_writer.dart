@@ -16,7 +16,8 @@ class L10nWriter {
 import 'package:{{name}}/src/l10n/{{name}}_l10n_extension.dart';
 import 'package:solar_iconkit/solar_iconkit.dart';
 ''';
-      vars['menu_entry'] = '''
+      vars['menu_entry'] =
+          '''
 
   @override
   FeatureMenuEntry? get menuEntry => FeatureMenuEntry(
@@ -42,12 +43,14 @@ import 'package:solar_iconkit/solar_iconkit.dart';
       } else {
         vars['demo_permissions'] = '';
       }
-      vars['menu_arb'] = ''',
+      vars['menu_arb'] =
+          ''',
   "{{name}}MenuTitle": ${jsonEncode(menuConfig.title)},
   "{{name}}MenuSubtitle": ${jsonEncode(menuConfig.subtitle)},
   "{{name}}MenuDescription": ${jsonEncode(menuConfig.description)}''';
 
-      vars['menu_arb_en'] = ''',
+      vars['menu_arb_en'] =
+          ''',
   "{{name}}MenuTitle": ${jsonEncode(menuConfig.title)},
   "@{{name}}MenuTitle": {
     "description": "Menu title for {{Name}}"
@@ -69,8 +72,7 @@ import 'package:solar_iconkit/solar_iconkit.dart';
     }
 
     if (apiConfig != null) {
-      vars['api_service_import'] =
-          "import 'package:{{name}}/src/config/{{name}}_api.dart';\n";
+      vars['api_service_import'] = "import 'package:{{name}}/src/config/{{name}}_api.dart';\n";
       vars['api_service_entry'] = '''
 
   @override

@@ -18,8 +18,7 @@ class FirebaseChoice {
     FirebaseMode? mode,
     Map<String, String> projects = const {},
   }) {
-    final chosen =
-        mode ?? (interactive ? _askMode(prompter) : FirebaseMode.later);
+    final chosen = mode ?? (interactive ? _askMode(prompter) : FirebaseMode.later);
     if (chosen != FirebaseMode.now) return FirebaseChoice(chosen, const {});
 
     final ids = {...projects};
@@ -29,8 +28,7 @@ class FirebaseChoice {
           'Leave a flavor empty to configure it later.');
       for (final flavor in flavors) {
         if (ids.containsKey(flavor)) continue;
-        final answer = prompter.ask(
-            'Firebase project id for $flavor (empty = configure later)',
+        final answer = prompter.ask('Firebase project id for $flavor (empty = configure later)',
             defaultValue: '');
         if (answer.isNotEmpty) ids[flavor] = answer;
       }
@@ -50,10 +48,10 @@ class FirebaseChoice {
         const [
           PromptChoice('later', 'later',
               'keep Firebase, configure it after setup; the app builds meanwhile (recommended)'),
-          PromptChoice('now', 'now',
-              'connect your Firebase projects with flutterfire during setup'),
-          PromptChoice('none', 'none',
-              'no Firebase: it is removed and the wizard cannot add it back'),
+          PromptChoice(
+              'now', 'now', 'connect your Firebase projects with flutterfire during setup'),
+          PromptChoice(
+              'none', 'none', 'no Firebase: it is removed and the wizard cannot add it back'),
         ],
         defaultValue: 'later');
     return FirebaseMode.values.firstWhere((m) => m.name == value);

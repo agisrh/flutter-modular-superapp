@@ -30,7 +30,6 @@ class UiKitStep implements SetupStep {
         'tecta_inspector (the debug overlay and HTTP client) is unchanged.',
       );
     }
-    report.changes.add(
-        'UI kit: kept the $keep kit, removed the $drop kit and its tests.');
+    report.changes.add('UI kit: kept the $keep kit, removed the $drop kit and its tests.');
   }
 }

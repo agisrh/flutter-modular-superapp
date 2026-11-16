@@ -78,48 +78,45 @@ void main() {
     tearDown(() {
       ApiClientRegistry.instance.reset();
     });
-    test(
-      'ApiClientRegistry.addInterceptor installs interceptor on all clients',
-      () async {
-        final primaryInterceptor = CoreAuthInterceptor(storage);
-        final primaryClient = CoreApiService.primary(primaryInterceptor);
+    test('ApiClientRegistry.addInterceptor installs interceptor on all clients', () async {
+      final primaryInterceptor = CoreAuthInterceptor(storage);
+      final primaryClient = CoreApiService.primary(primaryInterceptor);
 
-        final serviceA = CoreApiService.forService(
-          baseUrl: 'https://service-a.local/',
-          auth: null,
-          storage: storage,
-        );
-        final serviceB = CoreApiService.forService(
-          baseUrl: 'https://service-b.local/',
-          auth: null,
-          storage: storage,
-        );
+      final serviceA = CoreApiService.forService(
+        baseUrl: 'https://service-a.local/',
+        auth: null,
+        storage: storage,
+      );
+      final serviceB = CoreApiService.forService(
+        baseUrl: 'https://service-b.local/',
+        auth: null,
+        storage: storage,
+      );
 
-        ApiClientRegistry.instance.registerPrimary(primaryClient);
-        ApiClientRegistry.instance.registerService('service_a', serviceA);
-        ApiClientRegistry.instance.registerService('service_b', serviceB);
+      ApiClientRegistry.instance.registerPrimary(primaryClient);
+      ApiClientRegistry.instance.registerService('service_a', serviceA);
+      ApiClientRegistry.instance.registerService('service_b', serviceB);
 
-        expect(ApiClientRegistry.instance.byName('service_a'), same(serviceA));
-        expect(ApiClientRegistry.instance.byName('SERVICE_B'), same(serviceB));
-        expect(ApiClientRegistry.instance.byName('unknown'), isNull);
+      expect(ApiClientRegistry.instance.byName('service_a'), same(serviceA));
+      expect(ApiClientRegistry.instance.byName('SERVICE_B'), same(serviceB));
+      expect(ApiClientRegistry.instance.byName('unknown'), isNull);
 
-        final tracker = TrackingInterceptor();
-        ApiClientRegistry.instance.addInterceptor(tracker);
+      final tracker = TrackingInterceptor();
+      ApiClientRegistry.instance.addInterceptor(tracker);
 
-        // Verify that tracker interceptor is present in primary and all registered services.
-        expect(primaryClient.dio.interceptors.contains(tracker), isTrue);
-        expect(serviceA.dio.interceptors.contains(tracker), isTrue);
-        expect(serviceB.dio.interceptors.contains(tracker), isTrue);
+      // Verify that tracker interceptor is present in primary and all registered services.
+      expect(primaryClient.dio.interceptors.contains(tracker), isTrue);
+      expect(serviceA.dio.interceptors.contains(tracker), isTrue);
+      expect(serviceB.dio.interceptors.contains(tracker), isTrue);
 
-        // Verify that late-registered service also receives previously added interceptors.
-        final serviceC = CoreApiService.forService(
-          baseUrl: 'https://service-c.local/',
-          auth: null,
-          storage: storage,
-        );
-        ApiClientRegistry.instance.registerService('service_c', serviceC);
-        expect(serviceC.dio.interceptors.contains(tracker), isTrue);
-      },
-    );
+      // Verify that late-registered service also receives previously added interceptors.
+      final serviceC = CoreApiService.forService(
+        baseUrl: 'https://service-c.local/',
+        auth: null,
+        storage: storage,
+      );
+      ApiClientRegistry.instance.registerService('service_c', serviceC);
+      expect(serviceC.dio.interceptors.contains(tracker), isTrue);
+    });
   });
 }

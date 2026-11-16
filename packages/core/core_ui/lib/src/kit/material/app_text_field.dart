@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../colors/app_colors.dart';
 import '../app_text_field_variant.dart';
 
@@ -69,10 +70,7 @@ class _AppTextFieldState extends State<AppTextField> {
     final isFilled = widget.variant == AppTextFieldVariant.filled;
 
     final border = isFilled
-        ? OutlineInputBorder(
-            borderRadius: effectiveRadius,
-            borderSide: BorderSide.none,
-          )
+        ? OutlineInputBorder(borderRadius: effectiveRadius, borderSide: BorderSide.none)
         : OutlineInputBorder(
             borderRadius: effectiveRadius,
             borderSide: BorderSide(color: AppColors.line.control),

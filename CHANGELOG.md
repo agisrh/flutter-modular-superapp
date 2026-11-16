@@ -6,8 +6,21 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Android did not build: `app/build.gradle.kts` used `java.util.Properties`, which Kotlin DSL reads as the `java` project extension
+  (`Unresolved reference: util`). It imports `java.util.Properties` now.
+- `melos run setup` (and so the wizard's first setup) only resolved the dependencies of `tool/feature_cli`. `tool/size_check` and
+  `tool/setup` are resolved too, so their tests no longer show errors in the editor.
+- `melos run format`, part of `melos run check`, failed on the template itself. The sources are formatted now at 100 columns (set
+  in `analysis_options.yaml`, so every package and the editor agree), and the export formats them every time.
+- The template no longer ships `ios/Podfile.lock`. It pinned Firebase pods older than the plugins need, so the first iOS build
+  failed with `CocoaPods's specs repository is too out-of-date`. The lock file is created by the first `pod install`.
+
 ### Added
 
+- Install wizard: on macOS it offers `pod repo update` after the first setup, because the first iOS build needs a recent
+  CocoaPods spec index.
 - VS Code run configurations: `.vscode/launch.json` (debug, profile and release for development, staging and production, with the
   flavor, entry point and run config of each), `.vscode/settings.json` (project Flutter SDK) and `.vscode/extensions.json`. The rest
   of `.vscode` stays ignored.

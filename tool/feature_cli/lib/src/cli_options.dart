@@ -61,8 +61,7 @@ class AddOptions {
     void parseApiUrl(String raw) {
       final eqIndex = raw.indexOf('=');
       if (eqIndex == -1) {
-        stderr.writeln(
-            'Error: Invalid --api-url format "$raw". Expected <flavor>=<url>.');
+        stderr.writeln('Error: Invalid --api-url format "$raw". Expected <flavor>=<url>.');
         exit(1);
       }
       final flavor = raw.substring(0, eqIndex);
@@ -114,8 +113,7 @@ class AddOptions {
         final rawOrder = readOptionValue(i++, '--order');
         final parsed = int.tryParse(rawOrder);
         if (parsed == null) {
-          stderr.writeln(
-              'Error: Invalid order "$rawOrder". Must be an integer.');
+          stderr.writeln('Error: Invalid order "$rawOrder". Must be an integer.');
           exit(1);
         }
         order = parsed;
@@ -123,8 +121,7 @@ class AddOptions {
         final rawOrder = arg.substring('--order='.length);
         final parsed = int.tryParse(rawOrder);
         if (parsed == null) {
-          stderr.writeln(
-              'Error: Invalid order "$rawOrder". Must be an integer.');
+          stderr.writeln('Error: Invalid order "$rawOrder". Must be an integer.');
           exit(1);
         }
         order = parsed;
@@ -166,7 +163,8 @@ class AddOptions {
     if (name == null) {
       stderr.writeln('Error: Missing feature name.');
       stderr.writeln(
-          'Usage: dart run tool/feature_cli/bin/feature.dart add <name> [--seed] [--dry-run] [--no-menu] [--title <title>]');
+        'Usage: dart run tool/feature_cli/bin/feature.dart add <name> [--seed] [--dry-run] [--no-menu] [--title <title>]',
+      );
       exit(1);
     }
 
@@ -193,11 +191,7 @@ class AddOptions {
 }
 
 class RemoveOptions {
-  RemoveOptions({
-    required this.name,
-    this.force = false,
-    this.dryRun = false,
-  });
+  RemoveOptions({required this.name, this.force = false, this.dryRun = false});
 
   final String name;
   final bool force;
@@ -229,14 +223,11 @@ class RemoveOptions {
     if (name == null) {
       stderr.writeln('Error: Missing feature name.');
       stderr.writeln(
-          'Usage: dart run tool/feature_cli/bin/feature.dart remove <name> [--dry-run] [--force]');
+        'Usage: dart run tool/feature_cli/bin/feature.dart remove <name> [--dry-run] [--force]',
+      );
       exit(1);
     }
 
-    return RemoveOptions(
-      name: name,
-      force: force,
-      dryRun: dryRun,
-    );
+    return RemoveOptions(name: name, force: force, dryRun: dryRun);
   }
 }

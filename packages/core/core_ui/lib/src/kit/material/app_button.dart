@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../colors/app_colors.dart';
 import '../app_button_variant.dart';
 
@@ -31,8 +32,7 @@ class AppButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final effectiveHeight =
-        height ?? (size == AppButtonSize.small ? 36.0 : 48.0);
+    final effectiveHeight = height ?? (size == AppButtonSize.small ? 36.0 : 48.0);
     final button = _button(
       onPressed: loading ? null : onPressed,
       radius: borderRadius ?? BorderRadius.circular(10),
@@ -40,11 +40,7 @@ class AppButton extends StatelessWidget {
     );
 
     if (fullWidth) {
-      return SizedBox(
-        width: double.infinity,
-        height: effectiveHeight,
-        child: button,
-      );
+      return SizedBox(width: double.infinity, height: effectiveHeight, child: button);
     }
     if (height != null) {
       return SizedBox(height: effectiveHeight, child: button);
@@ -53,9 +49,9 @@ class AppButton extends StatelessWidget {
   }
 
   EdgeInsets get _padding => EdgeInsets.symmetric(
-        horizontal: size == AppButtonSize.small ? 12 : 16,
-        vertical: size == AppButtonSize.small ? 6 : 10,
-      );
+    horizontal: size == AppButtonSize.small ? 12 : 16,
+    vertical: size == AppButtonSize.small ? 6 : 10,
+  );
 
   Widget _content() {
     if (loading) {
@@ -65,9 +61,7 @@ class AppButton extends StatelessWidget {
         child: CircularProgressIndicator(
           strokeWidth: 2.2,
           valueColor: AlwaysStoppedAnimation<Color>(
-            variant == AppButtonVariant.contained
-                ? Colors.white
-                : AppColors.brand.blue,
+            variant == AppButtonVariant.contained ? Colors.white : AppColors.brand.blue,
           ),
         ),
       );
@@ -76,11 +70,7 @@ class AppButton extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        icon!,
-        const SizedBox(width: 8),
-        Text(label),
-      ],
+      children: [icon!, const SizedBox(width: 8), Text(label)],
     );
   }
 
@@ -112,9 +102,7 @@ class AppButton extends StatelessWidget {
             foregroundColor: AppColors.brand.blue,
             disabledForegroundColor: AppColors.ink.c400,
             side: BorderSide(
-              color: onPressed != null
-                  ? AppColors.brand.blue
-                  : AppColors.line.control,
+              color: onPressed != null ? AppColors.brand.blue : AppColors.line.control,
             ),
             shape: shape,
             padding: _padding,

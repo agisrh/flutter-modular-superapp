@@ -41,9 +41,7 @@ void main() {
 
     testWidgets('calls onTap when pressed', (tester) async {
       var taps = 0;
-      await tester.pumpWidget(
-        _wrap(HomeMenuCard(item: _orders, onTap: () => taps++)),
-      );
+      await tester.pumpWidget(_wrap(HomeMenuCard(item: _orders, onTap: () => taps++)));
 
       await tester.tap(find.byType(HomeMenuCard));
 
@@ -54,9 +52,7 @@ void main() {
   group('HomeMenuGrid', () {
     testWidgets('lays the items out in two columns', (tester) async {
       await tester.pumpWidget(
-        _wrap(
-          HomeMenuGrid(items: const [_orders, _plain, _orders], onTap: (_) {}),
-        ),
+        _wrap(HomeMenuGrid(items: const [_orders, _plain, _orders], onTap: (_) {})),
       );
 
       final first = tester.getTopLeft(find.byType(HomeMenuCard).at(0));
@@ -72,12 +68,7 @@ void main() {
     testWidgets('reports the tapped item', (tester) async {
       HomeMenuItem? tapped;
       await tester.pumpWidget(
-        _wrap(
-          HomeMenuGrid(
-            items: const [_orders, _plain],
-            onTap: (i) => tapped = i,
-          ),
-        ),
+        _wrap(HomeMenuGrid(items: const [_orders, _plain], onTap: (i) => tapped = i)),
       );
 
       await tester.tap(find.text('Plain'));

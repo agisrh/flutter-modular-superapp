@@ -56,8 +56,7 @@ class KeyReader {
   }
 
   String _character(int first) {
-    final extra =
-        first >= 0xF0 ? 3 : (first >= 0xE0 ? 2 : (first >= 0xC0 ? 1 : 0));
+    final extra = first >= 0xF0 ? 3 : (first >= 0xE0 ? 2 : (first >= 0xC0 ? 1 : 0));
     final bytes = [first, for (var i = 0; i < extra; i++) _readByte()];
     return utf8.decode(bytes, allowMalformed: true);
   }

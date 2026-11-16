@@ -80,7 +80,11 @@ void main() {
 
     test('resolves the base URL from the override, then the flavor URL, then the global URL', () {
       register([
-        _spec('overridden', override: 'https://override.example.test', urls: {Flavor.production: 'https://flavor.example.test'}),
+        _spec(
+          'overridden',
+          override: 'https://override.example.test',
+          urls: {Flavor.production: 'https://flavor.example.test'},
+        ),
         _spec('flavored', urls: {Flavor.production: 'https://flavor.example.test'}),
         _spec('fallback'),
       ]);
@@ -113,7 +117,9 @@ void main() {
 
     test('fails in strict mode when a resolved URL is not https', () {
       expect(
-        () => register([_spec('plain', urls: {Flavor.production: 'http://insecure.example.test'})], strict: true),
+        () => register([
+          _spec('plain', urls: {Flavor.production: 'http://insecure.example.test'}),
+        ], strict: true),
         throwsA(isA<EnvConfigException>()),
       );
     });

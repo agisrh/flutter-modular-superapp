@@ -7,8 +7,7 @@ class InputEndedException implements Exception {
   final String prompt;
 
   @override
-  String toString() =>
-      'Input ended while asking for "$prompt". Provide it with a flag.';
+  String toString() => 'Input ended while asking for "$prompt". Provide it with a flag.';
 }
 
 /// Thrown when the owner cancels with Ctrl+C. Nothing has been written at that point.
@@ -52,8 +51,7 @@ abstract class Prompter {
   String ask(String message, {String? defaultValue, AnswerCheck? check});
 
   /// Asks the owner to pick one of [choices] and returns its value.
-  String choose(String question, List<PromptChoice> choices,
-      {required String defaultValue});
+  String choose(String question, List<PromptChoice> choices, {required String defaultValue});
 
   /// A preference: the end of the input takes the default.
   bool yesNo(String question, {required bool defaultYes});
@@ -111,8 +109,7 @@ class StdinPrompter implements Prompter {
   }
 
   @override
-  String choose(String question, List<PromptChoice> choices,
-      {required String defaultValue}) {
+  String choose(String question, List<PromptChoice> choices, {required String defaultValue}) {
     stdout.writeln('\n$question');
     for (var i = 0; i < choices.length; i++) {
       final c = choices[i];
@@ -132,16 +129,12 @@ class StdinPrompter implements Prompter {
     if (number != null && number >= 1 && number <= choices.length) {
       return choices[number - 1].value;
     }
-    return choices
-        .where((c) => c.value == answer.toLowerCase())
-        .firstOrNull
-        ?.value;
+    return choices.where((c) => c.value == answer.toLowerCase()).firstOrNull?.value;
   }
 
   @override
   bool yesNo(String question, {required bool defaultYes}) =>
-      ask('$question (${defaultYes ? 'Y/n' : 'y/N'})',
-              defaultValue: defaultYes ? 'y' : 'n')
+      ask('$question (${defaultYes ? 'Y/n' : 'y/N'})', defaultValue: defaultYes ? 'y' : 'n')
           .toLowerCase()
           .startsWith('y');
 }

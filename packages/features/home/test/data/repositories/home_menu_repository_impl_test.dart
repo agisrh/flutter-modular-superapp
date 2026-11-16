@@ -30,11 +30,7 @@ class _FailingHomeMenuDataSource implements HomeMenuDataSource {
   }
 }
 
-FeatureMenuEntry _entry(
-  String id, {
-  int order = 0,
-  MenuAccess access = MenuAccess.permission,
-}) {
+FeatureMenuEntry _entry(String id, {int order = 0, MenuAccess access = MenuAccess.permission}) {
   return FeatureMenuEntry(
     id: id,
     routePath: '/$id',
@@ -63,12 +59,7 @@ void main() {
               'order': 1,
               'permissions': ['READ', 'CREATE'],
             },
-            {
-              'code': 'gate_check',
-              'enabled': false,
-              'order': 2,
-              'permissions': <String>[],
-            },
+            {'code': 'gate_check', 'enabled': false, 'order': 2, 'permissions': <String>[]},
           ],
         },
       });
@@ -93,13 +84,10 @@ void main() {
       final result = await repository.getVisibleMenus();
 
       expect(dataSource.callCount, 0); // Verified never called
-      result.fold(
-        (failure) => fail('Expected Right, got Left($failure)'),
-        (menuResult) {
-          expect(menuResult.permissionsUnavailable, isFalse);
-          expect(menuResult.menus.map((m) => m.entry.id).toList(), ['public_2', 'public_1']);
-        },
-      );
+      result.fold((failure) => fail('Expected Right, got Left($failure)'), (menuResult) {
+        expect(menuResult.permissionsUnavailable, isFalse);
+        expect(menuResult.menus.map((m) => m.entry.id).toList(), ['public_2', 'public_1']);
+      });
     });
 
     test('implements full policy table for public and permission entries', () async {
@@ -129,15 +117,12 @@ void main() {
       final result = await repository.getVisibleMenus();
 
       expect(dataSource.callCount, 1);
-      result.fold(
-        (failure) => fail('Expected Right, got Left($failure)'),
-        (menuResult) {
-          expect(menuResult.permissionsUnavailable, isFalse);
-          final visibleIds = menuResult.menus.map((m) => m.entry.id).toList();
-          expect(visibleIds, ['pub_unmentioned', 'pub_enabled', 'perm_enabled']);
-          expect(menuResult.menus.map((m) => m.order).toList(), [1, 2, 4]);
-        },
-      );
+      result.fold((failure) => fail('Expected Right, got Left($failure)'), (menuResult) {
+        expect(menuResult.permissionsUnavailable, isFalse);
+        final visibleIds = menuResult.menus.map((m) => m.entry.id).toList();
+        expect(visibleIds, ['pub_unmentioned', 'pub_enabled', 'perm_enabled']);
+        expect(menuResult.menus.map((m) => m.order).toList(), [1, 2, 4]);
+      });
     });
 
     test('backend order overrides entry.order and normalizes case/whitespace', () async {
@@ -153,39 +138,39 @@ void main() {
       final repository = HomeMenuRepositoryImpl(dataSource, registry);
       final result = await repository.getVisibleMenus();
 
-      result.fold(
-        (failure) => fail('Expected Right, got Left($failure)'),
-        (menuResult) {
-          expect(menuResult.menus.map((m) => m.entry.id).toList(), ['orders', 'reports']);
-          expect(menuResult.menus.map((m) => m.order).toList(), [1, 5]);
-        },
-      );
+      result.fold((failure) => fail('Expected Right, got Left($failure)'), (menuResult) {
+        expect(menuResult.menus.map((m) => m.entry.id).toList(), ['orders', 'reports']);
+        expect(menuResult.menus.map((m) => m.order).toList(), [1, 5]);
+      });
     });
 
-    test('API failure with public entries returns Right with permissionsUnavailable true', () async {
-      final dataSource = _FailingHomeMenuDataSource(
-        ServerResponseException(
-          statusCode: 500,
-          message: 'HTTP 500',
-          data: const {'success': false, 'code': 'SERVICE_UNAVAILABLE', 'message': 'Down'},
-        ),
-      );
-      final registry = FeatureMenuRegistry([
-        _entry('public_app', order: 1, access: MenuAccess.public),
-        _entry('permission_app', order: 2, access: MenuAccess.permission),
-      ]);
+    test(
+      'API failure with public entries returns Right with permissionsUnavailable true',
+      () async {
+        final dataSource = _FailingHomeMenuDataSource(
+          ServerResponseException(
+            statusCode: 500,
+            message: 'HTTP 500',
+            data: const {'success': false, 'code': 'SERVICE_UNAVAILABLE', 'message': 'Down'},
+          ),
+        );
+        final registry = FeatureMenuRegistry([
+          _entry('public_app', order: 1, access: MenuAccess.public),
+          _entry('permission_app', order: 2, access: MenuAccess.permission),
+        ]);
 
-      final repository = HomeMenuRepositoryImpl(dataSource, registry);
-      final result = await repository.getVisibleMenus();
+        final repository = HomeMenuRepositoryImpl(dataSource, registry);
+        final result = await repository.getVisibleMenus();
 
-      result.fold(
-        (failure) => fail('Expected Right with fallback public modules, got Left($failure)'),
-        (menuResult) {
-          expect(menuResult.permissionsUnavailable, isTrue);
-          expect(menuResult.menus.map((m) => m.entry.id).toList(), ['public_app']);
-        },
-      );
-    });
+        result.fold(
+          (failure) => fail('Expected Right with fallback public modules, got Left($failure)'),
+          (menuResult) {
+            expect(menuResult.permissionsUnavailable, isTrue);
+            expect(menuResult.menus.map((m) => m.entry.id).toList(), ['public_app']);
+          },
+        );
+      },
+    );
 
     test('API failure without public entries returns Left(ServerFailure)', () async {
       final dataSource = _FailingHomeMenuDataSource(
@@ -206,15 +191,12 @@ void main() {
       final repository = HomeMenuRepositoryImpl(dataSource, registry);
       final result = await repository.getVisibleMenus();
 
-      result.fold(
-        (failure) {
-          expect(failure, isA<ServerFailure>());
-          expect(failure.statusCode, 500);
-          expect(failure.errorCode, 'MODULE_SERVICE_UNAVAILABLE');
-          expect(failure.message, 'Failed to load the module list.');
-        },
-        (_) => fail('Expected Left(ServerFailure)'),
-      );
+      result.fold((failure) {
+        expect(failure, isA<ServerFailure>());
+        expect(failure.statusCode, 500);
+        expect(failure.errorCode, 'MODULE_SERVICE_UNAVAILABLE');
+        expect(failure.message, 'Failed to load the module list.');
+      }, (_) => fail('Expected Left(ServerFailure)'));
     });
   });
 }

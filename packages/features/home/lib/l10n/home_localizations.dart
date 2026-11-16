@@ -62,8 +62,7 @@ import 'home_localizations_id.dart';
 /// be consistent with the languages listed in the HomeLocalizations.supportedLocales
 /// property.
 abstract class HomeLocalizations {
-  HomeLocalizations(String locale)
-    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  HomeLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -71,8 +70,7 @@ abstract class HomeLocalizations {
     return Localizations.of<HomeLocalizations>(context, HomeLocalizations);
   }
 
-  static const LocalizationsDelegate<HomeLocalizations> delegate =
-      _HomeLocalizationsDelegate();
+  static const LocalizationsDelegate<HomeLocalizations> delegate = _HomeLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -93,10 +91,7 @@ abstract class HomeLocalizations {
       ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[
-    Locale('en'),
-    Locale('id'),
-  ];
+  static const List<Locale> supportedLocales = <Locale>[Locale('en'), Locale('id')];
 
   /// No description provided for @homeTitle.
   ///
@@ -135,20 +130,16 @@ abstract class HomeLocalizations {
   String get homePermissionsUnavailableBanner;
 }
 
-class _HomeLocalizationsDelegate
-    extends LocalizationsDelegate<HomeLocalizations> {
+class _HomeLocalizationsDelegate extends LocalizationsDelegate<HomeLocalizations> {
   const _HomeLocalizationsDelegate();
 
   @override
   Future<HomeLocalizations> load(Locale locale) {
-    return SynchronousFuture<HomeLocalizations>(
-      lookupHomeLocalizations(locale),
-    );
+    return SynchronousFuture<HomeLocalizations>(lookupHomeLocalizations(locale));
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en', 'id'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['en', 'id'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_HomeLocalizationsDelegate old) => false;

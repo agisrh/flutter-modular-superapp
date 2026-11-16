@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("kotlin-android")
@@ -7,7 +9,7 @@ plugins {
 }
 
 // Written by the install wizard (tool/setup); defaults keep a fresh clone buildable.
-val appConfig = java.util.Properties().apply {
+val appConfig = Properties().apply {
     val file = rootProject.file("app-config.properties")
     if (file.exists()) file.inputStream().use { load(it) }
 }

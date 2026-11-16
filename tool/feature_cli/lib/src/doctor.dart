@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:path/path.dart' as p;
 
 import 'doctor_generated.dart';
@@ -26,9 +27,9 @@ class Doctor {
     bool Function(String tool)? hasTool,
     String? platform,
     String? home,
-  })  : hasTool = hasTool ?? _onPath,
-        platform = platform ?? Platform.operatingSystem,
-        home = home ?? Platform.environment['HOME'] ?? '';
+  }) : hasTool = hasTool ?? _onPath,
+       platform = platform ?? Platform.operatingSystem,
+       home = home ?? Platform.environment['HOME'] ?? '';
 
   final String repoRoot;
   final bool Function(String tool) hasTool;
@@ -36,20 +37,12 @@ class Doctor {
   final String home;
 
   List<DoctorFinding> run() => [
-        ...checkToolchain(
-          repoRoot: repoRoot,
-          hasTool: hasTool,
-          platform: platform,
-          home: home,
-        ),
-        ...checkGeneratedCode(
-          repoRoot: repoRoot,
-          packageDirs: _packageDirs,
-        ),
-        ...checkLocalFiles(repoRoot: repoRoot),
-        ...checkStaticTokens(repoRoot: repoRoot),
-        ...checkLanguage(repoRoot: repoRoot),
-      ];
+    ...checkToolchain(repoRoot: repoRoot, hasTool: hasTool, platform: platform, home: home),
+    ...checkGeneratedCode(repoRoot: repoRoot, packageDirs: _packageDirs),
+    ...checkLocalFiles(repoRoot: repoRoot),
+    ...checkStaticTokens(repoRoot: repoRoot),
+    ...checkLanguage(repoRoot: repoRoot),
+  ];
 
   static bool hasErrors(List<DoctorFinding> findings) =>
       findings.any((f) => f.level == DoctorLevel.error);
@@ -61,8 +54,7 @@ class Doctor {
       for (final entity in root.listSync(recursive: true, followLinks: false)) {
         if (entity is! Directory) continue;
         final rel = p.relative(entity.path, from: repoRoot).split(p.separator);
-        if (rel.any((s) =>
-            s.startsWith('.') || s == 'build' || s == 'ios' || s == 'android')) {
+        if (rel.any((s) => s.startsWith('.') || s == 'build' || s == 'ios' || s == 'android')) {
           continue;
         }
         if (File(p.join(entity.path, 'pubspec.yaml')).existsSync()) {
@@ -73,8 +65,7 @@ class Doctor {
   }
 
   static bool _onPath(String tool) {
-    final result =
-        Process.runSync(Platform.isWindows ? 'where' : 'which', [tool]);
+    final result = Process.runSync(Platform.isWindows ? 'where' : 'which', [tool]);
     return result.exitCode == 0;
   }
 }

@@ -2,11 +2,7 @@ import '../envelope/api_envelope.dart';
 
 /// Validation or field-level error detail returned inside error envelopes.
 class ApiFieldError {
-  const ApiFieldError({
-    required this.field,
-    required this.code,
-    required this.message,
-  });
+  const ApiFieldError({required this.field, required this.code, required this.message});
 
   final String field;
   final String code;
@@ -101,4 +97,3 @@ class ApiResponse {
     return ApiEnvelopes.current.pagination(body);
   }
 }
-

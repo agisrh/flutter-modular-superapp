@@ -8,12 +8,10 @@ import 'package:test/test.dart';
 void main() {
   final root = p.normalize(p.join(Directory.current.path, '..', '..'));
   Map<String, dynamic> json(String name) =>
-      jsonDecode(File(p.join(root, '.vscode', name)).readAsStringSync())
-          as Map<String, dynamic>;
+      jsonDecode(File(p.join(root, '.vscode', name)).readAsStringSync()) as Map<String, dynamic>;
 
   group('launch.json', () {
-    final configs = (json('launch.json')['configurations'] as List)
-        .cast<Map<String, dynamic>>();
+    final configs = (json('launch.json')['configurations'] as List).cast<Map<String, dynamic>>();
 
     test('has debug, profile and release for every flavor', () {
       expect(configs, hasLength(flavors.length * 3));
@@ -35,15 +33,11 @@ void main() {
       for (final c in configs) {
         final args = (c['args'] as List).cast<String>();
         final flavor = args[args.indexOf('--flavor') + 1];
-        expect(c['program'], 'lib/entries/${entries[flavor]}',
-            reason: c['name']);
+        expect(c['program'], 'lib/entries/${entries[flavor]}', reason: c['name']);
         expect(args, contains('--dart-define-from-file=configs/$flavor.json'));
         expect(args, contains('--dart-define=FLAVOR=$flavor'));
         expect(c['cwd'], r'${workspaceFolder}/apps/main_app');
-        expect(
-            File(p.join(root, 'apps', 'main_app', c['program'] as String))
-                .existsSync(),
-            isTrue,
+        expect(File(p.join(root, 'apps', 'main_app', c['program'] as String)).existsSync(), isTrue,
             reason: 'missing ${c['program']}');
       }
     });
@@ -54,8 +48,7 @@ void main() {
     });
   });
 
-  test('settings point at the project Flutter SDK that the wizard installs',
-      () {
+  test('settings point at the project Flutter SDK that the wizard installs', () {
     expect(json('settings.json')['dart.flutterSdkPath'], FinishSetup.sdkPath);
   });
 

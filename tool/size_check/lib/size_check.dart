@@ -6,8 +6,20 @@ const defaultLimit = 300;
 const _extensions = {'.dart', '.tmpl', '.md'};
 
 const _skippedDirs = {
-  '.git', '.dart_tool', '.fvm', '.idea', '.vscode', 'build', 'node_modules',
-  'ios', 'android', 'macos', 'linux', 'windows', 'web', 'Pods',
+  '.git',
+  '.dart_tool',
+  '.fvm',
+  '.idea',
+  '.vscode',
+  'build',
+  'node_modules',
+  'ios',
+  'android',
+  'macos',
+  'linux',
+  'windows',
+  'web',
+  'Pods',
 };
 
 /// Markdown that is working material rather than maintained documentation.
@@ -26,11 +38,7 @@ class AllowlistEntry {
 }
 
 class SizeReport {
-  const SizeReport({
-    required this.tooLong,
-    required this.grown,
-    required this.stale,
-  });
+  const SizeReport({required this.tooLong, required this.grown, required this.stale});
 
   /// Files over the limit that have no allowlist entry.
   final Map<String, int> tooLong;

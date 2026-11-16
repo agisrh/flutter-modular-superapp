@@ -8,16 +8,7 @@ void main() {
   late FeatureScaffolder scaffolder;
   setUp(() {
     repo = TestRepo.create();
-    final testIcons = {
-      'widget2',
-      'box',
-      'lockPassword',
-      'user',
-      'home2',
-      'bell',
-      'gps',
-      'camera',
-    };
+    final testIcons = {'widget2', 'box', 'lockPassword', 'user', 'home2', 'bell', 'gps', 'camera'};
     scaffolder = repo.createScaffolder(iconLookup: (_) => testIcons);
   });
   tearDown(() {
@@ -54,10 +45,7 @@ void main() {
       // Verify seed was added
       final demoPubspec = repo.readFile('packages/dev/demo_mode/pubspec.yaml');
       expect(demoPubspec, contains('orders:\n    path: ../../features/orders'));
-      expect(
-        repo.fileExists('packages/features/orders/lib/src/config/orders_config.dart'),
-        isTrue,
-      );
+      expect(repo.fileExists('packages/features/orders/lib/src/config/orders_config.dart'), isTrue);
 
       final removeResult = scaffolder.remove('orders');
       expect(removeResult.success, isTrue);

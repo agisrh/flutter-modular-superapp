@@ -103,11 +103,7 @@ void main() {
           isA<StateError>().having(
             (e) => e.message,
             'message',
-            allOf(
-              contains('orders'),
-              contains('_FakeModuleA'),
-              contains('_FakeModuleB'),
-            ),
+            allOf(contains('orders'), contains('_FakeModuleA'), contains('_FakeModuleB')),
           ),
         ),
       );

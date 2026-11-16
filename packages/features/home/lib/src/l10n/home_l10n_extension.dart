@@ -6,4 +6,3 @@ import 'package:home/l10n/home_localizations.dart';
 extension HomeLocalizationsX on BuildContext {
   HomeLocalizations get l10n => HomeLocalizations.of(this)!;
 }
-

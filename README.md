@@ -228,7 +228,7 @@ Run them with `dart run melos run <script>`; `dart run melos run` alone lists ev
 
 ## Quality rules
 
-- Files stay under 300 lines; `check:size` enforces it.
+- Files stay under 300 lines; `check:size` enforces it. Code is formatted with `dart format` at 100 columns (`melos run format:fix`).
 - Code, comments, tests, docs and commit messages are in English. Only translation files such as `*_id.arb` may use another
   language, and `doctor` checks it.
 - Generated files (`*.config.dart`) are git-ignored: run `melos run gen` after switching branches or changing DI.
@@ -243,6 +243,7 @@ Run them with `dart run melos run <script>`; `dart run melos run` alone lists ev
 | Imports do not resolve in the IDE | `dart run melos bootstrap`, then restart the Dart analysis server. |
 | IDE uses the wrong Flutter SDK | Point it at `apps/main_app/.fvm/flutter_sdk`. |
 | DI error or form not prefilled in demo | Stale generated code: `melos run gen` and a full restart, not hot reload. |
+| iOS: `CocoaPods's specs repository is too out-of-date` | `pod repo update` (the wizard offers it on macOS), then run again. |
 | CocoaPods errors on iOS | `brew install cocoapods`, then `melos run ios:pods`. |
 | Anything else odd | `dart run melos run doctor`, then read [pitfalls](docs/guides/pitfalls.md). |
 

@@ -13,17 +13,14 @@ class AuthRoutes {
   /// Routes are where blocs are resolved from DI, so pages only read them
   /// from the widget tree.
   static List<GoRoute> get routes => [
-        GoRoute(
-          path: login,
-          builder: (context, state) => BlocProvider(
-            create: (_) => GetIt.I<LoginBloc>(),
-            child: const LoginPage(),
-          ),
-        ),
-        GoRoute(
-          path: forgotPassword,
-          builder: (context, state) =>
-              AuthPlaceholderPage(title: context.l10n.forgotPasswordTitle),
-        ),
-      ];
+    GoRoute(
+      path: login,
+      builder: (context, state) =>
+          BlocProvider(create: (_) => GetIt.I<LoginBloc>(), child: const LoginPage()),
+    ),
+    GoRoute(
+      path: forgotPassword,
+      builder: (context, state) => AuthPlaceholderPage(title: context.l10n.forgotPasswordTitle),
+    ),
+  ];
 }

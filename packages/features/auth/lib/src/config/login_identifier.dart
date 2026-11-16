@@ -19,8 +19,7 @@ enum LoginIdentifier {
     if (text.isEmpty) return false;
     return switch (this) {
       LoginIdentifier.username => true,
-      LoginIdentifier.email =>
-        RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(text),
+      LoginIdentifier.email => RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(text),
     };
   }
 }

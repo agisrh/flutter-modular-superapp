@@ -3,11 +3,7 @@ import 'package:home/src/domain/entities/feature_permission_entity.dart';
 
 /// DTO mapping backend module permission entries from API JSON.
 class FeaturePermissionModel extends FeaturePermissionEntity {
-  const FeaturePermissionModel({
-    required super.code,
-    required super.enabled,
-    super.order,
-  });
+  const FeaturePermissionModel({required super.code, required super.enabled, super.order});
 
   factory FeaturePermissionModel.fromJson(Map<String, dynamic> json) {
     return FeaturePermissionModel(
@@ -27,10 +23,6 @@ class FeaturePermissionModel extends FeaturePermissionEntity {
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'code': code,
-      'enabled': enabled,
-      'order': order,
-    };
+    return {'code': code, 'enabled': enabled, 'order': order};
   }
 }

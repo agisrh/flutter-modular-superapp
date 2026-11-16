@@ -1,11 +1,7 @@
 import 'package:core_config/src/api_service_registry.dart';
 import 'package:core_config/src/env_rules.dart';
 
-enum Flavor {
-  development,
-  staging,
-  production,
-}
+enum Flavor { development, staging, production }
 
 class AppEnv {
   // Namespaced Configs
@@ -18,14 +14,11 @@ class AppEnv {
 
   /// Whether `BASE_URL` must be a real https URL. Demo builds answer every
   /// call from in-app fixtures, so they do not need a backend.
-  static const bool requiresBackend =
-      isStrict && !bool.fromEnvironment('DEMO_MODE');
+  static const bool requiresBackend = isStrict && !bool.fromEnvironment('DEMO_MODE');
 
   // Flavor helper
-  static Flavor get flavor => EnvRules.resolveFlavor(
-        const String.fromEnvironment('FLAVOR'),
-        strict: isStrict,
-      );
+  static Flavor get flavor =>
+      EnvRules.resolveFlavor(const String.fromEnvironment('FLAVOR'), strict: isStrict);
 
   /// Validates the build configuration once at startup and reports every
   /// problem together. Throws [EnvConfigException] when something is wrong.
@@ -45,9 +38,9 @@ class AppEnv {
 class _StorageConfig {
   const _StorageConfig();
   String get localBox => EnvRules.resolveLocalBox(
-        const String.fromEnvironment('LOCAL_STORAGE'),
-        strict: AppEnv.isStrict,
-      );
+    const String.fromEnvironment('LOCAL_STORAGE'),
+    strict: AppEnv.isStrict,
+  );
 }
 
 class _ApiConfig {

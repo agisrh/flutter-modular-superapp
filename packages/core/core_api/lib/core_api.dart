@@ -2,7 +2,9 @@ library core_api;
 
 export 'src/di/injection.dart';
 export 'src/either/failure.dart';
+
 export 'package:dartz/dartz.dart';
+
 export 'src/services/logger.dart';
 export 'src/usecases/usecase.dart';
 export 'src/client/api_client.dart';
@@ -21,10 +23,5 @@ export 'src/client/api_client_registry.dart';
 export 'src/client/api_service_registration.dart';
 
 export 'package:tecta_inspector/tecta_inspector.dart'
-    show
-        MethodRequest,
-        ServerResponseException,
-        NoInternetException,
-        TcHttpException;
-export 'package:dio/dio.dart'
-    show Response, Options, Interceptor, RequestOptions;
+    show MethodRequest, ServerResponseException, NoInternetException, TcHttpException;
+export 'package:dio/dio.dart' show Response, Options, Interceptor, RequestOptions;
