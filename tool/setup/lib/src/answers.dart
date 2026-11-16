@@ -29,6 +29,12 @@ class AnswerException implements Exception {
 /// What users type to sign in.
 enum LoginIdentifierKind { username, email }
 
+/// How Firebase is wired in.
+///
+/// `now` registers the apps in your Firebase projects with flutterfire, `later` keeps the package with placeholder
+/// files so the app builds and Firebase can be configured afterwards, `none` removes Firebase completely.
+enum FirebaseMode { none, later, now }
+
 /// Everything the wizard needs to customize a clone.
 class SetupAnswers {
   const SetupAnswers({
@@ -41,6 +47,8 @@ class SetupAnswers {
     required this.firebase,
     required this.demoMode,
     required this.baseUrls,
+    this.firebaseProjects = const {},
+    this.runFlutterfire = false,
   });
 
   final String appName;
@@ -49,11 +57,17 @@ class SetupAnswers {
   final UiKit uiKit;
   final EnvelopePreset envelope;
   final LoginIdentifierKind loginIdentifier;
-  final bool firebase;
+  final FirebaseMode firebase;
   final bool demoMode;
 
   /// Base URL per flavor (see [flavors]).
   final Map<String, String> baseUrls;
+
+  /// Firebase project id per flavor, only used with [FirebaseMode.now].
+  final Map<String, String> firebaseProjects;
+
+  /// Whether the wizard may run flutterfire itself (it still asks before each flavor unless set non-interactively).
+  final bool runFlutterfire;
 
   /// Application id and iOS bundle id of the production flavor; underscores are not allowed in bundle ids.
   String get applicationId => '$orgId.${packageName.replaceAll('_', '')}';

@@ -6,7 +6,7 @@ plugins {
     id("com.google.gms.google-services")
 }
 
-// Written by `melos run init`; defaults keep a fresh clone buildable.
+// Written by the install wizard (tool/setup); defaults keep a fresh clone buildable.
 val appConfig = java.util.Properties().apply {
     val file = rootProject.file("app-config.properties")
     if (file.exists()) file.inputStream().use { load(it) }

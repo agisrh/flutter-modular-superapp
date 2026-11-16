@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Install wizard: Firebase has three modes. `later` (default) keeps Firebase with placeholder files so the app builds, `now`
+  asks for the Firebase project ids and runs `flutterfire configure` per flavor after an explicit yes (or `--run-flutterfire`),
+  and `none` removes Firebase. New flags: `--firebase [now|later|none]`, `--firebase-project-<flavor>`, `--run-flutterfire`.
+
 ### Fixed
 
 - The staging flavor failed at startup because no `AppLogger` was registered for it; staging now uses `ProductionLogger`.
@@ -20,8 +26,10 @@ All notable changes to this project are documented here. The format follows
 - The template Home is a simple base: an app bar and a two-column grid of the available features, with loading, empty and
   error states. The bottom tabs, device health card, grid or list switch and notched cards are gone. The package is owned by this
   repository and is no longer synced from other projects.
-- Choosing no Firebase in the install wizard also removes the `google-services` Gradle plugin and the iOS build phase that
-  copies `GoogleService-Info.plist`, so no Firebase config file is needed. Placeholder config files are no longer written.
+- The Firebase mode `none` of the install wizard also removes the `google-services` Gradle plugin and the iOS build phase that
+  copies `GoogleService-Info.plist`, so no Firebase config file is needed.
+- The wizard is started with `dart run tool/setup/bin/setup.dart`. The `init` Melos script is removed because Melos does not
+  pass keyboard input to scripts, so the interactive questions never reached the wizard.
 
 ## [0.1.0] - 2026-11-13
 
@@ -33,7 +41,7 @@ First release of the modular super app starter. It replaces the earlier template
   in `app_modules.dart`, the app `pubspec.yaml` and demo mode, and writes the menu entry and translations. Menu metadata
   (title, subtitle, description, icon, color, access, order) is passed by flag or asked interactively; `--no-menu` skips it.
   API service flags and prompts register a feature-specific backend. `remove` undoes every registration.
-- **Install wizard** (`tool/setup`, `melos run init`): app name, Dart package, organization id, UI kit, login identifier,
+- **Install wizard** (`tool/setup`): app name, Dart package, organization id, UI kit, login identifier,
   Firebase, API envelope, demo mode and base URL per flavor. Flags skip questions, `--defaults` runs unattended, and a
   customized clone is refused unless `--force` is given.
 - **Feature modules**: a `FeatureModule` contract (routes, delegates, redirect, menu entry, API services) that `main_app`

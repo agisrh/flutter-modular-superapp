@@ -22,7 +22,8 @@ cd my_app
 fvm install                      # Flutter SDK pinned in apps/main_app/.fvmrc
 dart pub global activate melos
 dart run melos bootstrap
-dart run melos run init          # the install wizard, see "Customize your clone"
+dart pub get --directory tool/setup
+dart run tool/setup/bin/setup.dart   # the install wizard, see "Customize your clone"
 dart run melos run setup         # bootstrap, code generation and doctor
 dart run melos run dev           # run the development flavor
 ```
@@ -44,10 +45,12 @@ Run `dart run melos run doctor` at any time to check the toolchain, generated co
 
 ## Customize your clone
 
-Run the wizard once on a fresh clone. Without flags it asks every question; with flags it only asks what is missing.
+Run the wizard once on a fresh clone. Without flags it asks every question; with flags it only asks what is missing. Run it
+directly, as below, and not through `melos run`: Melos does not pass keyboard input to the scripts it starts.
 
 ```bash
-dart run melos run init
+dart pub get --directory tool/setup
+dart run tool/setup/bin/setup.dart
 
 # non-interactive
 dart run tool/setup/bin/setup.dart --defaults \
@@ -63,7 +66,9 @@ dart run tool/setup/bin/setup.dart --defaults \
 | `--ui-kit` | `tecta` or `material`. | `tecta` |
 | `--login-identifier` | `email` or `username`: sets the login field, keyboard, validation and request key. | `email` |
 | `--envelope` | `standard` or `raw` API response format. | `standard` |
-| `--firebase` / `--no-firebase` | Use Firebase for push notifications and Crashlytics. Off removes the `core_firebase` package, every Firebase dependency and the native Firebase hooks. | off |
+| `--firebase [now\|later\|none]` | Firebase for push notifications and Crashlytics. `now` registers your apps with `flutterfire` (asks before each flavor), `later` keeps Firebase with placeholder files so the app builds, `none` removes the `core_firebase` package, every Firebase dependency and the native hooks. `--no-firebase` is `none`, a bare `--firebase` is `now`. | `later` |
+| `--firebase-project-<flavor>` | Firebase project id of a flavor, used by `now`. | asked |
+| `--run-flutterfire` | Run `flutterfire` without asking. Without it every flavor is confirmed first. | off |
 | `--demo-mode` / `--no-demo-mode` | Demo mode in the development flavor. | on |
 | `--base-url-<flavor>` | Base URL per flavor; production must be https. | example URLs |
 | `--defaults`, `--force` | Do not ask; run on an already customized clone. | |
@@ -167,12 +172,20 @@ envelope is matched are in the [demo mode guide](docs/guides/demo-mode.md).
 
 ## Firebase
 
-Firebase lives only in `packages/core/core_firebase`. With the wizard's Firebase option off, that package, its dependency
-and its init lines (marked `firebase:` in `apps/main_app/pubspec.yaml` and `apps/main_app/lib/di/injection.dart`) are removed,
-and the app builds with no Firebase package at all. The wizard also removes the `google-services` Gradle plugin and the iOS
-build phase that copies `GoogleService-Info.plist`, so no Firebase config file is needed. With the option on, the wizard prints one
-`flutterfire configure` command per flavor and sets `FIREBASE_ENABLED=true`. `core_api` only knows a small `CrashReporter`
-interface, so features never import Firebase.
+Firebase lives only in `packages/core/core_firebase`, and the wizard offers three ways to set it up:
+
+- **later** (default): the package stays and git-ignored placeholder files (no keys) let the app build and run. When your
+  Firebase projects exist, run the `flutterfire configure` command the wizard printed for each flavor, then set
+  `FIREBASE_ENABLED` to `true` in `apps/main_app/configs/<flavor>.json` (and `CRASHLYTICS_ENABLED` for production).
+- **now**: the wizard asks for the Firebase project id of each flavor, checks that the Firebase CLI, `flutterfire` and your
+  login are in place, and runs `flutterfire configure` once per flavor after you confirm it. Registering apps changes your
+  Firebase project, so nothing runs without an explicit yes (or `--run-flutterfire`). Anything it cannot run stays on
+  the list of next steps, and the placeholders keep the project building.
+- **none**: `core_firebase`, its dependency, its init lines, the `google-services` Gradle plugin and the iOS build phase that
+  copies `GoogleService-Info.plist` are removed. The app builds with no Firebase package. This cannot be added back by the
+  wizard later, so pick `later` if you are unsure.
+
+`core_api` only knows a small `CrashReporter` interface, so features never import Firebase.
 
 ## UI kit
 

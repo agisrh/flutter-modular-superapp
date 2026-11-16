@@ -22,8 +22,12 @@ abstract class Prompter {
 class StdinPrompter implements Prompter {
   const StdinPrompter();
 
+  // On macOS a redirected input such as /dev/null still reports a terminal, so a read that hit the end of the
+  // input also marks the session as not interactive.
+  static var _inputEnded = false;
+
   @override
-  bool get interactive => stdin.hasTerminal;
+  bool get interactive => stdin.hasTerminal && !_inputEnded;
 
   @override
   String ask(String message, {String? defaultValue}) {
@@ -32,6 +36,7 @@ class StdinPrompter implements Prompter {
       stdout.write('$message$suffix');
       final line = stdin.readLineSync();
       if (line == null) {
+        _inputEnded = true;
         if (defaultValue != null) return defaultValue;
         throw InputEndedException(message);
       }

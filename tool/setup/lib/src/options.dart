@@ -1,4 +1,5 @@
 import 'answers.dart';
+import 'firebase_choice.dart';
 import 'prompter.dart';
 
 class OptionsException implements Exception {
@@ -23,10 +24,13 @@ class SetupOptions {
     this.firebase,
     this.demoMode,
     Map<String, String>? baseUrls,
+    Map<String, String>? firebaseProjects,
+    this.runFlutterfire = false,
     this.useDefaults = false,
     this.force = false,
     this.repoRoot,
-  }) : baseUrls = baseUrls ?? {};
+  })  : baseUrls = baseUrls ?? {},
+        firebaseProjects = firebaseProjects ?? {};
 
   final String? appName;
   final String? packageName;
@@ -34,9 +38,11 @@ class SetupOptions {
   final UiKit? uiKit;
   final EnvelopePreset? envelope;
   final LoginIdentifierKind? loginIdentifier;
-  final bool? firebase;
+  final FirebaseMode? firebase;
   final bool? demoMode;
   final Map<String, String> baseUrls;
+  final Map<String, String> firebaseProjects;
+  final bool runFlutterfire;
   final bool useDefaults;
   final bool force;
   final String? repoRoot;
@@ -54,7 +60,11 @@ Usage: dart run tool/setup/bin/setup.dart [options]
   --package <name>         Dart package name (lower snake_case); default derived from the app name
   --org <reverse.domain>   Organization id, for example com.acme (application id = org + package)
   --ui-kit <tecta|material>   Default: tecta
-  --firebase / --no-firebase  Use Firebase (default: no; no removes the core_firebase package)
+  --firebase [now|later|none]  Firebase: now connects your projects with flutterfire, later keeps it with
+                           placeholder files (default), none removes it. A bare --firebase means now.
+  --no-firebase            Same as --firebase none
+  --firebase-project-<flavor> <id>  Firebase project id of a flavor (with --firebase now)
+  --run-flutterfire        Run flutterfire without asking (otherwise each flavor is confirmed)
   --login-identifier <email|username>  What users type to sign in (default: email)
   --envelope <standard|raw>   API response format (default: standard)
   --demo-mode / --no-demo-mode  Demo mode in the development flavor (default: on)
@@ -74,7 +84,10 @@ Usage: dart run tool/setup/bin/setup.dart [options]
     UiKit? kit;
     EnvelopePreset? envelope;
     LoginIdentifierKind? loginIdentifier;
-    bool? firebase, demo;
+    FirebaseMode? firebase;
+    bool? demo;
+    var runFlutterfire = false;
+    final firebaseProjects = <String, String>{};
     var defaults = false, force = false;
     final urls = <String, String>{};
 
@@ -105,9 +118,15 @@ Usage: dart run tool/setup/bin/setup.dart [options]
                   .firstOrNull ??
               (throw OptionsException('--envelope must be standard or raw.'));
         case '--firebase':
-          firebase = true;
+          final next = i + 1 < args.length ? args[i + 1] : '';
+          final named =
+              FirebaseMode.values.where((m) => m.name == next).firstOrNull;
+          if (named != null) i++;
+          firebase = named ?? FirebaseMode.now;
         case '--no-firebase':
-          firebase = false;
+          firebase = FirebaseMode.none;
+        case '--run-flutterfire':
+          runFlutterfire = true;
         case '--demo-mode':
           demo = true;
         case '--no-demo-mode':
@@ -119,6 +138,13 @@ Usage: dart run tool/setup/bin/setup.dart [options]
         default:
           if (arg.startsWith('--repo-root=')) {
             root = arg.substring('--repo-root='.length);
+          } else if (arg.startsWith('--firebase-project-')) {
+            final flavor = arg.substring('--firebase-project-'.length);
+            if (!flavors.contains(flavor)) {
+              throw OptionsException(
+                  'Unknown flavor "$flavor". Valid flavors: ${flavors.join(', ')}.');
+            }
+            firebaseProjects[flavor] = value(i++, arg)!;
           } else if (arg.startsWith('--base-url-')) {
             final flavor = arg.substring('--base-url-'.length);
             if (!flavors.contains(flavor))
@@ -140,6 +166,8 @@ Usage: dart run tool/setup/bin/setup.dart [options]
       firebase: firebase,
       demoMode: demo,
       baseUrls: urls,
+      firebaseProjects: firebaseProjects,
+      runFlutterfire: runFlutterfire,
       useDefaults: defaults,
       force: force,
       repoRoot: root,
@@ -190,25 +218,27 @@ Usage: dart run tool/setup/bin/setup.dart [options]
         ),
     };
 
+    final login = loginIdentifier ??
+        (interactive ? _askLogin(prompter) : LoginIdentifierKind.email);
+    final choice = FirebaseChoice.resolve(prompter,
+        interactive: interactive, mode: firebase, projects: firebaseProjects);
+
     return SetupAnswers(
       appName: appNameValue,
       packageName: packageValue,
       orgId: orgValue,
       uiKit: kitValue,
       envelope: envelope ?? EnvelopePreset.standard,
-      loginIdentifier: loginIdentifier ??
-          (interactive ? _askLogin(prompter) : LoginIdentifierKind.email),
-      firebase: firebase ??
-          (interactive
-              ? _askYesNo(prompter,
-                  'Use Firebase (push notifications and Crashlytics)?', false)
-              : false),
+      loginIdentifier: login,
+      firebase: choice.mode,
       demoMode: demoMode ??
           (interactive
               ? _askYesNo(
                   prompter, 'Use demo mode in the development flavor?', true)
               : true),
       baseUrls: urls,
+      firebaseProjects: choice.projects,
+      runFlutterfire: runFlutterfire,
     );
   }
 

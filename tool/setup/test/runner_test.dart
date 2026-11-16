@@ -10,7 +10,7 @@ SetupAnswers answers(
         {UiKit kit = UiKit.material,
         EnvelopePreset envelope = EnvelopePreset.raw,
         LoginIdentifierKind login = LoginIdentifierKind.username,
-        bool firebase = false}) =>
+        FirebaseMode firebase = FirebaseMode.none}) =>
     SetupAnswers(
       appName: 'Acme Ops',
       packageName: 'acme_ops',
@@ -117,10 +117,10 @@ void main() {
     });
 
     test(
-        'with Firebase everything stays and the flutterfire commands are printed',
+        'with Firebase later everything stays, placeholders are written and the commands are printed',
         () {
-      final report =
-          SetupRunner(repo).run(answers(firebase: true), force: false);
+      final report = SetupRunner(repo)
+          .run(answers(firebase: FirebaseMode.later), force: false);
       expect(repo.exists('packages/core/core_firebase/pubspec.yaml'), isTrue);
       expect(repo.read(pubspec), contains('core_firebase'));
       expect(repo.read(injection), contains('FirebaseInitializer'));
@@ -135,6 +135,22 @@ void main() {
           commands.first,
           contains(
               'packages/core/core_firebase/lib/src/firebase_options_development.dart'));
+      for (final flavor in ['development', 'staging', 'production']) {
+        expect(
+            repo.exists(
+                'packages/core/core_firebase/lib/src/firebase_options_$flavor.dart'),
+            isTrue);
+        expect(
+            repo.exists(
+                'apps/main_app/android/app/src/$flavor/google-services.json'),
+            isTrue);
+        expect(
+            repo.exists(
+                'apps/main_app/ios/config/$flavor/GoogleService-Info.plist'),
+            isTrue);
+      }
+      expect(repo.read('apps/main_app/configs/development.json'),
+          contains('"FIREBASE_ENABLED": false'));
     });
   });
 
@@ -158,7 +174,7 @@ void main() {
       () {
     final pbxproj = 'apps/main_app/ios/Runner.xcodeproj/project.pbxproj';
     final before = repo.read(pbxproj);
-    SetupRunner(repo).run(answers(firebase: true), force: false);
+    SetupRunner(repo).run(answers(firebase: FirebaseMode.later), force: false);
     final config = repo.read('apps/main_app/ios/Flutter/AppConfig.xcconfig');
     expect(config, contains('APP_BUNDLE_ID = com.acme.acmeops'));
     expect(config, contains('APP_NAME = Acme Ops'));

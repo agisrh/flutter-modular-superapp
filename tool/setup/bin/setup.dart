@@ -4,12 +4,17 @@ import 'package:path/path.dart' as p;
 
 import '../lib/setup.dart';
 
-void main(List<String> args) {
+Future<void> main(List<String> args) async {
   try {
     final options = SetupOptions.parse(args);
     final repo = Repo(options.repoRoot ?? _findRepoRoot());
-    final answers = options.resolve(const StdinPrompter());
+    const prompter = StdinPrompter();
+    final answers = options.resolve(prompter);
     final report = SetupRunner(repo).run(answers, force: options.force);
+    await const FirebaseConfigurator(
+      commands: SystemCommandRunner(),
+      prompter: prompter,
+    ).run(repo, answers, report);
 
     stdout.writeln('\nDone:');
     for (final line in report.changes) {
