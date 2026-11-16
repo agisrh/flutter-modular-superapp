@@ -2,7 +2,8 @@ import 'package:equatable/equatable.dart';
 
 /// Backend-granted permission and ordering metadata for a single module code.
 class FeaturePermissionEntity extends Equatable {
-  const FeaturePermissionEntity({required this.code, required this.enabled, this.order});
+  const FeaturePermissionEntity(
+      {required this.code, required this.enabled, this.order});
 
   final String code;
   final bool enabled;

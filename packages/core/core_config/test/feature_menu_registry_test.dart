@@ -93,7 +93,9 @@ void main() {
       expect(registry.contains('orders'), isTrue);
     });
 
-    test('fromModules throws StateError on duplicate menu id mentioning both modules', () {
+    test(
+        'fromModules throws StateError on duplicate menu id mentioning both modules',
+        () {
       final moduleA = _FakeModuleA(_createEntry('orders'));
       final moduleB = _FakeModuleB(_createEntry('ORDERS'));
 
@@ -103,7 +105,11 @@ void main() {
           isA<StateError>().having(
             (e) => e.message,
             'message',
-            allOf(contains('orders'), contains('_FakeModuleA'), contains('_FakeModuleB')),
+            allOf(
+              contains('orders'),
+              contains('_FakeModuleA'),
+              contains('_FakeModuleB'),
+            ),
           ),
         ),
       );
@@ -113,7 +119,8 @@ void main() {
       final entry = _createEntry('test');
       expect(entry.access, MenuAccess.permission);
 
-      final publicEntry = _createEntry('public_test', access: MenuAccess.public);
+      final publicEntry =
+          _createEntry('public_test', access: MenuAccess.public);
       expect(publicEntry.access, MenuAccess.public);
     });
   });

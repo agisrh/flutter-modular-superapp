@@ -16,7 +16,11 @@ class MockPrompter implements Prompter {
   int _index = 0;
 
   @override
-  String prompt(String message, {String? defaultValue, bool required = false}) {
+  String prompt(
+    String message, {
+    String? defaultValue,
+    bool required = false,
+  }) {
     if (eof && _index >= answers.length) {
       promptsAsked.add(message);
       if (eofReturnsDefault) {
@@ -31,7 +35,8 @@ class MockPrompter implements Prompter {
       promptsAsked.add(message);
       if (defaultValue != null) return defaultValue;
       if (!required) return '';
-      throw StateError('No more answers provided for required prompt "$message".');
+      throw StateError(
+          'No more answers provided for required prompt "$message".');
     }
     while (_index < answers.length) {
       promptsAsked.add(message);
@@ -58,6 +63,7 @@ class MockPrompter implements Prompter {
     }
     if (defaultValue != null) return defaultValue;
     if (!required) return '';
-    throw StateError('No more answers provided for required prompt "$message".');
+    throw StateError(
+        'No more answers provided for required prompt "$message".');
   }
 }

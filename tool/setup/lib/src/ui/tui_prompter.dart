@@ -31,7 +31,8 @@ class TuiPrompter implements Prompter {
   void note(String text, {bool important = false}) {
     final lines = _wrap(text, columns - 4);
     for (var i = 0; i < lines.length; i++) {
-      final mark = important ? (i == 0 ? ansi.yellow('▲') : ' ') : ansi.gray('│');
+      final mark =
+          important ? (i == 0 ? ansi.yellow('▲') : ' ') : ansi.gray('│');
       write('$mark ${important ? lines[i] : ansi.dim(lines[i])}\n');
     }
   }
@@ -58,7 +59,9 @@ class TuiPrompter implements Prompter {
           typed += key.char;
           error = null;
         case KeyKind.backspace:
-          typed = typed.isEmpty ? '' : String.fromCharCodes(typed.runes.toList()..removeLast());
+          typed = typed.isEmpty
+              ? ''
+              : String.fromCharCodes(typed.runes.toList()..removeLast());
           error = null;
         case KeyKind.enter:
           final answer = typed.trim().isEmpty ? defaultValue : typed.trim();
@@ -81,10 +84,12 @@ class TuiPrompter implements Prompter {
   }
 
   @override
-  String choose(String question, List<PromptChoice> choices, {required String defaultValue}) {
+  String choose(String question, List<PromptChoice> choices,
+      {required String defaultValue}) {
     var index = choices.indexWhere((c) => c.value == defaultValue);
     if (index < 0) index = 0;
-    final width = choices.fold<int>(0, (m, c) => c.label.length > m ? c.label.length : m);
+    final width =
+        choices.fold<int>(0, (m, c) => c.label.length > m ? c.label.length : m);
     var drawn = 0;
     write(Ansi.hideCursor);
     try {
@@ -109,9 +114,11 @@ class TuiPrompter implements Prompter {
             index = (index + 1) % choices.length;
           case KeyKind.char:
             final number = int.tryParse(key.char);
-            if (key.char == 'k') index = (index - 1 + choices.length) % choices.length;
+            if (key.char == 'k')
+              index = (index - 1 + choices.length) % choices.length;
             if (key.char == 'j') index = (index + 1) % choices.length;
-            if (number != null && number >= 1 && number <= choices.length) index = number - 1;
+            if (number != null && number >= 1 && number <= choices.length)
+              index = number - 1;
           case KeyKind.enter:
             _fold(question, choices[index].label, drawn);
             return choices[index].value;

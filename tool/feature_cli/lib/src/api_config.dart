@@ -1,5 +1,4 @@
 import 'dart:io';
-
 import 'package:path/path.dart' as p;
 
 class FeatureApiConfig {
@@ -20,9 +19,15 @@ class FeatureApiConfig {
   final String? prefix;
 
   static List<String> readFlavors(String repoRoot) {
-    final envFile = File(
-      p.join(repoRoot, 'packages', 'core', 'core_config', 'lib', 'src', 'app_env.dart'),
-    );
+    final envFile = File(p.join(
+      repoRoot,
+      'packages',
+      'core',
+      'core_config',
+      'lib',
+      'src',
+      'app_env.dart',
+    ));
     if (!envFile.existsSync()) {
       return const ['development', 'production'];
     }
@@ -33,14 +38,16 @@ class FeatureApiConfig {
     return body
         .split(',')
         .map((e) => e.trim())
-        .where((e) => e.isNotEmpty && !e.startsWith('//') && RegExp(r'^[a-zA-Z_]\w*$').hasMatch(e))
+        .where((e) =>
+            e.isNotEmpty &&
+            !e.startsWith('//') &&
+            RegExp(r'^[a-zA-Z_]\w*$').hasMatch(e))
         .toList();
   }
 
   static String? checkHeaderWarning(String header) {
     final lower = header.toLowerCase();
-    final hasSensitive =
-        lower.contains('authorization') ||
+    final hasSensitive = lower.contains('authorization') ||
         lower.contains('token') ||
         lower.contains('secret') ||
         lower.contains('pin') ||
@@ -53,7 +60,9 @@ class FeatureApiConfig {
 
   String renderBaseUrls() {
     if (baseUrls.isEmpty) return '{}';
-    final entries = baseUrls.entries.map((e) => 'Flavor.${e.key}: \'${e.value}\'').join(', ');
+    final entries = baseUrls.entries
+        .map((e) => 'Flavor.${e.key}: \'${e.value}\'')
+        .join(', ');
     return '{$entries}';
   }
 

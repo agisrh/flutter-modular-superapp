@@ -9,7 +9,11 @@ void main() {
         'code': 'VALIDATION_ERROR',
         'message': 'Login data is incomplete.',
         'errors': [
-          {'field': 'username', 'code': 'REQUIRED', 'message': 'Username is required.'},
+          {
+            'field': 'username',
+            'code': 'REQUIRED',
+            'message': 'Username is required.',
+          },
         ],
         'meta': {'requestId': 'req-1'},
       });
@@ -30,17 +34,27 @@ void main() {
         }),
         {'accessToken': 'abc'},
       );
-      expect(ApiResponse.unwrapMap({'accessToken': 'raw'}), {'accessToken': 'raw'});
+      expect(
+        ApiResponse.unwrapMap({'accessToken': 'raw'}),
+        {'accessToken': 'raw'},
+      );
     });
 
-    test('unwrapItems and unwrapPagination extract list payload and pagination', () {
+    test('unwrapItems and unwrapPagination extract list payload and pagination',
+        () {
       const payload = {
         'success': true,
         'data': {
           'items': [
             {'code': 'orders', 'enabled': true},
           ],
-          'pagination': {'page': 2, 'size': 20, 'totalItems': 45, 'totalPages': 3, 'hasNext': true},
+          'pagination': {
+            'page': 2,
+            'size': 20,
+            'totalItems': 45,
+            'totalPages': 3,
+            'hasNext': true,
+          },
         },
       };
 
@@ -81,19 +95,25 @@ void main() {
         ),
       );
 
-      authResult.fold((failure) {
-        expect(failure, isA<AuthFailure>());
-        expect(failure.statusCode, 401);
-        expect(failure.errorCode, 'INVALID_CREDENTIALS');
-        expect(failure.message, 'Username or password is incorrect.');
-      }, (_) => fail('Expected AuthFailure'));
+      authResult.fold(
+        (failure) {
+          expect(failure, isA<AuthFailure>());
+          expect(failure.statusCode, 401);
+          expect(failure.errorCode, 'INVALID_CREDENTIALS');
+          expect(failure.message, 'Username or password is incorrect.');
+        },
+        (_) => fail('Expected AuthFailure'),
+      );
 
-      serverResult.fold((failure) {
-        expect(failure, isA<ServerFailure>());
-        expect(failure.statusCode, 500);
-        expect(failure.errorCode, 'MODULE_SERVICE_UNAVAILABLE');
-        expect(failure.message, 'Failed to load the module list.');
-      }, (_) => fail('Expected ServerFailure'));
+      serverResult.fold(
+        (failure) {
+          expect(failure, isA<ServerFailure>());
+          expect(failure.statusCode, 500);
+          expect(failure.errorCode, 'MODULE_SERVICE_UNAVAILABLE');
+          expect(failure.message, 'Failed to load the module list.');
+        },
+        (_) => fail('Expected ServerFailure'),
+      );
     });
   });
 }

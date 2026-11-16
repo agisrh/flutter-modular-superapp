@@ -12,7 +12,11 @@ abstract final class DemoMode {
   /// Prefills demo form values and answers API calls from in-app fixtures.
   ///
   /// Expects dependencies required by active [DemoModule]s and [CoreApiService] to be registered in [getIt].
-  static void install(GetIt getIt, {List<DemoModule>? modules, DemoEnvelope? envelope}) {
+  static void install(
+    GetIt getIt, {
+    List<DemoModule>? modules,
+    DemoEnvelope? envelope,
+  }) {
     if (envelope != null) {
       DemoEnvelope.use(envelope);
     } else {

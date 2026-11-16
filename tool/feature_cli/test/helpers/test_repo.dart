@@ -1,5 +1,4 @@
 import 'dart:io';
-
 import 'package:feature_cli/feature_cli.dart';
 import 'package:path/path.dart' as p;
 
@@ -24,11 +23,12 @@ class TestRepo {
   FeatureScaffolder createScaffolder({
     Prompter? prompter,
     Set<String>? Function(String repoRoot)? iconLookup,
-  }) => FeatureScaffolder(
-    repoRoot: path,
-    prompter: prompter ?? defaultPrompter,
-    iconLookup: iconLookup,
-  );
+  }) =>
+      FeatureScaffolder(
+        repoRoot: path,
+        prompter: prompter ?? defaultPrompter,
+        iconLookup: iconLookup,
+      );
 
   void dispose() {
     if (rootDir.existsSync()) {
@@ -40,13 +40,13 @@ class TestRepo {
     final candidate1 = Directory(p.join(Directory.current.path, 'templates'));
     if (candidate1.existsSync()) return candidate1;
     final candidate2 = Directory(
-      p.join(Directory.current.path, 'tool', 'feature_cli', 'templates'),
-    );
+        p.join(Directory.current.path, 'tool', 'feature_cli', 'templates'));
     if (candidate2.existsSync()) return candidate2;
 
     var dir = Directory(p.dirname(Platform.script.toFilePath()));
     while (dir.path != dir.parent.path) {
-      final cand = Directory(p.join(dir.path, 'tool', 'feature_cli', 'templates'));
+      final cand =
+          Directory(p.join(dir.path, 'tool', 'feature_cli', 'templates'));
       if (cand.existsSync()) return cand;
       final candLocal = Directory(p.join(dir.path, 'templates'));
       if (candLocal.existsSync() && dir.path.endsWith('feature_cli')) {
@@ -54,12 +54,14 @@ class TestRepo {
       }
       dir = dir.parent;
     }
-    throw StateError('Could not find templates directory from ${Directory.current.path}');
+    throw StateError(
+        'Could not find templates directory from ${Directory.current.path}');
   }
 
   void _copyTemplates() {
     final sourceDir = _findRealTemplatesDir();
-    final targetDir = Directory(p.join(rootDir.path, 'tool', 'feature_cli', 'templates'));
+    final targetDir =
+        Directory(p.join(rootDir.path, 'tool', 'feature_cli', 'templates'));
     for (final entity in sourceDir.listSync(recursive: true)) {
       if (entity is File) {
         final rel = p.relative(entity.path, from: sourceDir.path);
@@ -81,7 +83,8 @@ packages:
 ''');
 
     // 2. apps/main_app/lib/app_modules.dart
-    _writeFile('apps/main_app/lib/app_modules.dart', '''import 'package:auth/auth.dart';
+    _writeFile('apps/main_app/lib/app_modules.dart',
+        '''import 'package:auth/auth.dart';
 import 'package:core_config/core_config.dart';
 import 'package:home/home.dart';
 // feature-registry:imports begin
@@ -111,9 +114,8 @@ dependencies:
 ''');
 
     // 4. packages/dev/demo_mode/lib/src/demo_modules.dart
-    _writeFile(
-      'packages/dev/demo_mode/lib/src/demo_modules.dart',
-      '''import 'package:demo_mode/src/core/demo_module.dart';
+    _writeFile('packages/dev/demo_mode/lib/src/demo_modules.dart',
+        '''import 'package:demo_mode/src/core/demo_module.dart';
 // feature-registry:demo-imports begin
 import 'package:demo_mode/src/modules/auth/auth_demo_module.dart';
 // feature-registry:demo-imports end
@@ -123,8 +125,7 @@ final List<DemoModule> demoModules = <DemoModule>[
   AuthDemoModule(),
   // feature-registry:demo-modules end
 ];
-''',
-    );
+''');
 
     // 5. packages/dev/demo_mode/pubspec.yaml
     _writeFile('packages/dev/demo_mode/pubspec.yaml', '''name: demo_mode
@@ -144,7 +145,8 @@ dependencies:
 ''');
 
     // 7. packages/core/core_config/lib/src/app_env.dart
-    _writeFile('packages/core/core_config/lib/src/app_env.dart', '''enum Flavor {
+    _writeFile(
+        'packages/core/core_config/lib/src/app_env.dart', '''enum Flavor {
   development,
   production,
 }
@@ -183,7 +185,8 @@ dependencies:
     final map = <String, List<int>>{};
     for (final entity in rootDir.listSync(recursive: true)) {
       if (entity is File) {
-        final rel = p.relative(entity.path, from: rootDir.path).replaceAll('\\', '/');
+        final rel =
+            p.relative(entity.path, from: rootDir.path).replaceAll('\\', '/');
         map[rel] = entity.readAsBytesSync();
       }
     }

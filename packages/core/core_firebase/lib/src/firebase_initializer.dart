@@ -1,5 +1,4 @@
 import 'dart:developer' as dev;
-
 import 'package:core_api/core_api.dart';
 import 'package:core_config/core_config.dart';
 import 'package:core_storage/core_storage.dart';
@@ -31,7 +30,8 @@ class FirebaseInitializer {
   /// 3. Push notification permission and token retrieval.
   Future<void> init() async {
     if (!AppEnv.features.isFirebaseEnabled) {
-      dev.log("Firebase is disabled via configuration", name: "FirebaseInitializer");
+      dev.log("Firebase is disabled via configuration",
+          name: "FirebaseInitializer");
       return;
     }
 
@@ -63,7 +63,8 @@ class FirebaseInitializer {
       await _notificationService.requestPermissions();
       await _notificationService.getToken();
     } catch (e) {
-      dev.log("Failed to initialize Firebase: $e", name: "FirebaseInitializer", error: e);
+      dev.log("Failed to initialize Firebase: $e",
+          name: "FirebaseInitializer", error: e);
     }
   }
 
@@ -86,7 +87,8 @@ class FirebaseInitializer {
         return true;
       };
     } else {
-      dev.log("Firebase Crashlytics is disabled via configuration", name: "FirebaseInitializer");
+      dev.log("Firebase Crashlytics is disabled via configuration",
+          name: "FirebaseInitializer");
       FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(false);
     }
   }

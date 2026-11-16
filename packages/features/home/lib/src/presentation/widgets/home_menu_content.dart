@@ -17,7 +17,8 @@ class HomeMenuContent extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<HomeMenuBloc, HomeMenuState>(
       builder: (context, state) {
-        if (state.status == HomeMenuStatus.initial || state.status == HomeMenuStatus.loading) {
+        if (state.status == HomeMenuStatus.initial ||
+            state.status == HomeMenuStatus.loading) {
           return const Padding(
             padding: EdgeInsets.symmetric(vertical: 24),
             child: Center(child: CircularProgressIndicator()),
@@ -56,7 +57,8 @@ class HomeMenuContent extends StatelessWidget {
       title: title,
       description: description,
       actionLabel: context.l10n.homeRetryButton,
-      onAction: () => context.read<HomeMenuBloc>().add(const HomeMenuRequested()),
+      onAction: () =>
+          context.read<HomeMenuBloc>().add(const HomeMenuRequested()),
     );
   }
 

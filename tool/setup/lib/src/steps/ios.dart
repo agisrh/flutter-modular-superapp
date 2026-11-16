@@ -31,6 +31,7 @@ APP_NAME = ${a.appName}
         'iOS: bundle id ${a.iosBaseId} (.dev and .stg for the other flavors) and the display name, in Flutter/AppConfig.xcconfig.');
     report.warnings.add(
         'iOS: set your Apple development team in Xcode (Signing & Capabilities); the template leaves it empty.');
-    report.warnings.add('iOS: open the project in Xcode once and check the three schemes.');
+    report.warnings.add(
+        'iOS: open the project in Xcode once and check the three schemes.');
   }
 }

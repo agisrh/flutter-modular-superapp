@@ -35,25 +35,31 @@ c/d.md 310
     });
 
     test('accepts an allowlisted file at or below its recorded size', () {
-      final report = evaluate({'a.dart': 400}, [const AllowlistEntry('a.dart', 400)]);
+      final report =
+          evaluate({'a.dart': 400}, [const AllowlistEntry('a.dart', 400)]);
       expect(report.ok, isTrue);
     });
 
     test('fails when an allowlisted file grows', () {
-      final report = evaluate({'a.dart': 401}, [const AllowlistEntry('a.dart', 400)]);
+      final report =
+          evaluate({'a.dart': 401}, [const AllowlistEntry('a.dart', 400)]);
       expect(report.grown, {'a.dart': 401});
     });
 
     test('flags stale entries once the file fits or disappears', () {
       final report = evaluate(
         {'a.dart': 120},
-        [const AllowlistEntry('a.dart', 400), const AllowlistEntry('gone.dart', 500)],
+        [
+          const AllowlistEntry('a.dart', 400),
+          const AllowlistEntry('gone.dart', 500)
+        ],
       );
       expect(report.stale, ['a.dart', 'gone.dart']);
     });
 
     test('honours a custom limit', () {
-      expect(evaluate({'a.dart': 251}, const [], limit: 250).tooLong, {'a.dart': 251});
+      expect(evaluate({'a.dart': 251}, const [], limit: 250).tooLong,
+          {'a.dart': 251});
     });
   });
 
@@ -72,14 +78,13 @@ c/d.md 310
       write('lib/a.dart', 5);
       write('templates/b.dart.tmpl', 7);
       write('docs/guides/c.md', 9);
-      expect(measure(root.path), {
-        'lib/a.dart': 5,
-        'templates/b.dart.tmpl': 7,
-        'docs/guides/c.md': 9,
-      });
+      expect(measure(root.path),
+          {'lib/a.dart': 5, 'templates/b.dart.tmpl': 7, 'docs/guides/c.md': 9});
     });
 
-    test('skips generated files, build output, platform folders and working notes', () {
+    test(
+        'skips generated files, build output, platform folders and working notes',
+        () {
       write('lib/a.g.dart', 900);
       write('lib/di/injection.config.dart', 900);
       write('lib/l10n/app_localizations_en.dart', 900);

@@ -58,18 +58,22 @@ void main() {
 
   test('material kit removes the tecta kit and its dependency', () {
     SetupRunner(repo).run(answers(), force: false);
-    expect(repo.read('packages/core/core_ui/pubspec.yaml'), isNot(contains('tecta_ui')));
-    expect(repo.read('packages/core/core_ui/lib/src/kit/kit.dart'), contains('material'));
+    expect(repo.read('packages/core/core_ui/pubspec.yaml'),
+        isNot(contains('tecta_ui')));
+    expect(repo.read('packages/core/core_ui/lib/src/kit/kit.dart'),
+        contains('material'));
   });
 
   test('tecta kit keeps the dependency', () {
     SetupRunner(repo).run(answers(kit: UiKit.tecta), force: false);
-    expect(repo.read('packages/core/core_ui/pubspec.yaml'), contains('tecta_ui'));
+    expect(
+        repo.read('packages/core/core_ui/pubspec.yaml'), contains('tecta_ui'));
   });
 
   test('raw envelope switches the registration', () {
     SetupRunner(repo).run(answers(), force: false);
-    expect(repo.read('apps/main_app/lib/di/injection.dart'), contains('RawEnvelope'));
+    expect(repo.read('apps/main_app/lib/di/injection.dart'),
+        contains('RawEnvelope'));
   });
 
   test('writes one config per flavor with the right keys', () {
@@ -86,7 +90,9 @@ void main() {
     const pubspec = 'apps/main_app/pubspec.yaml';
     const injection = 'apps/main_app/lib/di/injection.dart';
 
-    test('without Firebase the core_firebase package and its wiring are removed', () {
+    test(
+        'without Firebase the core_firebase package and its wiring are removed',
+        () {
       final report = SetupRunner(repo).run(answers(), force: false);
       expect(repo.exists('packages/core/core_firebase'), isFalse);
       expect(repo.read(pubspec), isNot(contains('core_firebase')));
@@ -103,7 +109,8 @@ void main() {
       ]) {
         expect(repo.read(gradle), isNot(contains('google-services')));
       }
-      final pbxproj = repo.read('apps/main_app/ios/Runner.xcodeproj/project.pbxproj');
+      final pbxproj =
+          repo.read('apps/main_app/ios/Runner.xcodeproj/project.pbxproj');
       expect(pbxproj, isNot(contains('GoogleService-Info.plist')));
       expect('{'.allMatches(pbxproj).length, '}'.allMatches(pbxproj).length);
       expect('('.allMatches(pbxproj).length, ')'.allMatches(pbxproj).length);
@@ -112,22 +119,35 @@ void main() {
     test(
         'with Firebase later everything stays, placeholders are written and the commands are printed',
         () {
-      final report = SetupRunner(repo).run(answers(firebase: FirebaseMode.later), force: false);
+      final report = SetupRunner(repo)
+          .run(answers(firebase: FirebaseMode.later), force: false);
       expect(repo.exists('packages/core/core_firebase/pubspec.yaml'), isTrue);
       expect(repo.read(pubspec), contains('core_firebase'));
       expect(repo.read(injection), contains('FirebaseInitializer'));
-      expect(repo.read('apps/main_app/android/app/build.gradle.kts'), contains('google-services'));
+      expect(repo.read('apps/main_app/android/app/build.gradle.kts'),
+          contains('google-services'));
       expect(repo.read('apps/main_app/ios/Runner.xcodeproj/project.pbxproj'),
           contains('GoogleService-Info.plist'));
-      final commands = report.nextSteps.where((s) => s.contains('flutterfire configure'));
+      final commands =
+          report.nextSteps.where((s) => s.contains('flutterfire configure'));
       expect(commands, hasLength(3));
-      expect(commands.first,
-          contains('packages/core/core_firebase/lib/src/firebase_options_development.dart'));
+      expect(
+          commands.first,
+          contains(
+              'packages/core/core_firebase/lib/src/firebase_options_development.dart'));
       for (final flavor in ['development', 'staging', 'production']) {
-        expect(repo.exists('packages/core/core_firebase/lib/src/firebase_options_$flavor.dart'),
+        expect(
+            repo.exists(
+                'packages/core/core_firebase/lib/src/firebase_options_$flavor.dart'),
             isTrue);
-        expect(repo.exists('apps/main_app/android/app/src/$flavor/google-services.json'), isTrue);
-        expect(repo.exists('apps/main_app/ios/config/$flavor/GoogleService-Info.plist'), isTrue);
+        expect(
+            repo.exists(
+                'apps/main_app/android/app/src/$flavor/google-services.json'),
+            isTrue);
+        expect(
+            repo.exists(
+                'apps/main_app/ios/config/$flavor/GoogleService-Info.plist'),
+            isTrue);
       }
       expect(repo.read('apps/main_app/configs/development.json'),
           contains('"FIREBASE_ENABLED": false'));
@@ -135,19 +155,23 @@ void main() {
   });
 
   test('login identifier rewrites the AuthConfig default', () {
-    SetupRunner(repo).run(answers(login: LoginIdentifierKind.username), force: false);
+    SetupRunner(repo)
+        .run(answers(login: LoginIdentifierKind.username), force: false);
     expect(repo.read('packages/features/auth/lib/src/config/auth_config.dart'),
         contains('identifier = LoginIdentifier.username;'));
   });
 
   test('email is the template default and stays unchanged', () {
-    final report = SetupRunner(repo).run(answers(login: LoginIdentifierKind.email), force: false);
+    final report = SetupRunner(repo)
+        .run(answers(login: LoginIdentifierKind.email), force: false);
     expect(repo.read('packages/features/auth/lib/src/config/auth_config.dart'),
         contains('identifier = LoginIdentifier.email;'));
-    expect(report.changes.any((c) => c.contains('Login identifier: email')), isTrue);
+    expect(report.changes.any((c) => c.contains('Login identifier: email')),
+        isTrue);
   });
 
-  test('iOS identity goes to AppConfig.xcconfig and the project is untouched', () {
+  test('iOS identity goes to AppConfig.xcconfig and the project is untouched',
+      () {
     final pbxproj = 'apps/main_app/ios/Runner.xcodeproj/project.pbxproj';
     final before = repo.read(pbxproj);
     SetupRunner(repo).run(answers(firebase: FirebaseMode.later), force: false);
@@ -165,7 +189,8 @@ void main() {
   });
 
   test('files outside the project are not touched', () {
-    final marker = File(p.join(dir.path, 'docs', 'keep.md'))..createSync(recursive: true);
+    final marker = File(p.join(dir.path, 'docs', 'keep.md'))
+      ..createSync(recursive: true);
     marker.writeAsStringSync('Super App stays in docs notes');
     SetupRunner(repo).run(answers(), force: false);
     expect(marker.readAsStringSync(), isNotEmpty);

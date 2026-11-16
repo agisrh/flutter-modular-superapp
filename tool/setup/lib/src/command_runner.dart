@@ -10,7 +10,8 @@ abstract class CommandRunner {
   Future<String?> output(String command, List<String> args);
 
   /// Runs the command with its output shown to the user and returns the exit code.
-  Future<int> run(String command, List<String> args, {String? workingDirectory});
+  Future<int> run(String command, List<String> args,
+      {String? workingDirectory});
 }
 
 class SystemCommandRunner implements CommandRunner {
@@ -33,9 +34,11 @@ class SystemCommandRunner implements CommandRunner {
   }
 
   @override
-  Future<int> run(String command, List<String> args, {String? workingDirectory}) async {
+  Future<int> run(String command, List<String> args,
+      {String? workingDirectory}) async {
     final process = await Process.start(command, args,
-        workingDirectory: workingDirectory, mode: ProcessStartMode.inheritStdio);
+        workingDirectory: workingDirectory,
+        mode: ProcessStartMode.inheritStdio);
     return process.exitCode;
   }
 }

@@ -62,7 +62,8 @@ import 'auth_localizations_id.dart';
 /// be consistent with the languages listed in the AuthLocalizations.supportedLocales
 /// property.
 abstract class AuthLocalizations {
-  AuthLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AuthLocalizations(String locale)
+      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -70,7 +71,8 @@ abstract class AuthLocalizations {
     return Localizations.of<AuthLocalizations>(context, AuthLocalizations);
   }
 
-  static const LocalizationsDelegate<AuthLocalizations> delegate = _AuthLocalizationsDelegate();
+  static const LocalizationsDelegate<AuthLocalizations> delegate =
+      _AuthLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -84,14 +86,17 @@ abstract class AuthLocalizations {
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
-        delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-      ];
+    delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+  ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[Locale('en'), Locale('id')];
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('id')
+  ];
 
   /// No description provided for @loginTitle.
   ///
@@ -172,16 +177,19 @@ abstract class AuthLocalizations {
   String placeholderDescription(String title);
 }
 
-class _AuthLocalizationsDelegate extends LocalizationsDelegate<AuthLocalizations> {
+class _AuthLocalizationsDelegate
+    extends LocalizationsDelegate<AuthLocalizations> {
   const _AuthLocalizationsDelegate();
 
   @override
   Future<AuthLocalizations> load(Locale locale) {
-    return SynchronousFuture<AuthLocalizations>(lookupAuthLocalizations(locale));
+    return SynchronousFuture<AuthLocalizations>(
+        lookupAuthLocalizations(locale));
   }
 
   @override
-  bool isSupported(Locale locale) => <String>['en', 'id'].contains(locale.languageCode);
+  bool isSupported(Locale locale) =>
+      <String>['en', 'id'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AuthLocalizationsDelegate old) => false;
@@ -197,9 +205,8 @@ AuthLocalizations lookupAuthLocalizations(Locale locale) {
   }
 
   throw FlutterError(
-    'AuthLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
-    'an issue with the localizations generation tool. Please file an issue '
-    'on GitHub with a reproducible sample app and the gen-l10n configuration '
-    'that was used.',
-  );
+      'AuthLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+      'an issue with the localizations generation tool. Please file an issue '
+      'on GitHub with a reproducible sample app and the gen-l10n configuration '
+      'that was used.');
 }

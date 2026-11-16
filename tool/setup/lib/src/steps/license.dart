@@ -34,8 +34,8 @@ class LicenseStep implements SetupStep {
         report.changes.add('License: MIT, copyright $y ${a.licenseHolder}.');
       case LicenseKind.none:
         repo.delete(licensePath);
-        report.changes
-            .add('License: removed the template license. Add one before you share the code.');
+        report.changes.add(
+            'License: removed the template license. Add one before you share the code.');
       case LicenseKind.keep:
         return;
     }
@@ -53,8 +53,8 @@ class LicenseStep implements SetupStep {
         'See [CHANGELOG.md](CHANGELOG.md) for release notes. Released under the [MIT License](LICENSE).',
       _ => 'See [CHANGELOG.md](CHANGELOG.md) for release notes.',
     };
-    final section =
-        RegExp(r'## Changelog and license\n\n[^\n]*\n').stringMatch(repo.read(readmePath));
+    final section = RegExp(r'## Changelog and license\n\n[^\n]*\n')
+        .stringMatch(repo.read(readmePath));
     if (section == null) return;
     repo.replace(readmePath, [
       (section, '## Changelog and license\n\n$sentence\n'),

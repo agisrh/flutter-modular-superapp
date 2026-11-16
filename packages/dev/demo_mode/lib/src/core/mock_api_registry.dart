@@ -80,11 +80,17 @@ class MockApiResponse {
 }
 
 /// Handler producing a [MockApiResponse], or `null` to fall through to network.
-typedef MockApiHandler = FutureOr<MockApiResponse?> Function(MockApiRequest request);
+typedef MockApiHandler = FutureOr<MockApiResponse?> Function(
+  MockApiRequest request,
+);
 
 /// Declarative mock route definition registered into [MockApiRegistry].
 class MockApiRoute {
-  const MockApiRoute({required this.method, required this.path, required this.handler});
+  const MockApiRoute({
+    required this.method,
+    required this.path,
+    required this.handler,
+  });
 
   final String method;
   final String path;

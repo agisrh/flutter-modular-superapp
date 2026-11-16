@@ -9,7 +9,10 @@ abstract class AuthRemoteDataSource {
   /// Authenticates a user with [identifier] and [password].
   ///
   /// Returns a [UserModel] if successful, throws an exception otherwise.
-  Future<UserModel> login({required String identifier, required String password});
+  Future<UserModel> login({
+    required String identifier,
+    required String password,
+  });
 }
 
 @LazySingleton(as: AuthRemoteDataSource)
@@ -20,7 +23,10 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   AuthRemoteDataSourceImpl(this._apiService, this._config);
 
   @override
-  Future<UserModel> login({required String identifier, required String password}) async {
+  Future<UserModel> login({
+    required String identifier,
+    required String password,
+  }) async {
     final response = await _apiService.call(
       'api/v1/auth/login',
       method: MethodRequest.POST,
@@ -28,7 +34,10 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       logRequestHeader: false,
       logRequestBody: false,
       logResponseBody: true,
-      request: {_config.identifier.requestKey: identifier, "password": password},
+      request: {
+        _config.identifier.requestKey: identifier,
+        "password": password,
+      },
     );
 
     final payload = ApiEnvelopes.current.data(response.data);

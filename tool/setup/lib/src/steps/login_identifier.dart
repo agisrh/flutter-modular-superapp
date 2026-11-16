@@ -6,7 +6,8 @@ import 'step.dart';
 class LoginIdentifierStep implements SetupStep {
   const LoginIdentifierStep();
 
-  static const config = 'packages/features/auth/lib/src/config/auth_config.dart';
+  static const config =
+      'packages/features/auth/lib/src/config/auth_config.dart';
 
   @override
   String get name => 'Login identifier';
@@ -16,11 +17,15 @@ class LoginIdentifierStep implements SetupStep {
     final wanted = 'LoginIdentifier.${a.loginIdentifier.name}';
     final text = repo.read(config);
     if (text.contains('identifier = $wanted;')) {
-      report.changes.add('Login identifier: ${a.loginIdentifier.name}, unchanged.');
+      report.changes
+          .add('Login identifier: ${a.loginIdentifier.name}, unchanged.');
       return;
     }
-    final current = RegExp(r'identifier = LoginIdentifier\.\w+;').firstMatch(text)?.group(0);
-    if (current == null || !repo.replace(config, [(current, 'identifier = $wanted;')])) {
+    final current = RegExp(r'identifier = LoginIdentifier\.\w+;')
+        .firstMatch(text)
+        ?.group(0);
+    if (current == null ||
+        !repo.replace(config, [(current, 'identifier = $wanted;')])) {
       report.warnings.add(
           'Login identifier: could not find the default in auth_config.dart; set AuthConfig.identifier by hand.');
       return;

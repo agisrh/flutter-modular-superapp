@@ -87,7 +87,9 @@ void main() {
       );
 
       String? capturedBaseUrl;
-      serviceClient.dio.httpClientAdapter = FakeHttpClientAdapter((options) async {
+      serviceClient.dio.httpClientAdapter = FakeHttpClientAdapter((
+        options,
+      ) async {
         capturedBaseUrl = options.baseUrl;
         return ResponseBody.fromString(
           jsonEncode({'success': true, 'data': 'ok'}),
@@ -104,100 +106,67 @@ void main() {
       expect(capturedBaseUrl, 'https://reports.example.test/');
       expect(serviceClient.baseUrl, 'https://reports.example.test/');
     });
-    test('session auth applies custom header and refresh targets auth host', () async {
-      storage.accessToken = 'reports-old-token';
-      storage.refreshToken = 'auth-refresh-token';
-
-      final authSpec = const ApiAuthSpec.session(headerName: 'X-Reports-Token', prefix: 'Bearer');
-      final apiAuth = apiAuthFromSpec(authSpec, storage);
-
-      final serviceClient = CoreApiService.forService(
-        baseUrl: 'https://reports.example.test/',
-        auth: apiAuth,
-        storage: storage,
-        refreshBaseUrl: 'https://auth-api.example.test/',
-      );
-
-      String? capturedInitialHeader;
-      String? capturedRetryHeader;
-      String? refreshHostCalled;
-
-      // Mock the refresh client on the auth interceptor.
-      serviceClient.authInterceptor?.refreshDio.httpClientAdapter = FakeHttpClientAdapter((
-        options,
-      ) async {
-        if (options.path.contains('refresh')) {
-          refreshHostCalled = options.baseUrl;
-          return ResponseBody.fromString(
-            jsonEncode({
-              'success': true,
-              'data': {'accessToken': 'reports-new-token', 'refreshToken': 'auth-new-refresh'},
-            }),
-            200,
-            headers: {
-              Headers.contentTypeHeader: [Headers.jsonContentType],
-            },
-          );
-        } else {
-          // Retry request executed through _refreshDio.fetch(retryOptions)
-          capturedRetryHeader = options.headers['X-Reports-Token'] as String?;
-          return ResponseBody.fromString(
-            jsonEncode({'success': true, 'data': 'reports-data'}),
-            200,
-            headers: {
-              Headers.contentTypeHeader: [Headers.jsonContentType],
-            },
-          );
-        }
-      });
-
-      // Mock service client adapter: 401 on initial call.
-      var callCount = 0;
-      serviceClient.dio.httpClientAdapter = FakeHttpClientAdapter((options) async {
-        callCount++;
-        capturedInitialHeader = options.headers['X-Reports-Token'] as String?;
-        return ResponseBody.fromString(
-          jsonEncode({'message': 'Unauthorized'}),
-          401,
-          headers: {
-            Headers.contentTypeHeader: [Headers.jsonContentType],
-          },
-        );
-      });
-
-      final response = await serviceClient.call('api/v1/vehicles');
-
-      expect(response.statusCode, 200);
-      expect(callCount, 1);
-      expect(capturedInitialHeader, 'Bearer reports-old-token');
-      expect(refreshHostCalled, 'https://auth-api.example.test/');
-      expect(capturedRetryHeader, 'Bearer reports-new-token');
-      expect(storage.accessToken, 'reports-new-token');
-      expect(storage.refreshToken, 'auth-new-refresh');
-    });
     test(
-      'staticToken applies static token, never calls refresh and never modifies storage',
+      'session auth applies custom header and refresh targets auth host',
       () async {
-        storage.accessToken = 'session-token-should-not-change';
-        storage.refreshToken = 'session-refresh-should-not-change';
+        storage.accessToken = 'reports-old-token';
+        storage.refreshToken = 'auth-refresh-token';
 
-        final authSpec = const ApiAuthSpec.staticToken(
-          token: 'fixed-secret-key-123',
-          headerName: 'X-Api-Key',
+        final authSpec = const ApiAuthSpec.session(
+          headerName: 'X-Reports-Token',
+          prefix: 'Bearer',
         );
         final apiAuth = apiAuthFromSpec(authSpec, storage);
 
         final serviceClient = CoreApiService.forService(
-          baseUrl: 'https://external.example.test/',
+          baseUrl: 'https://reports.example.test/',
           auth: apiAuth,
           storage: storage,
+          refreshBaseUrl: 'https://auth-api.example.test/',
         );
 
-        String? capturedHeader;
+        String? capturedInitialHeader;
+        String? capturedRetryHeader;
+        String? refreshHostCalled;
+
+        // Mock the refresh client on the auth interceptor.
+        serviceClient.authInterceptor?.refreshDio.httpClientAdapter =
+            FakeHttpClientAdapter((options) async {
+          if (options.path.contains('refresh')) {
+            refreshHostCalled = options.baseUrl;
+            return ResponseBody.fromString(
+              jsonEncode({
+                'success': true,
+                'data': {
+                  'accessToken': 'reports-new-token',
+                  'refreshToken': 'auth-new-refresh',
+                },
+              }),
+              200,
+              headers: {
+                Headers.contentTypeHeader: [Headers.jsonContentType],
+              },
+            );
+          } else {
+            // Retry request executed through _refreshDio.fetch(retryOptions)
+            capturedRetryHeader = options.headers['X-Reports-Token'] as String?;
+            return ResponseBody.fromString(
+              jsonEncode({'success': true, 'data': 'reports-data'}),
+              200,
+              headers: {
+                Headers.contentTypeHeader: [Headers.jsonContentType],
+              },
+            );
+          }
+        });
+
+        // Mock service client adapter: 401 on initial call.
         var callCount = 0;
-        serviceClient.dio.httpClientAdapter = FakeHttpClientAdapter((options) async {
+        serviceClient.dio.httpClientAdapter = FakeHttpClientAdapter((
+          options,
+        ) async {
           callCount++;
-          capturedHeader = options.headers['X-Api-Key'] as String?;
+          capturedInitialHeader = options.headers['X-Reports-Token'] as String?;
           return ResponseBody.fromString(
             jsonEncode({'message': 'Unauthorized'}),
             401,
@@ -207,19 +176,69 @@ void main() {
           );
         });
 
-        await expectLater(
-          () => serviceClient.call('api/v1/external-data'),
-          throwsA(isA<ServerResponseException>().having((e) => e.statusCode, 'statusCode', 401)),
-        );
+        final response = await serviceClient.call('api/v1/vehicles');
 
+        expect(response.statusCode, 200);
         expect(callCount, 1);
-        expect(capturedHeader, 'fixed-secret-key-123');
-        // Storage must not be modified or logged out on static token failure.
-        expect(storage.loggedOut, isFalse);
-        expect(storage.accessToken, 'session-token-should-not-change');
-        expect(storage.refreshToken, 'session-refresh-should-not-change');
+        expect(capturedInitialHeader, 'Bearer reports-old-token');
+        expect(refreshHostCalled, 'https://auth-api.example.test/');
+        expect(capturedRetryHeader, 'Bearer reports-new-token');
+        expect(storage.accessToken, 'reports-new-token');
+        expect(storage.refreshToken, 'auth-new-refresh');
       },
     );
+    test(
+        'staticToken applies static token, never calls refresh and never modifies storage',
+        () async {
+      storage.accessToken = 'session-token-should-not-change';
+      storage.refreshToken = 'session-refresh-should-not-change';
+
+      final authSpec = const ApiAuthSpec.staticToken(
+        token: 'fixed-secret-key-123',
+        headerName: 'X-Api-Key',
+      );
+      final apiAuth = apiAuthFromSpec(authSpec, storage);
+
+      final serviceClient = CoreApiService.forService(
+        baseUrl: 'https://external.example.test/',
+        auth: apiAuth,
+        storage: storage,
+      );
+
+      String? capturedHeader;
+      var callCount = 0;
+      serviceClient.dio.httpClientAdapter = FakeHttpClientAdapter((
+        options,
+      ) async {
+        callCount++;
+        capturedHeader = options.headers['X-Api-Key'] as String?;
+        return ResponseBody.fromString(
+          jsonEncode({'message': 'Unauthorized'}),
+          401,
+          headers: {
+            Headers.contentTypeHeader: [Headers.jsonContentType],
+          },
+        );
+      });
+
+      await expectLater(
+        () => serviceClient.call('api/v1/external-data'),
+        throwsA(
+          isA<ServerResponseException>().having(
+            (e) => e.statusCode,
+            'statusCode',
+            401,
+          ),
+        ),
+      );
+
+      expect(callCount, 1);
+      expect(capturedHeader, 'fixed-secret-key-123');
+      // Storage must not be modified or logged out on static token failure.
+      expect(storage.loggedOut, isFalse);
+      expect(storage.accessToken, 'session-token-should-not-change');
+      expect(storage.refreshToken, 'session-refresh-should-not-change');
+    });
     test('none auth attaches no auth headers and never sends tokens', () async {
       storage.accessToken = 'user-session-token';
       storage.refreshToken = 'user-refresh-token';
@@ -235,7 +254,9 @@ void main() {
       );
 
       Map<String, dynamic>? capturedHeaders;
-      serviceClient.dio.httpClientAdapter = FakeHttpClientAdapter((options) async {
+      serviceClient.dio.httpClientAdapter = FakeHttpClientAdapter((
+        options,
+      ) async {
         capturedHeaders = Map<String, dynamic>.from(options.headers);
         return ResponseBody.fromString(
           jsonEncode({'success': true, 'data': 'public-info'}),

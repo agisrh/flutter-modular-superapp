@@ -29,25 +29,27 @@ void main() {
   });
 
   test('rejects unknown options and flavors', () {
-    expect(() => SetupOptions.parse(['--nope']), throwsA(isA<OptionsException>()));
+    expect(
+        () => SetupOptions.parse(['--nope']), throwsA(isA<OptionsException>()));
     expect(() => SetupOptions.parse(['--base-url-qa', 'https://x.test']),
         throwsA(isA<OptionsException>()));
     expect(() => SetupOptions.parse(['--login-identifier', 'phone']),
         throwsA(isA<OptionsException>()));
-    expect(() => SetupOptions.parse(['--ui-kit', 'cupertino']), throwsA(isA<OptionsException>()));
+    expect(() => SetupOptions.parse(['--ui-kit', 'cupertino']),
+        throwsA(isA<OptionsException>()));
   });
 
   test('--defaults without an app name names the missing flag', () {
     final o = SetupOptions.parse(['--defaults']);
     expect(
         () => o.resolve(ScriptedPrompter([])),
-        throwsA(
-            isA<OptionsException>().having((e) => e.message, 'message', contains('--app-name'))));
+        throwsA(isA<OptionsException>()
+            .having((e) => e.message, 'message', contains('--app-name'))));
   });
 
   test('--defaults fills everything else', () {
-    final a =
-        SetupOptions.parse(['--defaults', '--app-name', 'Acme Ops']).resolve(ScriptedPrompter([]));
+    final a = SetupOptions.parse(['--defaults', '--app-name', 'Acme Ops'])
+        .resolve(ScriptedPrompter([]));
     expect(a.packageName, 'acme_ops');
     expect(a.orgId, 'com.example');
     expect(a.applicationId, 'com.example.acmeops');
@@ -61,7 +63,8 @@ void main() {
     final prompter = KeyedPrompter();
     SetupOptions.parse(['--app-name', 'Acme Ops']).resolve(prompter);
     expect(prompter.asked.any((q) => q.contains('App name')), isFalse);
-    expect(prompter.asked.any((q) => q.contains('Base URL for production')), isTrue);
+    expect(prompter.asked.any((q) => q.contains('Base URL for production')),
+        isTrue);
   });
 
   test('every question comes with a short explanation', () {
@@ -87,9 +90,12 @@ void main() {
   group('Firebase flags', () {
     test('a bare --firebase means now, and a mode can be named', () {
       expect(SetupOptions.parse(['--firebase']).firebase, FirebaseMode.now);
-      expect(SetupOptions.parse(['--firebase', '--defaults']).firebase, FirebaseMode.now);
-      expect(SetupOptions.parse(['--firebase', 'later']).firebase, FirebaseMode.later);
-      expect(SetupOptions.parse(['--firebase', 'none']).firebase, FirebaseMode.none);
+      expect(SetupOptions.parse(['--firebase', '--defaults']).firebase,
+          FirebaseMode.now);
+      expect(SetupOptions.parse(['--firebase', 'later']).firebase,
+          FirebaseMode.later);
+      expect(SetupOptions.parse(['--firebase', 'none']).firebase,
+          FirebaseMode.none);
     });
 
     test('reads the project ids and the run flag', () {
@@ -108,7 +114,8 @@ void main() {
 
     test('--defaults never asks about Firebase and picks later', () {
       final prompter = ScriptedPrompter([]);
-      final a = SetupOptions.parse(['--defaults', '--app-name', 'Acme Ops']).resolve(prompter);
+      final a = SetupOptions.parse(['--defaults', '--app-name', 'Acme Ops'])
+          .resolve(prompter);
       expect(a.firebase, FirebaseMode.later);
       expect(prompter.asked.any((q) => q.contains('Firebase')), isFalse);
     });
@@ -118,8 +125,10 @@ void main() {
       final choice = FirebaseChoice.resolve(prompter,
           interactive: true, projects: const {'production': 'given'});
       expect(choice.mode, FirebaseMode.now);
-      expect(choice.projects, {'development': 'acme-dev', 'production': 'given'});
-      expect(prompter.asked.where((q) => q.contains('project id')), hasLength(2));
+      expect(
+          choice.projects, {'development': 'acme-dev', 'production': 'given'});
+      expect(
+          prompter.asked.where((q) => q.contains('project id')), hasLength(2));
     });
 
     test('later and none ask for no project ids', () {
@@ -133,7 +142,8 @@ void main() {
 
   test('invalid flag values fail before any question', () {
     final prompter = ScriptedPrompter([]);
-    expect(() => SetupOptions.parse(['--package', 'Bad-Name']).resolve(prompter),
+    expect(
+        () => SetupOptions.parse(['--package', 'Bad-Name']).resolve(prompter),
         throwsA(isA<AnswerException>()));
     expect(prompter.asked, isEmpty);
   });

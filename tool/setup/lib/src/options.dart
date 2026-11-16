@@ -102,15 +102,21 @@ class SetupOptions {
               (throw OptionsException('--ui-kit must be tecta or material.'));
         case '--login-identifier':
           final v = value(i++, arg)!;
-          loginIdentifier = LoginIdentifierKind.values.where((k) => k.name == v).firstOrNull ??
-              (throw OptionsException('--login-identifier must be email or username.'));
+          loginIdentifier = LoginIdentifierKind.values
+                  .where((k) => k.name == v)
+                  .firstOrNull ??
+              (throw OptionsException(
+                  '--login-identifier must be email or username.'));
         case '--envelope':
           final v = value(i++, arg)!;
-          envelope = EnvelopePreset.values.where((e) => e.name == v).firstOrNull ??
+          envelope = EnvelopePreset.values
+                  .where((e) => e.name == v)
+                  .firstOrNull ??
               (throw OptionsException('--envelope must be standard or raw.'));
         case '--firebase':
           final next = i + 1 < args.length ? args[i + 1] : '';
-          final named = FirebaseMode.values.where((m) => m.name == next).firstOrNull;
+          final named =
+              FirebaseMode.values.where((m) => m.name == next).firstOrNull;
           if (named != null) i++;
           firebase = named ?? FirebaseMode.now;
         case '--no-firebase':
@@ -124,7 +130,8 @@ class SetupOptions {
         case '--license':
           final v = value(i++, arg)!;
           license = LicenseKind.values.where((k) => k.name == v).firstOrNull ??
-              (throw OptionsException('--license must be proprietary, mit, none or keep.'));
+              (throw OptionsException(
+                  '--license must be proprietary, mit, none or keep.'));
         case '--license-holder':
           licenseHolder = value(i++, arg);
         case '--git-remote':
@@ -182,7 +189,8 @@ class SetupOptions {
       iosId: iosId,
       license: license,
       licenseHolder: licenseHolder,
-      post: PostActions(gitRemote: gitRemote, freshGit: freshGit, runSetup: runSetup),
+      post: PostActions(
+          gitRemote: gitRemote, freshGit: freshGit, runSetup: runSetup),
       useDefaults: defaults,
       force: force,
       plain: plain,
@@ -192,10 +200,13 @@ class SetupOptions {
 
   /// Validates the flags, then asks (or defaults) the rest. Everything is validated before any question.
   SetupAnswers resolve(Prompter prompter) {
-    final name = appName == null ? null : SetupAnswers.validateAppName(appName!);
-    final package = packageName == null ? null : SetupAnswers.validatePackage(packageName!);
+    final name =
+        appName == null ? null : SetupAnswers.validateAppName(appName!);
+    final package =
+        packageName == null ? null : SetupAnswers.validatePackage(packageName!);
     final org = orgId == null ? null : SetupAnswers.validateOrg(orgId!);
-    final android = androidId == null ? null : SetupAnswers.validateAndroidId(androidId!);
+    final android =
+        androidId == null ? null : SetupAnswers.validateAndroidId(androidId!);
     final ios = iosId == null ? null : SetupAnswers.validateIosId(iosId!);
     for (final e in baseUrls.entries) {
       SetupAnswers.validateUrl(e.key, e.value);
@@ -203,18 +214,22 @@ class SetupOptions {
 
     final interactive = !useDefaults;
     String need(String? given, String flag, String question,
-        {String? defaultValue, String? hint, required String Function(String) validate}) {
+        {String? defaultValue,
+        String? hint,
+        required String Function(String) validate}) {
       if (given != null) return given;
       if (!interactive) {
         if (defaultValue != null) return defaultValue;
         throw OptionsException('$flag is required with --defaults.');
       }
       if (hint != null) prompter.note(hint);
-      return prompter.ask(question, defaultValue: defaultValue, check: checking(validate));
+      return prompter.ask(question,
+          defaultValue: defaultValue, check: checking(validate));
     }
 
     if (interactive) prompter.heading('Your app');
-    final appNameValue = SetupAnswers.validateAppName(need(name, '--app-name', 'App name',
+    final appNameValue = SetupAnswers.validateAppName(need(
+        name, '--app-name', 'App name',
         hint: Hints.appName, validate: SetupAnswers.validateAppName));
     final packageValue = SetupAnswers.validatePackage(
       need(package, '--package', 'Dart package name',
@@ -222,23 +237,31 @@ class SetupOptions {
           hint: Hints.package,
           validate: SetupAnswers.validatePackage),
     );
-    final orgValue = SetupAnswers.validateOrg(need(org, '--org', 'Organization id (reverse domain)',
-        defaultValue: 'com.example', hint: Hints.org, validate: SetupAnswers.validateOrg));
+    final orgValue = SetupAnswers.validateOrg(need(
+        org, '--org', 'Organization id (reverse domain)',
+        defaultValue: 'com.example',
+        hint: Hints.org,
+        validate: SetupAnswers.validateOrg));
     final stores = android != null || ios != null || !interactive
         ? null
-        : Questions.storeIds(prompter, '$orgValue.${packageValue.replaceAll('_', '')}');
-    final kitValue = uiKit ?? (interactive ? Questions.kit(prompter) : UiKit.tecta);
-    final urls = Questions.baseUrls(prompter, baseUrls, interactive: interactive);
+        : Questions.storeIds(
+            prompter, '$orgValue.${packageValue.replaceAll('_', '')}');
+    final kitValue =
+        uiKit ?? (interactive ? Questions.kit(prompter) : UiKit.tecta);
+    final urls =
+        Questions.baseUrls(prompter, baseUrls, interactive: interactive);
 
-    final login =
-        loginIdentifier ?? (interactive ? Questions.login(prompter) : LoginIdentifierKind.email);
+    final login = loginIdentifier ??
+        (interactive ? Questions.login(prompter) : LoginIdentifierKind.email);
     final choice = FirebaseChoice.resolve(prompter,
         interactive: interactive, mode: firebase, projects: firebaseProjects);
 
-    final licenseValue =
-        license ?? (interactive ? Questions.license(prompter) : LicenseKind.proprietary);
+    final licenseValue = license ??
+        (interactive ? Questions.license(prompter) : LicenseKind.proprietary);
     var holder = (licenseHolder ?? '').trim();
-    if (holder.isEmpty && licenseValue != LicenseKind.none && licenseValue != LicenseKind.keep) {
+    if (holder.isEmpty &&
+        licenseValue != LicenseKind.none &&
+        licenseValue != LicenseKind.keep) {
       holder = interactive
           ? (() {
               prompter.note(Hints.holder);

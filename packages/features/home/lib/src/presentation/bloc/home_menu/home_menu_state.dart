@@ -10,8 +10,8 @@ class HomeMenuState extends Equatable {
     this.permissionsUnavailable = false,
   });
 
-  factory HomeMenuState.initial() =>
-      const HomeMenuState(status: HomeMenuStatus.initial, menus: [], permissionsUnavailable: false);
+  factory HomeMenuState.initial() => const HomeMenuState(
+      status: HomeMenuStatus.initial, menus: [], permissionsUnavailable: false);
 
   final HomeMenuStatus status;
   final List<ResolvedFeatureMenuEntity> menus;
@@ -28,10 +28,12 @@ class HomeMenuState extends Equatable {
       status: status ?? this.status,
       menus: menus ?? this.menus,
       errorMessage: errorMessage ?? this.errorMessage,
-      permissionsUnavailable: permissionsUnavailable ?? this.permissionsUnavailable,
+      permissionsUnavailable:
+          permissionsUnavailable ?? this.permissionsUnavailable,
     );
   }
 
   @override
-  List<Object?> get props => [status, menus, errorMessage, permissionsUnavailable];
+  List<Object?> get props =>
+      [status, menus, errorMessage, permissionsUnavailable];
 }

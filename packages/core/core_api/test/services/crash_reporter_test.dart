@@ -21,7 +21,9 @@ void main() {
     expect(() => ProductionLogger().logError('boom'), returnsNormally);
   });
 
-  test('ProductionLogger forwards breadcrumbs and errors to the installed reporter', () {
+  test(
+      'ProductionLogger forwards breadcrumbs and errors to the installed reporter',
+      () {
     final reporter = _Recorder();
     CrashReporters.use(reporter);
 

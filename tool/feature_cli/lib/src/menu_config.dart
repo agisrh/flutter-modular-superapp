@@ -35,7 +35,9 @@ class MenuAccessValidator {
   static String validate(String input) {
     final lower = input.trim().toLowerCase();
     if (lower != 'public' && lower != 'permission') {
-      throw ArgumentError('Invalid access "$input". Must be either "public" or "permission".');
+      throw ArgumentError(
+        'Invalid access "$input". Must be either "public" or "permission".',
+      );
     }
     return lower;
   }

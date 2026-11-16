@@ -18,7 +18,10 @@ void main() {
       final fromEnvelope = UserModel.fromJson({
         'success': true,
         'code': 'OK',
-        'data': {'accessToken': 'env-access', 'refreshToken': 'env-refresh'},
+        'data': {
+          'accessToken': 'env-access',
+          'refreshToken': 'env-refresh',
+        },
       });
       final fromFlat = UserModel.fromJson({
         'accessToken': 'flat-access',
@@ -57,12 +60,18 @@ void main() {
           data: {
             'success': true,
             'code': 'OK',
-            'data': {'accessToken': 'demo-access-1', 'refreshToken': 'demo-refresh-1'},
+            'data': {
+              'accessToken': 'demo-access-1',
+              'refreshToken': 'demo-refresh-1',
+            },
           },
         ),
       );
 
-      final user = await dataSource.login(identifier: 'demo', password: 'secret');
+      final user = await dataSource.login(
+        identifier: 'demo',
+        password: 'secret',
+      );
 
       expect(user.accessToken, 'demo-access-1');
       expect(user.refreshToken, 'demo-refresh-1');
@@ -93,7 +102,10 @@ void main() {
         ),
       );
 
-      final user = await dataSource.login(identifier: 'ops@example.test', password: 'secret');
+      final user = await dataSource.login(
+        identifier: 'ops@example.test',
+        password: 'secret',
+      );
 
       expect(user.accessToken, 'a');
     });

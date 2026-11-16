@@ -38,7 +38,11 @@ void main() {
     });
 
     test('body text on white keeps WCAG AA contrast', () {
-      for (final ink in [AppColors.ink.c900, AppColors.ink.c700, AppColors.ink.c500]) {
+      for (final ink in [
+        AppColors.ink.c900,
+        AppColors.ink.c700,
+        AppColors.ink.c500
+      ]) {
         final ratio = _contrast(ink, AppColors.surface.white);
         expect(ratio, greaterThanOrEqualTo(4.5));
       }

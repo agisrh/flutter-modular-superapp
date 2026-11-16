@@ -50,10 +50,16 @@ void main() {
   group('ApiServiceRegistry', () {
     test('collects specs from multiple feature modules', () {
       final moduleA = _FakeModuleWithServices([
-        const ApiServiceSpec(name: 'orders', auth: ApiAuthSpec.session()),
+        const ApiServiceSpec(
+          name: 'orders',
+          auth: ApiAuthSpec.session(),
+        ),
       ]);
       final moduleB = _FakeModuleAnotherWithServices([
-        const ApiServiceSpec(name: 'reports_reporting', auth: ApiAuthSpec.session()),
+        const ApiServiceSpec(
+          name: 'reports_reporting',
+          auth: ApiAuthSpec.session(),
+        ),
       ]);
 
       final registry = ApiServiceRegistry.fromModules([moduleA, moduleB]);
@@ -63,15 +69,23 @@ void main() {
       expect(registry.contains('reports_reporting'), isTrue);
       expect(registry.contains('unknown'), isFalse);
       expect(registry.findByName('orders')?.name, 'orders');
-      expect(registry.findByName('REPORTS_REPORTING')?.name, 'reports_reporting');
+      expect(
+          registry.findByName('REPORTS_REPORTING')?.name, 'reports_reporting');
     });
 
-    test('throws StateError on duplicate service name mentioning both modules', () {
+    test('throws StateError on duplicate service name mentioning both modules',
+        () {
       final moduleA = _FakeModuleWithServices([
-        const ApiServiceSpec(name: 'orders', auth: ApiAuthSpec.session()),
+        const ApiServiceSpec(
+          name: 'orders',
+          auth: ApiAuthSpec.session(),
+        ),
       ]);
       final moduleB = _FakeModuleAnotherWithServices([
-        const ApiServiceSpec(name: 'orders', auth: ApiAuthSpec.session()),
+        const ApiServiceSpec(
+          name: 'orders',
+          auth: ApiAuthSpec.session(),
+        ),
       ]);
 
       expect(
@@ -91,11 +105,21 @@ void main() {
     });
 
     test('rejects invalid service names not matching ^[a-z][a-z0-9_]*\$', () {
-      final invalidNames = ['Orders', 'orders-service', '1orders', '_orders', 'orders service', ''];
+      final invalidNames = [
+        'Orders',
+        'orders-service',
+        '1orders',
+        '_orders',
+        'orders service',
+        '',
+      ];
 
       for (final invalid in invalidNames) {
         final module = _FakeModuleWithServices([
-          ApiServiceSpec(name: invalid, auth: const ApiAuthSpec.session()),
+          ApiServiceSpec(
+            name: invalid,
+            auth: const ApiAuthSpec.session(),
+          ),
         ]);
 
         expect(
@@ -107,7 +131,12 @@ void main() {
     });
 
     test('accepts valid service names', () {
-      final validNames = ['orders', 'reports_reporting', 'service123', 'a_b_c_1'];
+      final validNames = [
+        'orders',
+        'reports_reporting',
+        'service123',
+        'a_b_c_1',
+      ];
 
       for (final valid in validNames) {
         expect(ApiServiceSpec.isValidName(valid), isTrue);
@@ -117,15 +146,24 @@ void main() {
     test('direct constructor validates names and rejects duplicates', () {
       expect(
         () => ApiServiceRegistry([
-          const ApiServiceSpec(name: 'valid_name', auth: ApiAuthSpec.session()),
-          const ApiServiceSpec(name: 'valid_name', auth: ApiAuthSpec.session()),
+          const ApiServiceSpec(
+            name: 'valid_name',
+            auth: ApiAuthSpec.session(),
+          ),
+          const ApiServiceSpec(
+            name: 'valid_name',
+            auth: ApiAuthSpec.session(),
+          ),
         ]),
         throwsA(isA<StateError>()),
       );
 
       expect(
         () => ApiServiceRegistry([
-          const ApiServiceSpec(name: 'InvalidName', auth: ApiAuthSpec.session()),
+          const ApiServiceSpec(
+            name: 'InvalidName',
+            auth: ApiAuthSpec.session(),
+          ),
         ]),
         throwsA(isA<ArgumentError>()),
       );
