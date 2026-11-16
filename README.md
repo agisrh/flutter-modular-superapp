@@ -19,14 +19,13 @@ You need the [prerequisites](#prerequisites) first.
 ```bash
 git clone git@github.com:agisrh/flutter-modular-superapp.git my_app
 cd my_app
-fvm install                      # Flutter SDK pinned in apps/main_app/.fvmrc
-dart pub global activate melos
-dart run melos bootstrap
 dart pub get --directory tool/setup
-dart run tool/setup/bin/setup.dart   # the install wizard, see "Customize your clone"
-dart run melos run setup         # bootstrap, code generation and doctor
-dart run melos run dev           # run the development flavor
+dart run tool/setup/bin/setup.dart   # the install wizard: a few questions, then it sets the project up
+dart run melos run dev               # run the development flavor
 ```
+
+The wizard checks your computer first, asks about your app, then installs the project's Flutter SDK (through FVM),
+fetches the dependencies, generates code and runs `doctor` if you let it. See [Customize your clone](#customize-your-clone).
 
 The development config enables demo mode, so the app starts without a backend. The login form is prefilled with the demo
 account; see the [demo mode guide](docs/guides/demo-mode.md).
@@ -47,6 +46,15 @@ Run `dart run melos run doctor` at any time to check the toolchain, generated co
 
 Run the wizard once on a fresh clone. Without flags it asks every question; with flags it only asks what is missing. Run it
 directly, as below, and not through `melos run`: Melos does not pass keyboard input to the scripts it starts.
+
+In a terminal the questions are menus: move with the arrow keys, press Enter to choose, and every answered question folds
+into one line. Each question explains what an answer means. Press Ctrl+C at any time; nothing is written before the last
+question. Pipes, scripts and `--plain` get plain lines instead.
+
+It goes through these steps, in order: check your computer (Git, Flutter or FVM, Xcode, CocoaPods, a JDK), ask about your
+app (name, package, organization id, store ids if the app already exists, UI kit, backend URLs, login, Firebase, license,
+demo mode), edit the files, point Git away from the template (only after you say yes), configure Firebase if you chose
+`now`, and finally run the first setup. Nothing outside this folder changes without a yes.
 
 ```bash
 dart pub get --directory tool/setup
@@ -71,12 +79,20 @@ dart run tool/setup/bin/setup.dart --defaults \
 | `--run-flutterfire` | Run `flutterfire` without asking. Without it every flavor is confirmed first. | off |
 | `--demo-mode` / `--no-demo-mode` | Demo mode in the development flavor. | on |
 | `--base-url-<flavor>` | Base URL per flavor; production must be https. | example URLs |
+| `--android-id`, `--ios-id` | The ids of an app that already exists in Google Play or the App Store, as they are in the stores. | org + package |
+| `--license` | `proprietary`, `mit`, `none` or `keep` the template's. Also resets `CHANGELOG.md`. | `proprietary` |
+| `--license-holder` | Copyright holder written into the license. | the app name |
+| `--git-remote <url>` | Point `origin` at your own repository instead of the template's. | asked |
+| `--fresh-git` | Delete the template's Git history and start a new repository. | off |
+| `--run-setup` / `--no-run-setup` | Run the first setup (SDK, dependencies, code generation, doctor) at the end. | asked |
+| `--plain` | Plain lines: no arrow keys or colors. | off |
 | `--defaults`, `--force` | Do not ask; run on an already customized clone. | |
 
 The wizard renames the package, writes the app identity (`apps/main_app/android/app-config.properties` for Android and
 `apps/main_app/ios/Flutter/AppConfig.xcconfig` for iOS; both add the `.dev` and `.stg` suffixes themselves), writes the run
 configs and prints the next steps. It refuses to run twice unless you pass `--force`. Open the iOS project in Xcode once,
-set your signing team and check the three schemes.
+set your signing team and check the three schemes. If the app already exists in a store, give its ids with `--android-id`
+and `--ios-id` (or answer yes to the store question): they cannot be changed after release.
 
 ## Project layout
 
@@ -134,7 +150,9 @@ The wizard writes all three files. In release builds the app validates the confi
 | staging | `<id>.stg` | `melos run stg` | `melos run build:apk:stg` |
 | production | `<id>` | `melos run prd` | `build:apk:prd`, `build:aab:prd`, `build:ipa:prd` |
 
-In an IDE, run `apps/main_app/lib/entries/main_<dev|stg|prd>.dart` with the matching `--flavor` and
+In VS Code open **Run and Debug** and pick a configuration such as "Development (debug)": `.vscode/launch.json` has debug,
+profile and release for every flavor, and `.vscode/settings.json` points the Dart extension at the project Flutter SDK. In another IDE,
+run `apps/main_app/lib/entries/main_<dev|stg|prd>.dart` with the matching `--flavor` and
 `--dart-define-from-file=configs/<flavor>.json`.
 
 ## Add and remove features

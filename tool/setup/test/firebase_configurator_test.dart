@@ -32,21 +32,6 @@ class _Commands implements CommandRunner {
   }
 }
 
-class _Prompter implements Prompter {
-  _Prompter(this.answers, {this.interactive = true});
-
-  final List<String> answers;
-  @override
-  final bool interactive;
-  final asked = <String>[];
-
-  @override
-  String ask(String message, {String? defaultValue}) {
-    asked.add(message);
-    return answers.isEmpty ? (defaultValue ?? '') : answers.removeAt(0);
-  }
-}
-
 SetupAnswers _answers({
   FirebaseMode mode = FirebaseMode.now,
   Map<String, String> projects = const {
@@ -81,7 +66,7 @@ void main() {
   Future<SetupReport> configure(
     SetupAnswers answers,
     _Commands commands,
-    _Prompter prompter,
+    ScriptedPrompter prompter,
   ) async {
     final report = SetupRunner(repo).run(answers, force: false);
     await FirebaseConfigurator(commands: commands, prompter: prompter)
@@ -101,7 +86,7 @@ void main() {
   test('does nothing unless the mode is now', () async {
     final commands = _Commands();
     await configure(
-        _answers(mode: FirebaseMode.later), commands, _Prompter([]));
+        _answers(mode: FirebaseMode.later), commands, ScriptedPrompter([]));
     expect(commands.runs, isEmpty);
   });
 
@@ -109,7 +94,7 @@ void main() {
       () async {
     final commands = _Commands();
     final report =
-        await configure(_answers(run: true), commands, _Prompter([]));
+        await configure(_answers(run: true), commands, ScriptedPrompter([]));
 
     expect(commands.runs, hasLength(3));
     expect(commands.runs.first.first, 'flutterfire');
@@ -133,7 +118,7 @@ void main() {
   test('asks before each flavor and leaves the declined one for later',
       () async {
     final commands = _Commands();
-    final prompter = _Prompter(['y', 'n', 'y']);
+    final prompter = ScriptedPrompter(['y', 'n', 'y']);
     final report = await configure(_answers(), commands, prompter);
 
     expect(prompter.asked, hasLength(3));
@@ -147,11 +132,10 @@ void main() {
   test('an empty answer or the end of the input is not a yes', () async {
     final commands = _Commands();
     // The prompter falls back to each question's default, as it does at the end of the input.
-    final prompter = _Prompter([]);
+    final prompter = ScriptedPrompter([]);
     await configure(_answers(), commands, prompter);
 
     expect(prompter.asked, hasLength(3));
-    expect(prompter.asked.every((q) => q.contains('(y/N)')), isTrue);
     expect(commands.runs, isEmpty);
   });
 
@@ -159,7 +143,7 @@ void main() {
       () async {
     final commands = _Commands();
     final report = await configure(
-        _answers(), commands, _Prompter([], interactive: false));
+        _answers(), commands, ScriptedPrompter([], interactive: false));
 
     expect(commands.runs, isEmpty);
     expect(report.nextSteps.any((s) => s.contains('flutterfire configure')),
@@ -177,8 +161,8 @@ void main() {
       final answers = _answers(run: true);
       final report = SetupRunner(Repo(fresh.path)).run(answers, force: false);
       await FirebaseConfigurator(
-          commands: scenario.value,
-          prompter: _Prompter([])).run(Repo(fresh.path), answers, report);
+              commands: scenario.value, prompter: ScriptedPrompter([]))
+          .run(Repo(fresh.path), answers, report);
 
       expect(scenario.value.runs, isEmpty, reason: scenario.key);
       expect(
@@ -193,7 +177,7 @@ void main() {
   test('a failing flutterfire leaves the flavor unconfigured', () async {
     final commands = _Commands(exitCode: 1);
     final report =
-        await configure(_answers(run: true), commands, _Prompter([]));
+        await configure(_answers(run: true), commands, ScriptedPrompter([]));
 
     expect(config('development'), contains('"FIREBASE_ENABLED": false'));
     expect(report.warnings.where((w) => w.contains('flutterfire failed')),
@@ -202,8 +186,8 @@ void main() {
 
   test('without any project id everything is left as commands', () async {
     final commands = _Commands();
-    final report = await configure(
-        _answers(projects: const {}, run: true), commands, _Prompter([]));
+    final report = await configure(_answers(projects: const {}, run: true),
+        commands, ScriptedPrompter([]));
 
     expect(commands.runs, isEmpty);
     expect(report.nextSteps.where((s) => s.contains('flutterfire configure')),

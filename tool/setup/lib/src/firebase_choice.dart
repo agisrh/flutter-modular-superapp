@@ -24,6 +24,9 @@ class FirebaseChoice {
 
     final ids = {...projects};
     if (interactive) {
+      prompter.note(
+          'Enter the project ID as shown in the Firebase console under Project settings (not the display name). '
+          'Leave a flavor empty to configure it later.');
       for (final flavor in flavors) {
         if (ids.containsKey(flavor)) continue;
         final answer = prompter.ask(
@@ -36,20 +39,23 @@ class FirebaseChoice {
   }
 
   static FirebaseMode _askMode(Prompter prompter) {
-    print('''
-
-Firebase adds push notifications and crash reports. How do you want to set it up?
-  now    connect your Firebase projects (needs the Firebase CLI and a login)
-  later  keep Firebase, configure it after setup; the app builds meanwhile (recommended)
-  none   do not use Firebase; it is removed from the project''');
-    while (true) {
-      final answer = prompter
-          .ask('Firebase (now/later/none)', defaultValue: 'later')
-          .toLowerCase();
-      final mode =
-          FirebaseMode.values.where((m) => m.name == answer).firstOrNull;
-      if (mode != null) return mode;
-      print('Please answer now, later or none.');
-    }
+    prompter.heading('Firebase');
+    prompter.note(
+        'Firebase adds push notifications and crash reports. If you choose "now", create the Firebase project(s) in the '
+        'Firebase console first (https://console.firebase.google.com), one per flavor or one for all, and install the '
+        'Firebase CLI. Not ready yet? Choose "later".',
+        important: true);
+    final value = prompter.choose(
+        'How do you want to set up Firebase?',
+        const [
+          PromptChoice('later', 'later',
+              'keep Firebase, configure it after setup; the app builds meanwhile (recommended)'),
+          PromptChoice('now', 'now',
+              'connect your Firebase projects with flutterfire during setup'),
+          PromptChoice('none', 'none',
+              'no Firebase: it is removed and the wizard cannot add it back'),
+        ],
+        defaultValue: 'later');
+    return FirebaseMode.values.firstWhere((m) => m.name == value);
   }
 }

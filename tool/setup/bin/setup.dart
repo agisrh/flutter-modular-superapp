@@ -5,43 +5,65 @@ import 'package:path/path.dart' as p;
 import '../lib/setup.dart';
 
 Future<void> main(List<String> args) async {
+  exitCode = await _run(args);
+}
+
+Future<int> _run(List<String> args) async {
+  Terminal? terminal;
   try {
     final options = SetupOptions.parse(args);
     final repo = Repo(options.repoRoot ?? _findRepoRoot());
-    const prompter = StdinPrompter();
+
+    // Arrow keys and colors on a real terminal; plain lines for pipes, scripts and --plain.
+    terminal = options.plain ? null : Terminal.enter();
+    final ansi = Ansi(colors: terminal != null && Ansi.allowed());
+    final Prompter prompter = terminal == null
+        ? const StdinPrompter()
+        : TuiPrompter(
+            keys: KeyReader(terminal.readByte),
+            write: stdout.write,
+            ansi: ansi,
+            columns: Terminal.columns(),
+          );
+    final CommandRunner commands = terminal == null
+        ? const SystemCommandRunner()
+        : TerminalCommandRunner(const SystemCommandRunner(), terminal);
+    final printer = ReportPrinter(ansi, stdout.write);
+
+    printer.banner();
+    stdout.writeln(
+        Preflight.format(await Preflight(commands).run(repo), ansi: ansi));
     final answers = options.resolve(prompter);
     final report = SetupRunner(repo).run(answers, force: options.force);
-    await const FirebaseConfigurator(
-      commands: SystemCommandRunner(),
+    await GitSetup(
+            commands: commands, prompter: prompter, actions: options.post)
+        .run(repo, report);
+    await FirebaseConfigurator(commands: commands, prompter: prompter)
+        .run(repo, answers, report);
+    await FinishSetup(
+      commands: commands,
       prompter: prompter,
-    ).run(repo, answers, report);
-
-    stdout.writeln('\nDone:');
-    for (final line in report.changes) {
-      stdout.writeln('  - $line');
-    }
-    if (report.warnings.isNotEmpty) {
-      stdout.writeln('\nCheck:');
-      for (final line in report.warnings) {
-        stdout.writeln('  ! $line');
-      }
-    }
-    stdout.writeln('\nNext steps:');
-    for (final line in report.nextSteps) {
-      stdout.writeln('  * $line');
-    }
+      runSetup: options.post.runSetup,
+    ).run(repo, report);
+    printer.report(report);
+    return 0;
   } on OptionsException catch (e) {
     stderr.writeln('Error: $e');
-    exit(64);
+    return 64;
   } on AnswerException catch (e) {
     stderr.writeln('Error: $e');
-    exit(64);
+    return 64;
   } on InputEndedException catch (e) {
     stderr.writeln('Error: $e');
-    exit(64);
+    return 64;
+  } on CancelledException catch (e) {
+    stderr.writeln('$e');
+    return 130;
   } on AlreadyCustomizedException catch (e) {
     stderr.writeln('Error: $e');
-    exit(1);
+    return 1;
+  } finally {
+    terminal?.restore();
   }
 }
 

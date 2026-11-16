@@ -1,22 +1,7 @@
 import 'package:setup/setup.dart';
 import 'package:test/test.dart';
 
-class _Scripted implements Prompter {
-  _Scripted(this.answers);
-
-  final List<String> answers;
-  final asked = <String>[];
-
-  @override
-  bool get interactive => true;
-
-  @override
-  String ask(String question, {String? defaultValue}) {
-    asked.add(question);
-    final next = answers.isEmpty ? '' : answers.removeAt(0);
-    return next.isEmpty ? (defaultValue ?? '') : next;
-  }
-}
+import 'support.dart';
 
 void main() {
   test('parses flags', () {
@@ -57,14 +42,14 @@ void main() {
   test('--defaults without an app name names the missing flag', () {
     final o = SetupOptions.parse(['--defaults']);
     expect(
-        () => o.resolve(_Scripted([])),
+        () => o.resolve(ScriptedPrompter([])),
         throwsA(isA<OptionsException>()
             .having((e) => e.message, 'message', contains('--app-name'))));
   });
 
   test('--defaults fills everything else', () {
     final a = SetupOptions.parse(['--defaults', '--app-name', 'Acme Ops'])
-        .resolve(_Scripted([]));
+        .resolve(ScriptedPrompter([]));
     expect(a.packageName, 'acme_ops');
     expect(a.orgId, 'com.example');
     expect(a.applicationId, 'com.example.acmeops');
@@ -75,11 +60,31 @@ void main() {
   });
 
   test('interactive mode asks only for what flags did not give', () {
-    final prompter = _Scripted(['', '', '', '', '', '', 'n', 'n']);
+    final prompter = KeyedPrompter();
     SetupOptions.parse(['--app-name', 'Acme Ops']).resolve(prompter);
     expect(prompter.asked.any((q) => q.contains('App name')), isFalse);
     expect(prompter.asked.any((q) => q.contains('Base URL for production')),
         isTrue);
+  });
+
+  test('every question comes with a short explanation', () {
+    final prompter = KeyedPrompter({'App name': 'Acme Ops'});
+    SetupOptions.parse([]).resolve(prompter);
+
+    final text = prompter.notes.join('\n');
+    for (final hint in [
+      'shown under the app icon',
+      'internal Dart package name',
+      'reverse domain',
+      'demo mode answers without a server',
+      'What your users type to sign in',
+      'Firebase console',
+      'MIT license in its author',
+      'Demo mode answers API calls',
+    ]) {
+      expect(text, contains(hint));
+    }
+    expect(prompter.headings, containsAll(['Your app', 'Backend', 'Firebase']));
   });
 
   group('Firebase flags', () {
@@ -108,7 +113,7 @@ void main() {
     });
 
     test('--defaults never asks about Firebase and picks later', () {
-      final prompter = _Scripted([]);
+      final prompter = ScriptedPrompter([]);
       final a = SetupOptions.parse(['--defaults', '--app-name', 'Acme Ops'])
           .resolve(prompter);
       expect(a.firebase, FirebaseMode.later);
@@ -116,7 +121,7 @@ void main() {
     });
 
     test('now asks for the project ids that were not given', () {
-      final prompter = _Scripted(['now', 'acme-dev', '', 'acme-prod']);
+      final prompter = ScriptedPrompter(['now', 'acme-dev', '', 'acme-prod']);
       final choice = FirebaseChoice.resolve(prompter,
           interactive: true, projects: const {'production': 'given'});
       expect(choice.mode, FirebaseMode.now);
@@ -127,7 +132,7 @@ void main() {
     });
 
     test('later and none ask for no project ids', () {
-      final prompter = _Scripted(['later']);
+      final prompter = ScriptedPrompter(['later']);
       final choice = FirebaseChoice.resolve(prompter, interactive: true);
       expect(choice.mode, FirebaseMode.later);
       expect(choice.projects, isEmpty);
@@ -136,7 +141,7 @@ void main() {
   });
 
   test('invalid flag values fail before any question', () {
-    final prompter = _Scripted([]);
+    final prompter = ScriptedPrompter([]);
     expect(
         () => SetupOptions.parse(['--package', 'Bad-Name']).resolve(prompter),
         throwsA(isA<AnswerException>()));
