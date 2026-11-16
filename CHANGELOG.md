@@ -8,6 +8,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- The app crashed at startup with `ApiAuth is not registered inside GetIt` after the dependency injection code was generated:
+  `injectable` asked GetIt for the optional constructor parameters of `CoreAuthInterceptor`. They are ignored now, and a test builds
+  the generated wiring for every flavor.
 - Android did not build: `app/build.gradle.kts` used `java.util.Properties`, which Kotlin DSL reads as the `java` project extension
   (`Unresolved reference: util`). It imports `java.util.Properties` now.
 - `melos run setup` (and so the wizard's first setup) only resolved the dependencies of `tool/feature_cli`. `tool/size_check` and

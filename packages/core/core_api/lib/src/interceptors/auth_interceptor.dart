@@ -69,14 +69,20 @@ class CoreAuthInterceptor extends Interceptor {
   /// Guards against multiple simultaneous refresh attempts.
   Completer<RefreshResult>? _refreshCompleter;
 
-  CoreAuthInterceptor(this._storage, {ApiAuth? auth, String? refreshBaseUrl, Dio? refreshDio})
-    : auth =
-          auth ??
-          ApiAuth(
-            scheme: const BearerScheme(),
-            tokens: SessionTokenSource(_storage),
-            refresh: TokenRefreshConfig(),
-          ) {
+  // The optional parameters are for code that builds an interceptor by hand (per-service clients,
+  // tests). @ignoreParam keeps injectable from asking GetIt for them: none of them is registered.
+  CoreAuthInterceptor(
+    this._storage, {
+    @ignoreParam ApiAuth? auth,
+    @ignoreParam String? refreshBaseUrl,
+    @ignoreParam Dio? refreshDio,
+  }) : auth =
+           auth ??
+           ApiAuth(
+             scheme: const BearerScheme(),
+             tokens: SessionTokenSource(_storage),
+             refresh: TokenRefreshConfig(),
+           ) {
     _refreshDio =
         refreshDio ??
         Dio(
