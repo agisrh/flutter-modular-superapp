@@ -1,6 +1,9 @@
 import 'answers.dart';
 import 'firebase_choice.dart';
+import 'post_actions.dart';
 import 'prompter.dart';
+import 'questions.dart';
+import 'usage.dart';
 
 class OptionsException implements Exception {
   const OptionsException(this.message);
@@ -26,8 +29,14 @@ class SetupOptions {
     Map<String, String>? baseUrls,
     Map<String, String>? firebaseProjects,
     this.runFlutterfire = false,
+    this.androidId,
+    this.iosId,
+    this.license,
+    this.licenseHolder,
+    this.post = const PostActions(),
     this.useDefaults = false,
     this.force = false,
+    this.plain = false,
     this.repoRoot,
   })  : baseUrls = baseUrls ?? {},
         firebaseProjects = firebaseProjects ?? {};
@@ -43,36 +52,19 @@ class SetupOptions {
   final Map<String, String> baseUrls;
   final Map<String, String> firebaseProjects;
   final bool runFlutterfire;
+  final String? androidId;
+  final String? iosId;
+  final LicenseKind? license;
+  final String? licenseHolder;
+  final PostActions post;
   final bool useDefaults;
   final bool force;
+
+  /// Plain lines even on a real terminal.
+  final bool plain;
   final String? repoRoot;
 
-  static const defaultUrls = {
-    'development': 'https://api-dev.example.test',
-    'staging': 'https://api-stg.example.test',
-    'production': 'https://api.example.test',
-  };
-
-  static const usage = '''
-Usage: dart run tool/setup/bin/setup.dart [options]
-
-  --app-name <text>        Display name of the app
-  --package <name>         Dart package name (lower snake_case); default derived from the app name
-  --org <reverse.domain>   Organization id, for example com.acme (application id = org + package)
-  --ui-kit <tecta|material>   Default: tecta
-  --firebase [now|later|none]  Firebase: now connects your projects with flutterfire, later keeps it with
-                           placeholder files (default), none removes it. A bare --firebase means now.
-  --no-firebase            Same as --firebase none
-  --firebase-project-<flavor> <id>  Firebase project id of a flavor (with --firebase now)
-  --run-flutterfire        Run flutterfire without asking (otherwise each flavor is confirmed)
-  --login-identifier <email|username>  What users type to sign in (default: email)
-  --envelope <standard|raw>   API response format (default: standard)
-  --demo-mode / --no-demo-mode  Demo mode in the development flavor (default: on)
-  --base-url-development <url>, --base-url-staging <url>, --base-url-production <url>
-  --defaults               Do not ask; use the defaults for everything not given
-  --force                  Run even if the clone is already customized
-  --repo-root=<path>       Repository root (default: the current repository)
-''';
+  static const usage = optionsUsage;
 
   static SetupOptions parse(List<String> args) {
     String? value(int i, String flag) {
@@ -87,8 +79,12 @@ Usage: dart run tool/setup/bin/setup.dart [options]
     FirebaseMode? firebase;
     bool? demo;
     var runFlutterfire = false;
+    String? androidId, iosId, licenseHolder, gitRemote;
+    LicenseKind? license;
+    var freshGit = false;
+    bool? runSetup;
     final firebaseProjects = <String, String>{};
-    var defaults = false, force = false;
+    var defaults = false, force = false, plain = false;
     final urls = <String, String>{};
 
     for (var i = 0; i < args.length; i++) {
@@ -127,6 +123,25 @@ Usage: dart run tool/setup/bin/setup.dart [options]
           firebase = FirebaseMode.none;
         case '--run-flutterfire':
           runFlutterfire = true;
+        case '--android-id':
+          androidId = value(i++, arg);
+        case '--ios-id':
+          iosId = value(i++, arg);
+        case '--license':
+          final v = value(i++, arg)!;
+          license = LicenseKind.values.where((k) => k.name == v).firstOrNull ??
+              (throw OptionsException(
+                  '--license must be proprietary, mit, none or keep.'));
+        case '--license-holder':
+          licenseHolder = value(i++, arg);
+        case '--git-remote':
+          gitRemote = value(i++, arg);
+        case '--fresh-git':
+          freshGit = true;
+        case '--run-setup':
+          runSetup = true;
+        case '--no-run-setup':
+          runSetup = false;
         case '--demo-mode':
           demo = true;
         case '--no-demo-mode':
@@ -135,6 +150,8 @@ Usage: dart run tool/setup/bin/setup.dart [options]
           defaults = true;
         case '--force':
           force = true;
+        case '--plain':
+          plain = true;
         default:
           if (arg.startsWith('--repo-root=')) {
             root = arg.substring('--repo-root='.length);
@@ -168,8 +185,15 @@ Usage: dart run tool/setup/bin/setup.dart [options]
       baseUrls: urls,
       firebaseProjects: firebaseProjects,
       runFlutterfire: runFlutterfire,
+      androidId: androidId,
+      iosId: iosId,
+      license: license,
+      licenseHolder: licenseHolder,
+      post: PostActions(
+          gitRemote: gitRemote, freshGit: freshGit, runSetup: runSetup),
       useDefaults: defaults,
       force: force,
+      plain: plain,
       repoRoot: root,
     );
   }
@@ -181,48 +205,71 @@ Usage: dart run tool/setup/bin/setup.dart [options]
     final package =
         packageName == null ? null : SetupAnswers.validatePackage(packageName!);
     final org = orgId == null ? null : SetupAnswers.validateOrg(orgId!);
+    final android =
+        androidId == null ? null : SetupAnswers.validateAndroidId(androidId!);
+    final ios = iosId == null ? null : SetupAnswers.validateIosId(iosId!);
     for (final e in baseUrls.entries) {
       SetupAnswers.validateUrl(e.key, e.value);
     }
 
     final interactive = !useDefaults;
     String need(String? given, String flag, String question,
-        {String? defaultValue}) {
+        {String? defaultValue,
+        String? hint,
+        required String Function(String) validate}) {
       if (given != null) return given;
       if (!interactive) {
         if (defaultValue != null) return defaultValue;
         throw OptionsException('$flag is required with --defaults.');
       }
-      return prompter.ask(question, defaultValue: defaultValue);
+      if (hint != null) prompter.note(hint);
+      return prompter.ask(question,
+          defaultValue: defaultValue, check: checking(validate));
     }
 
-    final appNameValue = SetupAnswers.validateAppName(
-        need(name, '--app-name', 'App name (display name)'));
+    if (interactive) prompter.heading('Your app');
+    final appNameValue = SetupAnswers.validateAppName(need(
+        name, '--app-name', 'App name',
+        hint: Hints.appName, validate: SetupAnswers.validateAppName));
     final packageValue = SetupAnswers.validatePackage(
       need(package, '--package', 'Dart package name',
-          defaultValue: _slug(appNameValue)),
+          defaultValue: Questions.slug(appNameValue),
+          hint: Hints.package,
+          validate: SetupAnswers.validatePackage),
     );
     final orgValue = SetupAnswers.validateOrg(need(
         org, '--org', 'Organization id (reverse domain)',
-        defaultValue: 'com.example'));
-    final kitValue = uiKit ?? (interactive ? _askKit(prompter) : UiKit.tecta);
-    final urls = {
-      for (final f in flavors)
-        f: SetupAnswers.validateUrl(
-          f,
-          baseUrls[f] ??
-              (interactive
-                  ? prompter.ask('Base URL for $f',
-                      defaultValue: defaultUrls[f])
-                  : defaultUrls[f]!),
-        ),
-    };
+        defaultValue: 'com.example',
+        hint: Hints.org,
+        validate: SetupAnswers.validateOrg));
+    final stores = android != null || ios != null || !interactive
+        ? null
+        : Questions.storeIds(
+            prompter, '$orgValue.${packageValue.replaceAll('_', '')}');
+    final kitValue =
+        uiKit ?? (interactive ? Questions.kit(prompter) : UiKit.tecta);
+    final urls =
+        Questions.baseUrls(prompter, baseUrls, interactive: interactive);
 
     final login = loginIdentifier ??
-        (interactive ? _askLogin(prompter) : LoginIdentifierKind.email);
+        (interactive ? Questions.login(prompter) : LoginIdentifierKind.email);
     final choice = FirebaseChoice.resolve(prompter,
         interactive: interactive, mode: firebase, projects: firebaseProjects);
 
+    final licenseValue = license ??
+        (interactive ? Questions.license(prompter) : LicenseKind.proprietary);
+    var holder = (licenseHolder ?? '').trim();
+    if (holder.isEmpty &&
+        licenseValue != LicenseKind.none &&
+        licenseValue != LicenseKind.keep) {
+      holder = interactive
+          ? (() {
+              prompter.note(Hints.holder);
+              return prompter.ask('Copyright holder (company or person)',
+                  defaultValue: appNameValue);
+            })()
+          : appNameValue;
+    }
     return SetupAnswers(
       appName: appNameValue,
       packageName: packageValue,
@@ -231,52 +278,14 @@ Usage: dart run tool/setup/bin/setup.dart [options]
       envelope: envelope ?? EnvelopePreset.standard,
       loginIdentifier: login,
       firebase: choice.mode,
-      demoMode: demoMode ??
-          (interactive
-              ? _askYesNo(
-                  prompter, 'Use demo mode in the development flavor?', true)
-              : true),
+      demoMode: demoMode ?? (interactive ? Questions.demoMode(prompter) : true),
       baseUrls: urls,
       firebaseProjects: choice.projects,
       runFlutterfire: runFlutterfire,
+      androidId: android ?? stores?.android,
+      iosId: ios ?? stores?.ios,
+      license: licenseValue,
+      licenseHolder: holder,
     );
-  }
-
-  static String _slug(String name) {
-    final slug = name
-        .toLowerCase()
-        .replaceAll(RegExp(r'[^a-z0-9]+'), '_')
-        .replaceAll(RegExp(r'^_+|_+$'), '');
-    return RegExp(r'^[a-z]').hasMatch(slug) ? slug : 'app_$slug';
-  }
-
-  static LoginIdentifierKind _askLogin(Prompter prompter) {
-    while (true) {
-      final answer = prompter.ask('Users sign in with (email/username)',
-          defaultValue: 'email');
-      final kind = LoginIdentifierKind.values
-          .where((k) => k.name == answer.toLowerCase())
-          .firstOrNull;
-      if (kind != null) return kind;
-      print('Please answer email or username.');
-    }
-  }
-
-  static UiKit _askKit(Prompter prompter) {
-    while (true) {
-      final answer =
-          prompter.ask('UI kit (tecta/material)', defaultValue: 'tecta');
-      final kit =
-          UiKit.values.where((k) => k.name == answer.toLowerCase()).firstOrNull;
-      if (kit != null) return kit;
-      print('Please answer tecta or material.');
-    }
-  }
-
-  static bool _askYesNo(Prompter prompter, String question, bool defaultValue) {
-    final answer = prompter
-        .ask('$question (y/n)', defaultValue: defaultValue ? 'y' : 'n')
-        .toLowerCase();
-    return answer == 'y' || answer == 'yes';
   }
 }

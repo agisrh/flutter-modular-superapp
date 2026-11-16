@@ -32,7 +32,9 @@ class FirebaseConfigurator {
     final left = <String>[];
     for (final flavor in withProject) {
       final project = a.firebaseProjects[flavor]!;
-      final id = a.applicationIdFor(flavor);
+      final android = a.androidIdFor(flavor);
+      final ios = a.iosIdFor(flavor);
+      final id = android == ios ? android : '$android (Android) and $ios (iOS)';
       final allowed = a.runFlutterfire ||
           (prompter.interactive &&
               _confirm('Register $id in the Firebase project "$project" now?'));
@@ -105,8 +107,6 @@ class FirebaseConfigurator {
 
   /// Registering apps changes something outside this repository, so only an explicit yes counts: an empty
   /// answer or the end of the input is a no.
-  bool _confirm(String question) => prompter
-      .ask('$question (y/N)', defaultValue: 'n')
-      .toLowerCase()
-      .startsWith('y');
+  bool _confirm(String question) =>
+      prompter.confirm(question, defaultYes: false);
 }

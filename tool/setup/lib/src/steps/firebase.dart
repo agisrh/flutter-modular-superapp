@@ -30,11 +30,10 @@ class FirebaseStep implements SetupStep {
 
   void _writePlaceholders(Repo repo, SetupAnswers a, SetupReport report) {
     for (final flavor in flavors) {
-      final id = a.applicationIdFor(flavor);
       repo.write(FirebaseFiles.androidConfig(flavor),
-          FirebaseFiles.androidPlaceholder(id));
-      repo.write(
-          FirebaseFiles.iosConfig(flavor), FirebaseFiles.iosPlaceholder(id));
+          FirebaseFiles.androidPlaceholder(a.androidIdFor(flavor)));
+      repo.write(FirebaseFiles.iosConfig(flavor),
+          FirebaseFiles.iosPlaceholder(a.iosIdFor(flavor)));
       repo.write(
           FirebaseFiles.dartOptions(flavor), FirebaseFiles.dartPlaceholder);
     }

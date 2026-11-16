@@ -1,0 +1,128 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Development (debug)",
+      "request": "launch",
+      "type": "dart",
+      "cwd": "${workspaceFolder}/apps/main_app",
+      "program": "lib/entries/main_dev.dart",
+      "args": [
+        "--flavor",
+        "development",
+        "--dart-define-from-file=configs/development.json",
+        "--dart-define=FLAVOR=development"
+      ]
+    },
+    {
+      "name": "Development (profile)",
+      "request": "launch",
+      "type": "dart",
+      "cwd": "${workspaceFolder}/apps/main_app",
+      "program": "lib/entries/main_dev.dart",
+      "flutterMode": "profile",
+      "args": [
+        "--flavor",
+        "development",
+        "--dart-define-from-file=configs/development.json",
+        "--dart-define=FLAVOR=development"
+      ]
+    },
+    {
+      "name": "Development (release)",
+      "request": "launch",
+      "type": "dart",
+      "cwd": "${workspaceFolder}/apps/main_app",
+      "program": "lib/entries/main_dev.dart",
+      "flutterMode": "release",
+      "args": [
+        "--flavor",
+        "development",
+        "--dart-define-from-file=configs/development.json",
+        "--dart-define=FLAVOR=development"
+      ]
+    },
+    {
+      "name": "Staging (debug)",
+      "request": "launch",
+      "type": "dart",
+      "cwd": "${workspaceFolder}/apps/main_app",
+      "program": "lib/entries/main_stg.dart",
+      "args": [
+        "--flavor",
+        "staging",
+        "--dart-define-from-file=configs/staging.json",
+        "--dart-define=FLAVOR=staging"
+      ]
+    },
+    {
+      "name": "Staging (profile)",
+      "request": "launch",
+      "type": "dart",
+      "cwd": "${workspaceFolder}/apps/main_app",
+      "program": "lib/entries/main_stg.dart",
+      "flutterMode": "profile",
+      "args": [
+        "--flavor",
+        "staging",
+        "--dart-define-from-file=configs/staging.json",
+        "--dart-define=FLAVOR=staging"
+      ]
+    },
+    {
+      "name": "Staging (release)",
+      "request": "launch",
+      "type": "dart",
+      "cwd": "${workspaceFolder}/apps/main_app",
+      "program": "lib/entries/main_stg.dart",
+      "flutterMode": "release",
+      "args": [
+        "--flavor",
+        "staging",
+        "--dart-define-from-file=configs/staging.json",
+        "--dart-define=FLAVOR=staging"
+      ]
+    },
+    {
+      "name": "Production (debug)",
+      "request": "launch",
+      "type": "dart",
+      "cwd": "${workspaceFolder}/apps/main_app",
+      "program": "lib/entries/main_prd.dart",
+      "args": [
+        "--flavor",
+        "production",
+        "--dart-define-from-file=configs/production.json",
+        "--dart-define=FLAVOR=production"
+      ]
+    },
+    {
+      "name": "Production (profile)",
+      "request": "launch",
+      "type": "dart",
+      "cwd": "${workspaceFolder}/apps/main_app",
+      "program": "lib/entries/main_prd.dart",
+      "flutterMode": "profile",
+      "args": [
+        "--flavor",
+        "production",
+        "--dart-define-from-file=configs/production.json",
+        "--dart-define=FLAVOR=production"
+      ]
+    },
+    {
+      "name": "Production (release)",
+      "request": "launch",
+      "type": "dart",
+      "cwd": "${workspaceFolder}/apps/main_app",
+      "program": "lib/entries/main_prd.dart",
+      "flutterMode": "release",
+      "args": [
+        "--flavor",
+        "production",
+        "--dart-define-from-file=configs/production.json",
+        "--dart-define=FLAVOR=production"
+      ]
+    }
+  ]
+}

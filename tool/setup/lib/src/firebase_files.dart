@@ -16,14 +16,13 @@ abstract final class FirebaseFiles {
   /// Arguments for `flutterfire configure` that register the flavor's apps in [project].
   static List<String> flutterfireArgs(
       SetupAnswers a, String flavor, String project) {
-    final id = a.applicationIdFor(flavor);
     return [
       'configure',
       '--project=$project',
       '--platforms=android,ios',
       '--out=${dartOptions(flavor)}',
-      '--ios-bundle-id=$id',
-      '--android-package-name=$id',
+      '--ios-bundle-id=${a.iosIdFor(flavor)}',
+      '--android-package-name=${a.androidIdFor(flavor)}',
       '--ios-out=${iosConfig(flavor)}',
       '--android-out=${androidConfig(flavor)}',
       '--yes',

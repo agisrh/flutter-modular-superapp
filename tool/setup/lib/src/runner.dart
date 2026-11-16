@@ -5,6 +5,7 @@ import 'steps/configs.dart';
 import 'steps/envelope.dart';
 import 'steps/firebase.dart';
 import 'steps/ios.dart';
+import 'steps/license.dart';
 import 'steps/login_identifier.dart';
 import 'steps/rename_package.dart';
 import 'steps/step.dart';
@@ -33,6 +34,7 @@ class SetupRunner {
               LoginIdentifierStep(),
               FirebaseStep(),
               ConfigsStep(),
+              LicenseStep(),
             ];
 
   final Repo repo;
@@ -53,10 +55,7 @@ class SetupRunner {
     for (final step in steps) {
       step.apply(repo, answers, report);
     }
-    report.nextSteps.insertAll(0, [
-      'dart run melos run setup   (bootstrap, code generation and doctor)',
-      'dart run melos run dev     (or stg / prd)',
-    ]);
+    report.nextSteps.insert(0, 'dart run melos run dev   (or stg / prd)');
     return report;
   }
 }

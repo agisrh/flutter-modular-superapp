@@ -23,12 +23,12 @@ class IosStep implements SetupStep {
         '''
 // App identity for the Xcode project. The install wizard writes these two values;
 // flavor suffixes (.dev, .stg) are added in the Xcode project.
-APP_BUNDLE_ID = ${a.applicationId}
+APP_BUNDLE_ID = ${a.iosBaseId}
 APP_NAME = ${a.appName}
 '''
             .trimLeft());
     report.changes.add(
-        'iOS: bundle id ${a.applicationId} (.dev and .stg for the other flavors) and the display name, in Flutter/AppConfig.xcconfig.');
+        'iOS: bundle id ${a.iosBaseId} (.dev and .stg for the other flavors) and the display name, in Flutter/AppConfig.xcconfig.');
     report.warnings.add(
         'iOS: set your Apple development team in Xcode (Signing & Capabilities); the template leaves it empty.');
     report.warnings.add(

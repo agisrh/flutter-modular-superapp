@@ -8,6 +8,21 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- VS Code run configurations: `.vscode/launch.json` (debug, profile and release for development, staging and production, with the
+  flavor, entry point and run config of each), `.vscode/settings.json` (project Flutter SDK) and `.vscode/extensions.json`. The rest
+  of `.vscode` stays ignored.
+- Install wizard, interactive terminal: menus with arrow keys, an editable input, colors and answered questions folded into one
+  line (like the Laravel installer), with a short explanation before each question. Pipes, scripts and `--plain` get plain
+  lines. Ctrl+C cancels before anything is written and leaves the terminal as it was.
+- Install wizard checks your computer first (Git, Flutter or FVM, Java, and Xcode and CocoaPods on macOS) and says what to do
+  about anything missing.
+- Install wizard asks for the license (`proprietary`, `mit`, `none` or `keep`) and the copyright holder, writes the license and
+  resets the changelog (`--license`, `--license-holder`).
+- Install wizard can point Git away from the template (`--git-remote`, `--fresh-git`); it asks before it touches the history
+  or the remote and never commits.
+- Install wizard takes the ids of an app that already exists in the stores (`--android-id`, `--ios-id`) and uses the right one
+  for each platform, including the `flutterfire` commands.
+- Install wizard can run the first setup (project Flutter SDK through FVM, `melos run setup`) at the end (`--run-setup`).
 - Install wizard: Firebase has three modes. `later` (default) keeps Firebase with placeholder files so the app builds, `now`
   asks for the Firebase project ids and runs `flutterfire configure` per flavor after an explicit yes (or `--run-flutterfire`),
   and `none` removes Firebase. New flags: `--firebase [now|later|none]`, `--firebase-project-<flavor>`, `--run-flutterfire`.
