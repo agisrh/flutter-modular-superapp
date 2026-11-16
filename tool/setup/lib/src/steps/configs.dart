@@ -22,11 +22,11 @@ class ConfigsStep implements SetupStep {
     for (final flavor in flavors) {
       final config = {
         'FLAVOR': flavor,
-        'FIREBASE_ENABLED': a.firebase,
+        'FIREBASE_ENABLED': false,
         'BASE_URL': a.baseUrls[flavor],
         'LOCAL_STORAGE': '${a.packageName}_${_short[flavor]}_box',
         'DEMO_MODE': a.demoMode && flavor == 'development',
-        'CRASHLYTICS_ENABLED': a.firebase && flavor == 'production',
+        'CRASHLYTICS_ENABLED': false,
       };
       repo.write('apps/main_app/configs/$flavor.json',
           '${const JsonEncoder.withIndent('  ').convert(config)}\n');

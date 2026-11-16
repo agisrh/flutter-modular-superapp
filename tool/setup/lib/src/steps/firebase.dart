@@ -1,12 +1,14 @@
 import '../answers.dart';
+import '../firebase_files.dart';
 import '../repo.dart';
 import 'step.dart';
 
-/// Either removes the `core_firebase` package (and the lines that use it), or lists the flutterfire
-/// commands that create the real Firebase files.
+/// Sets up the Firebase files.
 ///
-/// Without Firebase it also removes the Android `google-services` Gradle plugin and the iOS build
-/// phase that copies `GoogleService-Info.plist`, which would otherwise look for config files.
+/// - `none` removes the `core_firebase` package and the lines that use it, plus the Android `google-services` Gradle
+///   plugin and the iOS build phase that copies `GoogleService-Info.plist`.
+/// - `later` and `now` keep everything and write git-ignored placeholder config files, so the project builds before
+///   Firebase is configured. `now` is then finished by the Firebase configurator, which runs flutterfire.
 class FirebaseStep implements SetupStep {
   const FirebaseStep();
 
@@ -15,26 +17,42 @@ class FirebaseStep implements SetupStep {
 
   @override
   void apply(Repo repo, SetupAnswers a, SetupReport report) {
-    a.firebase
-        ? _explainFlutterfire(a, report)
-        : _removeFirebase(repo, a, report);
+    switch (a.firebase) {
+      case FirebaseMode.none:
+        _removeFirebase(repo, a, report);
+      case FirebaseMode.later:
+        _writePlaceholders(repo, a, report);
+        _explainLater(a, report);
+      case FirebaseMode.now:
+        _writePlaceholders(repo, a, report);
+    }
   }
 
-  void _explainFlutterfire(SetupAnswers a, SetupReport report) {
-    report.changes.add(
-        'Firebase: enabled (FIREBASE_ENABLED is true in the run configs).');
-    report.nextSteps.add(
-        'Install the CLIs once: dart pub global activate flutterfire_cli, then firebase login.');
+  void _writePlaceholders(Repo repo, SetupAnswers a, SetupReport report) {
     for (final flavor in flavors) {
       final id = a.applicationIdFor(flavor);
-      report.nextSteps.add(
-        'flutterfire configure --project=<$flavor-firebase-project> '
-        '--out=packages/core/core_firebase/lib/src/firebase_options_$flavor.dart '
-        '--ios-bundle-id=$id --android-package-name=$id '
-        '--ios-out=apps/main_app/ios/config/$flavor/GoogleService-Info.plist '
-        '--android-out=apps/main_app/android/app/src/$flavor/google-services.json',
-      );
+      repo.write(FirebaseFiles.androidConfig(flavor),
+          FirebaseFiles.androidPlaceholder(id));
+      repo.write(
+          FirebaseFiles.iosConfig(flavor), FirebaseFiles.iosPlaceholder(id));
+      repo.write(
+          FirebaseFiles.dartOptions(flavor), FirebaseFiles.dartPlaceholder);
     }
+    report.changes.add(
+        'Firebase: kept the core_firebase package and wrote git-ignored placeholder files (no keys) so the project builds.');
+  }
+
+  void _explainLater(SetupAnswers a, SetupReport report) {
+    report.changes
+        .add('Firebase: not configured yet (FIREBASE_ENABLED is false).');
+    report.nextSteps.add(
+        'When your Firebase projects exist: dart pub global activate flutterfire_cli, firebase login, then run for each flavor:');
+    for (final flavor in flavors) {
+      report.nextSteps.add(
+          '  ${FirebaseFiles.commandLine(a, flavor, '<$flavor-firebase-project>')}');
+    }
+    report.nextSteps.add(
+        'Then set FIREBASE_ENABLED to true in apps/main_app/configs/<flavor>.json (CRASHLYTICS_ENABLED for production).');
   }
 
   static const package = 'packages/core/core_firebase';

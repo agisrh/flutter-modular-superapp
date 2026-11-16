@@ -79,7 +79,11 @@ void main() {
 
     DemoMode.install(getIt);
 
-    expect(config.demoCredentials.identifier, contains('@'));
+    expect(
+        config.demoCredentials.identifier,
+        config.identifier == LoginIdentifier.email
+            ? contains('@')
+            : DemoData.identifier);
     expect(config.demoCredentials.password, DemoData.password);
     expect(api.added.single, isA<MockApiInterceptor>());
   });
