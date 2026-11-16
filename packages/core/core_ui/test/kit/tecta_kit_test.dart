@@ -3,7 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Widget _wrap(Widget child) {
-  return MaterialApp(home: Scaffold(body: child));
+  return MaterialApp(
+    home: Scaffold(
+      body: child,
+    ),
+  );
 }
 
 void main() {
@@ -12,7 +16,12 @@ void main() {
       testWidgets('renders label and handles tap', (tester) async {
         var tapped = false;
         await tester.pumpWidget(
-          _wrap(tecta.AppButton(label: 'Submit', onPressed: () => tapped = true)),
+          _wrap(
+            tecta.AppButton(
+              label: 'Submit',
+              onPressed: () => tapped = true,
+            ),
+          ),
         );
 
         expect(find.text('Submit'), findsOneWidget);
@@ -22,24 +31,42 @@ void main() {
       });
 
       testWidgets('is disabled when onPressed is null', (tester) async {
-        await tester.pumpWidget(_wrap(const tecta.AppButton(label: 'Disabled', onPressed: null)));
+        await tester.pumpWidget(
+          _wrap(
+            const tecta.AppButton(
+              label: 'Disabled',
+              onPressed: null,
+            ),
+          ),
+        );
 
         expect(find.text('Disabled'), findsOneWidget);
       });
 
       testWidgets('shows loading state', (tester) async {
         await tester.pumpWidget(
-          _wrap(const tecta.AppButton(label: 'Loading Button', loading: true, onPressed: null)),
+          _wrap(
+            const tecta.AppButton(
+              label: 'Loading Button',
+              loading: true,
+              onPressed: null,
+            ),
+          ),
         );
 
         expect(find.byType(CircularProgressIndicator), findsOneWidget);
       });
 
-      testWidgets('renders variants: contained, outlined, text', (tester) async {
+      testWidgets('renders variants: contained, outlined, text',
+          (tester) async {
         for (final variant in tecta.AppButtonVariant.values) {
           await tester.pumpWidget(
             _wrap(
-              tecta.AppButton(label: 'Variant ${variant.name}', variant: variant, onPressed: () {}),
+              tecta.AppButton(
+                label: 'Variant ${variant.name}',
+                variant: variant,
+                onPressed: () {},
+              ),
             ),
           );
           expect(find.text('Variant ${variant.name}'), findsOneWidget);
@@ -50,7 +77,12 @@ void main() {
     group('AppTextField', () {
       testWidgets('displays placeholder and initialValue', (tester) async {
         await tester.pumpWidget(
-          _wrap(const tecta.AppTextField(placeholder: 'Enter username', initialValue: 'budi')),
+          _wrap(
+            const tecta.AppTextField(
+              placeholder: 'Enter username',
+              initialValue: 'budi',
+            ),
+          ),
         );
 
         expect(find.text('budi'), findsOneWidget);
@@ -60,7 +92,10 @@ void main() {
         String? changedValue;
         await tester.pumpWidget(
           _wrap(
-            tecta.AppTextField(placeholder: 'Type here', onChanged: (val) => changedValue = val),
+            tecta.AppTextField(
+              placeholder: 'Type here',
+              onChanged: (val) => changedValue = val,
+            ),
           ),
         );
 
@@ -70,7 +105,12 @@ void main() {
 
       testWidgets('obscures text when obscureText is true', (tester) async {
         await tester.pumpWidget(
-          _wrap(const tecta.AppTextField(initialValue: 'secret', obscureText: true)),
+          _wrap(
+            const tecta.AppTextField(
+              initialValue: 'secret',
+              obscureText: true,
+            ),
+          ),
         );
 
         final textField = tester.widget<TextField>(find.byType(TextField));

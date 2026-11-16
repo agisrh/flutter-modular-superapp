@@ -3,7 +3,9 @@ import 'feature_module.dart';
 
 /// Registry of all [ApiServiceSpec] instances declared across active feature modules.
 class ApiServiceRegistry {
-  ApiServiceRegistry(List<ApiServiceSpec> specs) : _specs = List.unmodifiable(specs), _byName = {} {
+  ApiServiceRegistry(List<ApiServiceSpec> specs)
+      : _specs = List.unmodifiable(specs),
+        _byName = {} {
     for (final spec in specs) {
       final name = spec.name;
       if (!ApiServiceSpec.isValidName(name)) {

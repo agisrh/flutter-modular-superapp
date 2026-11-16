@@ -1,8 +1,6 @@
 import 'dart:async';
-
 import 'di/injection.dart';
 import 'routes/app_router.dart';
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:core_api/core_api.dart' hide State;
@@ -173,7 +171,10 @@ class _SuperAppState extends State<SuperApp> {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      supportedLocales: const [Locale('en'), Locale('id')],
+      supportedLocales: const [
+        Locale('en'),
+        Locale('id'),
+      ],
     );
   }
 }

@@ -38,7 +38,11 @@ class AllowlistEntry {
 }
 
 class SizeReport {
-  const SizeReport({required this.tooLong, required this.grown, required this.stale});
+  const SizeReport({
+    required this.tooLong,
+    required this.grown,
+    required this.stale,
+  });
 
   /// Files over the limit that have no allowlist entry.
   final Map<String, int> tooLong;
@@ -60,7 +64,8 @@ List<AllowlistEntry> parseAllowlist(String text) {
     if (line.isEmpty) continue;
     final parts = line.split(RegExp(r'\s+'));
     if (parts.length != 2 || int.tryParse(parts[1]) == null) {
-      throw FormatException('Invalid allowlist line: "$raw" (expected "<path> <maxLines>")');
+      throw FormatException(
+          'Invalid allowlist line: "$raw" (expected "<path> <maxLines>")');
     }
     entries.add(AllowlistEntry(parts[0], int.parse(parts[1])));
   }
@@ -71,9 +76,11 @@ List<AllowlistEntry> parseAllowlist(String text) {
 Map<String, int> measure(String root) {
   final sizes = <String, int>{};
   final base = Directory(root).absolute.path;
-  for (final entity in Directory(root).listSync(recursive: true, followLinks: false)) {
+  for (final entity
+      in Directory(root).listSync(recursive: true, followLinks: false)) {
     if (entity is! File) continue;
-    final relative = entity.absolute.path.substring(base.length + 1).replaceAll('\\', '/');
+    final relative =
+        entity.absolute.path.substring(base.length + 1).replaceAll('\\', '/');
     if (!_isChecked(relative)) continue;
     sizes[relative] = entity.readAsLinesSync().length;
   }
@@ -82,7 +89,8 @@ Map<String, int> measure(String root) {
 
 bool _isChecked(String relative) {
   final segments = relative.split('/');
-  if (segments.take(segments.length - 1).any(_skippedDirs.contains)) return false;
+  if (segments.take(segments.length - 1).any(_skippedDirs.contains))
+    return false;
   if (!_extensions.any(relative.endsWith)) return false;
   if (_generated.hasMatch(relative)) return false;
   return !_skippedPrefixes.any(relative.startsWith);

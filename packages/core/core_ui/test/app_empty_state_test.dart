@@ -3,7 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Widget _wrap(Widget child) {
-  return MaterialApp(home: Scaffold(body: child));
+  return MaterialApp(
+    home: Scaffold(
+      body: child,
+    ),
+  );
 }
 
 void main() {
@@ -23,9 +27,15 @@ void main() {
       expect(find.text('Please reload this page later.'), findsOneWidget);
     });
 
-    testWidgets('does not render empty text when description is null', (tester) async {
+    testWidgets('does not render empty text when description is null',
+        (tester) async {
       await tester.pumpWidget(
-        _wrap(const AppEmptyState(illustration: SizedBox(), title: 'Title Only')),
+        _wrap(
+          const AppEmptyState(
+            illustration: SizedBox(),
+            title: 'Title Only',
+          ),
+        ),
       );
 
       expect(find.text('Title Only'), findsOneWidget);
@@ -33,7 +43,8 @@ void main() {
       expect(find.byType(Text), findsOneWidget);
     });
 
-    testWidgets('renders action button and triggers callback on tap', (tester) async {
+    testWidgets('renders action button and triggers callback on tap',
+        (tester) async {
       var tapped = false;
 
       await tester.pumpWidget(
@@ -57,7 +68,8 @@ void main() {
       expect(tapped, isTrue);
     });
 
-    testWidgets('does not render action button when actionLabel is null', (tester) async {
+    testWidgets('does not render action button when actionLabel is null',
+        (tester) async {
       await tester.pumpWidget(
         _wrap(
           const AppEmptyState(
@@ -71,13 +83,17 @@ void main() {
       expect(find.byType(AppButton), findsNothing);
     });
 
-    testWidgets('renders custom action widget when action is provided', (tester) async {
+    testWidgets('renders custom action widget when action is provided',
+        (tester) async {
       await tester.pumpWidget(
         _wrap(
           const AppEmptyState(
             illustration: SizedBox(),
             title: 'Custom Action',
-            action: ElevatedButton(onPressed: null, child: Text('Custom')),
+            action: ElevatedButton(
+              onPressed: null,
+              child: Text('Custom'),
+            ),
           ),
         ),
       );

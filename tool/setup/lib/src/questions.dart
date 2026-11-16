@@ -13,7 +13,8 @@ abstract final class Hints {
   static const baseUrls =
       'The address of your backend, without a path, for example https://api.company.com.\n'
       'No backend yet? Keep the examples: demo mode answers without a server. Production must use https.';
-  static const holder = 'Written into the license file, for example your company name.';
+  static const holder =
+      'Written into the license file, for example your company name.';
 }
 
 /// Wraps a validator that throws [AnswerException] as an [AnswerCheck].
@@ -43,7 +44,8 @@ abstract final class Questions {
   };
 
   /// The base URL of every flavor: the given ones, asked ones or the examples.
-  static Map<String, String> baseUrls(Prompter prompter, Map<String, String> given,
+  static Map<String, String> baseUrls(
+      Prompter prompter, Map<String, String> given,
       {required bool interactive}) {
     if (interactive && given.length < flavors.length) {
       prompter.heading('Backend');
@@ -66,7 +68,8 @@ abstract final class Questions {
   static bool demoMode(Prompter prompter) {
     prompter.note(
         'Demo mode answers API calls with built-in sample data, so the app runs without a backend. It only applies to the development flavor.');
-    return prompter.yesNo('Use demo mode in the development flavor?', defaultYes: true);
+    return prompter.yesNo('Use demo mode in the development flavor?',
+        defaultYes: true);
   }
 
   static LoginIdentifierKind login(Prompter prompter) {
@@ -76,7 +79,8 @@ abstract final class Questions {
         'Users sign in with',
         const [
           PromptChoice('email', 'email', 'an email address'),
-          PromptChoice('username', 'username', 'a username or an employee number'),
+          PromptChoice(
+              'username', 'username', 'a username or an employee number'),
         ],
         defaultValue: 'email');
     return LoginIdentifierKind.values.firstWhere((k) => k.name == value);
@@ -86,16 +90,20 @@ abstract final class Questions {
     final value = prompter.choose(
         'UI kit',
         const [
-          PromptChoice('tecta', 'tecta', 'the design system this template is built on'),
-          PromptChoice('material', 'material', 'plain Material widgets, no extra dependency'),
+          PromptChoice(
+              'tecta', 'tecta', 'the design system this template is built on'),
+          PromptChoice('material', 'material',
+              'plain Material widgets, no extra dependency'),
         ],
         defaultValue: 'tecta');
     return UiKit.values.firstWhere((k) => k.name == value);
   }
 
   /// The ids of apps that already exist in Google Play and the App Store, or null for a new app.
-  static ({String android, String ios})? storeIds(Prompter prompter, String suggested) {
-    if (!prompter.yesNo('Does the app already exist in Google Play or the App Store?',
+  static ({String android, String ios})? storeIds(
+      Prompter prompter, String suggested) {
+    if (!prompter.yesNo(
+        'Does the app already exist in Google Play or the App Store?',
         defaultYes: false)) {
       return null;
     }
@@ -103,7 +111,8 @@ abstract final class Questions {
         'Use the ids exactly as they are in the stores; they cannot be changed after release.',
         important: true);
     final android = prompter.ask('Android application id',
-        defaultValue: suggested, check: checking(SetupAnswers.validateAndroidId));
+        defaultValue: suggested,
+        check: checking(SetupAnswers.validateAndroidId));
     final ios = prompter.ask('iOS bundle id',
         defaultValue: android, check: checking(SetupAnswers.validateIosId));
     return (android: android, ios: ios);

@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:io';
-
 import 'package:path/path.dart' as p;
 
 typedef IconLookup = Set<String>? Function(String repoRoot);
@@ -8,7 +7,11 @@ typedef IconLookup = Set<String>? Function(String repoRoot);
 class SolarIconValidator {
   /// Validates [iconName]. If invalid and icons are available, throws [ArgumentError]
   /// with the closest match suggestion. If icons cannot be loaded, prints a warning to stderr.
-  static void validate(String iconName, {required String repoRoot, IconLookup? iconLookup}) {
+  static void validate(
+    String iconName, {
+    required String repoRoot,
+    IconLookup? iconLookup,
+  }) {
     final validIcons = (iconLookup ?? loadValidIcons)(repoRoot);
     if (validIcons == null || validIcons.isEmpty) {
       stderr.writeln(
@@ -23,7 +26,9 @@ class SolarIconValidator {
     }
 
     final closest = findClosest(iconName, validIcons);
-    throw ArgumentError('Unknown icon "$iconName" in SolarIcons. Did you mean "$closest"?');
+    throw ArgumentError(
+      'Unknown icon "$iconName" in SolarIcons. Did you mean "$closest"?',
+    );
   }
 
   /// Finds and scans solar_iconkit declarations using package_config.json found at or near [repoRoot].
@@ -53,19 +58,23 @@ class SolarIconValidator {
     addCandidate(p.join(repoRoot, 'apps', 'main_app'));
     addCandidate(p.join(repoRoot, 'packages', 'core', 'core_ui'));
 
-    _scanDirForPackageConfigs(Directory(p.join(repoRoot, 'apps')), candidateConfigs);
-    _scanDirForPackageConfigs(Directory(p.join(repoRoot, 'packages')), candidateConfigs);
+    _scanDirForPackageConfigs(
+        Directory(p.join(repoRoot, 'apps')), candidateConfigs);
+    _scanDirForPackageConfigs(
+        Directory(p.join(repoRoot, 'packages')), candidateConfigs);
 
     return candidateConfigs;
   }
 
-  static void _scanDirForPackageConfigs(Directory dir, List<File> candidateConfigs) {
+  static void _scanDirForPackageConfigs(
+      Directory dir, List<File> candidateConfigs) {
     if (!dir.existsSync()) return;
     try {
       for (final entity in dir.listSync(recursive: true)) {
         if (entity is Directory && p.basename(entity.path) == '.dart_tool') {
           final f = File(p.join(entity.path, 'package_config.json'));
-          if (f.existsSync() && !candidateConfigs.any((c) => c.path == f.path)) {
+          if (f.existsSync() &&
+              !candidateConfigs.any((c) => c.path == f.path)) {
             candidateConfigs.add(f);
           }
         }
@@ -75,7 +84,8 @@ class SolarIconValidator {
 
   static Set<String>? _scanIconsFromConfig(File configFile) {
     try {
-      final json = jsonDecode(configFile.readAsStringSync()) as Map<String, dynamic>;
+      final json =
+          jsonDecode(configFile.readAsStringSync()) as Map<String, dynamic>;
       final packages = json['packages'] as List<dynamic>?;
       if (packages == null) return null;
 
@@ -148,7 +158,11 @@ class SolarIconValidator {
       v1[0] = i + 1;
       for (int j = 0; j < t.length; j++) {
         final cost = (s.codeUnitAt(i) == t.codeUnitAt(j)) ? 0 : 1;
-        v1[j + 1] = [v1[j] + 1, v0[j + 1] + 1, v0[j] + cost].reduce((a, b) => a < b ? a : b);
+        v1[j + 1] = [
+          v1[j] + 1,
+          v0[j + 1] + 1,
+          v0[j] + cost,
+        ].reduce((a, b) => a < b ? a : b);
       }
       for (int j = 0; j <= t.length; j++) {
         v0[j] = v1[j];

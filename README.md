@@ -228,7 +228,7 @@ Run them with `dart run melos run <script>`; `dart run melos run` alone lists ev
 
 ## Quality rules
 
-- Files stay under 300 lines; `check:size` enforces it. Code is formatted with `dart format` at 100 columns (`melos run format:fix`).
+- Files stay under 300 lines; `check:size` enforces it. Code is formatted with `dart format` (`melos run format:fix`).
 - Code, comments, tests, docs and commit messages are in English. Only translation files such as `*_id.arb` may use another
   language, and `doctor` checks it.
 - Generated files (`*.config.dart`) are git-ignored: run `melos run gen` after switching branches or changing DI.

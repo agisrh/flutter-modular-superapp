@@ -22,7 +22,11 @@ abstract final class EnvRules {
   static const defaultLocalBox = 'app_box';
 
   /// Returns the normalized base URL (with a trailing slash), or throws.
-  static String resolveBaseUrl(String raw, {required String fallback, required bool strict}) {
+  static String resolveBaseUrl(
+    String raw, {
+    required String fallback,
+    required bool strict,
+  }) {
     final trimmed = raw.trim();
     if (trimmed.isEmpty) {
       if (strict) {
@@ -40,13 +44,24 @@ abstract final class EnvRules {
       _checkUrlProblem(value, label: 'BASE_URL', strict: strict);
 
   /// Describes why [value] is not a usable base URL for [serviceName], or null when it is fine.
-  static String? serviceBaseUrlProblem(String serviceName, String value, {required bool strict}) =>
-      _checkUrlProblem(value, label: 'API service "$serviceName" base URL', strict: strict);
+  static String? serviceBaseUrlProblem(
+    String serviceName,
+    String value, {
+    required bool strict,
+  }) =>
+      _checkUrlProblem(
+        value,
+        label: 'API service "$serviceName" base URL',
+        strict: strict,
+      );
 
-  static String? _checkUrlProblem(String value, {required String label, required bool strict}) {
+  static String? _checkUrlProblem(
+    String value, {
+    required String label,
+    required bool strict,
+  }) {
     final uri = Uri.tryParse(value);
-    final isAbsolute =
-        uri != null &&
+    final isAbsolute = uri != null &&
         uri.hasScheme &&
         uri.host.isNotEmpty &&
         (uri.scheme == 'http' || uri.scheme == 'https');
@@ -82,9 +97,12 @@ abstract final class EnvRules {
 
     if (chosen.isEmpty) {
       if (strict) {
-        throw EnvConfigException(['API service "${spec.name}" base URL is not set.']);
+        throw EnvConfigException([
+          'API service "${spec.name}" base URL is not set.',
+        ]);
       }
-      return _withSlash(globalBase.isEmpty ? 'https://example.invalid' : globalBase);
+      return _withSlash(
+          globalBase.isEmpty ? 'https://example.invalid' : globalBase);
     }
 
     final problem = serviceBaseUrlProblem(spec.name, chosen, strict: strict);
@@ -132,13 +150,8 @@ abstract final class EnvRules {
       }
     }
 
-    check(
-      () => resolveBaseUrl(
-        baseUrl,
-        fallback: 'https://example.invalid',
-        strict: baseUrlStrict ?? strict,
-      ),
-    );
+    check(() => resolveBaseUrl(baseUrl,
+        fallback: 'https://example.invalid', strict: baseUrlStrict ?? strict));
     check(() => resolveFlavor(flavor, strict: strict));
     check(() => resolveLocalBox(localBox, strict: strict));
 
@@ -147,18 +160,18 @@ abstract final class EnvRules {
       final globalEffective = baseUrl.trim();
       final backendRequired = baseUrlStrict ?? strict;
       for (final spec in serviceRegistry.specs) {
-        check(
-          () => resolveServiceBaseUrl(
-            spec,
-            flavorValue,
-            globalBase: globalEffective,
-            strict: backendRequired,
-          ),
-        );
+        check(() => resolveServiceBaseUrl(
+              spec,
+              flavorValue,
+              globalBase: globalEffective,
+              strict: backendRequired,
+            ));
         if (backendRequired &&
             spec.auth.type == ApiAuthType.staticToken &&
             (spec.auth.token == null || spec.auth.token!.trim().isEmpty)) {
-          problems.add('API service "${spec.name}" static token is not set.');
+          problems.add(
+            'API service "${spec.name}" static token is not set.',
+          );
         }
       }
     }
@@ -178,4 +191,10 @@ String resolveServiceBaseUrl(
   Flavor flavor, {
   required String globalBase,
   required bool strict,
-}) => EnvRules.resolveServiceBaseUrl(spec, flavor, globalBase: globalBase, strict: strict);
+}) =>
+    EnvRules.resolveServiceBaseUrl(
+      spec,
+      flavor,
+      globalBase: globalBase,
+      strict: strict,
+    );

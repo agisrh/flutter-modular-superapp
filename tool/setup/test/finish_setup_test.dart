@@ -17,11 +17,16 @@ void main() {
   });
   tearDown(() => dir.deleteSync(recursive: true));
 
-  void withSdk() => Directory('${dir.path}/${FinishSetup.sdkPath}').createSync(recursive: true);
+  void withSdk() => Directory('${dir.path}/${FinishSetup.sdkPath}')
+      .createSync(recursive: true);
 
   Future<void> run(FakeCommands commands, ScriptedPrompter prompter,
           {bool? runSetup, bool macOS = false}) =>
-      FinishSetup(commands: commands, prompter: prompter, runSetup: runSetup, isMacOS: macOS)
+      FinishSetup(
+              commands: commands,
+              prompter: prompter,
+              runSetup: runSetup,
+              isMacOS: macOS)
           .run(repo, report);
 
   test('runs melos setup in the project when the SDK is there', () async {
@@ -45,7 +50,8 @@ void main() {
     expect(commands.runs.last, ['dart', 'run', 'melos', 'run', 'setup']);
   });
 
-  test('without FVM and without the SDK it explains instead of failing', () async {
+  test('without FVM and without the SDK it explains instead of failing',
+      () async {
     final commands = FakeCommands(installed: {'git'});
     await run(commands, ScriptedPrompter([]));
 
@@ -94,7 +100,8 @@ void main() {
   });
 
   group('CocoaPods on macOS', () {
-    void withIos() => Directory('${dir.path}/${FinishSetup.iosPath}').createSync(recursive: true);
+    void withIos() => Directory('${dir.path}/${FinishSetup.iosPath}')
+        .createSync(recursive: true);
 
     test('updates the spec index after a successful setup', () async {
       withSdk();
@@ -107,7 +114,8 @@ void main() {
       expect(report.changes.any((c) => c.contains('CocoaPods')), isTrue);
     });
 
-    test('is skipped off macOS, without an iOS folder or without pod', () async {
+    test('is skipped off macOS, without an iOS folder or without pod',
+        () async {
       withSdk();
       var commands = FakeCommands();
       await run(commands, ScriptedPrompter([]), macOS: false);
@@ -151,10 +159,12 @@ void main() {
       expect(commands.runs.last, ['pod', 'repo', 'update']);
     });
 
-    test('when the whole setup is declined the command is still listed', () async {
+    test('when the whole setup is declined the command is still listed',
+        () async {
       withIos();
       await run(FakeCommands(), ScriptedPrompter(['n']), macOS: true);
-      expect(report.nextSteps.any((s) => s.startsWith('pod repo update')), isTrue);
+      expect(
+          report.nextSteps.any((s) => s.startsWith('pod repo update')), isTrue);
     });
   });
 }

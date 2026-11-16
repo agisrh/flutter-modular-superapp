@@ -15,13 +15,19 @@ abstract class Failure extends Equatable {
   List<Object?> get props => [message, statusCode, errorCode];
 
   @override
-  String toString() => 'Failure(message: $message, statusCode: $statusCode, errorCode: $errorCode)';
+  String toString() =>
+      'Failure(message: $message, statusCode: $statusCode, errorCode: $errorCode)';
 }
 
 /// Represents failures related to server responses (e.g., 500, 404).
 class ServerFailure extends Failure {
   final dynamic data;
-  const ServerFailure(super.message, {super.statusCode, super.errorCode, this.data});
+  const ServerFailure(
+    super.message, {
+    super.statusCode,
+    super.errorCode,
+    this.data,
+  });
 
   @override
   List<Object?> get props => [message, statusCode, errorCode, data];
@@ -34,7 +40,11 @@ class NetworkFailure extends Failure {
 
 /// Represents authentication-related failures (e.g., 401).
 class AuthFailure extends Failure {
-  const AuthFailure(super.message, {super.statusCode, super.errorCode});
+  const AuthFailure(
+    super.message, {
+    super.statusCode,
+    super.errorCode,
+  });
 }
 
 /// A generic failure for unexpected errors.

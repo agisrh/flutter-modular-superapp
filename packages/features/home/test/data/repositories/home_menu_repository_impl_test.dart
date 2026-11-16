@@ -30,7 +30,8 @@ class _FailingHomeMenuDataSource implements HomeMenuDataSource {
   }
 }
 
-FeatureMenuEntry _entry(String id, {int order = 0, MenuAccess access = MenuAccess.permission}) {
+FeatureMenuEntry _entry(String id,
+    {int order = 0, MenuAccess access = MenuAccess.permission}) {
   return FeatureMenuEntry(
     id: id,
     routePath: '/$id',
@@ -59,7 +60,12 @@ void main() {
               'order': 1,
               'permissions': ['READ', 'CREATE'],
             },
-            {'code': 'gate_check', 'enabled': false, 'order': 2, 'permissions': <String>[]},
+            {
+              'code': 'gate_check',
+              'enabled': false,
+              'order': 2,
+              'permissions': <String>[]
+            },
           ],
         },
       });
@@ -73,7 +79,9 @@ void main() {
   });
 
   group('HomeMenuRepositoryImpl', () {
-    test('bypasses API call completely when registry has no permission-gated entries', () async {
+    test(
+        'bypasses API call completely when registry has no permission-gated entries',
+        () async {
       final dataSource = _TrackingHomeMenuDataSource([]);
       final registry = FeatureMenuRegistry([
         _entry('public_1', order: 10, access: MenuAccess.public),
@@ -84,13 +92,16 @@ void main() {
       final result = await repository.getVisibleMenus();
 
       expect(dataSource.callCount, 0); // Verified never called
-      result.fold((failure) => fail('Expected Right, got Left($failure)'), (menuResult) {
+      result.fold((failure) => fail('Expected Right, got Left($failure)'),
+          (menuResult) {
         expect(menuResult.permissionsUnavailable, isFalse);
-        expect(menuResult.menus.map((m) => m.entry.id).toList(), ['public_2', 'public_1']);
+        expect(menuResult.menus.map((m) => m.entry.id).toList(),
+            ['public_2', 'public_1']);
       });
     });
 
-    test('implements full policy table for public and permission entries', () async {
+    test('implements full policy table for public and permission entries',
+        () async {
       // 1. pub_unmentioned: public + backend does not mention -> visible
       // 2. pub_enabled: public + backend enabled: true -> visible
       // 3. pub_disabled: public + backend enabled: false -> hidden
@@ -98,10 +109,14 @@ void main() {
       // 5. perm_enabled: permission + backend enabled: true -> visible
       // 6. perm_disabled: permission + backend enabled: false -> hidden
       final dataSource = _TrackingHomeMenuDataSource([
-        const FeaturePermissionModel(code: 'pub_enabled', enabled: true, order: 2),
-        const FeaturePermissionModel(code: 'pub_disabled', enabled: false, order: 3),
-        const FeaturePermissionModel(code: 'perm_enabled', enabled: true, order: 4),
-        const FeaturePermissionModel(code: 'perm_disabled', enabled: false, order: 5),
+        const FeaturePermissionModel(
+            code: 'pub_enabled', enabled: true, order: 2),
+        const FeaturePermissionModel(
+            code: 'pub_disabled', enabled: false, order: 3),
+        const FeaturePermissionModel(
+            code: 'perm_enabled', enabled: true, order: 4),
+        const FeaturePermissionModel(
+            code: 'perm_disabled', enabled: false, order: 5),
       ]);
 
       final registry = FeatureMenuRegistry([
@@ -117,7 +132,8 @@ void main() {
       final result = await repository.getVisibleMenus();
 
       expect(dataSource.callCount, 1);
-      result.fold((failure) => fail('Expected Right, got Left($failure)'), (menuResult) {
+      result.fold((failure) => fail('Expected Right, got Left($failure)'),
+          (menuResult) {
         expect(menuResult.permissionsUnavailable, isFalse);
         final visibleIds = menuResult.menus.map((m) => m.entry.id).toList();
         expect(visibleIds, ['pub_unmentioned', 'pub_enabled', 'perm_enabled']);
@@ -125,7 +141,8 @@ void main() {
       });
     });
 
-    test('backend order overrides entry.order and normalizes case/whitespace', () async {
+    test('backend order overrides entry.order and normalizes case/whitespace',
+        () async {
       final dataSource = _TrackingHomeMenuDataSource([
         const FeaturePermissionModel(code: ' ORDERS ', enabled: true, order: 1),
         const FeaturePermissionModel(code: 'reports', enabled: true, order: 5),
@@ -138,8 +155,10 @@ void main() {
       final repository = HomeMenuRepositoryImpl(dataSource, registry);
       final result = await repository.getVisibleMenus();
 
-      result.fold((failure) => fail('Expected Right, got Left($failure)'), (menuResult) {
-        expect(menuResult.menus.map((m) => m.entry.id).toList(), ['orders', 'reports']);
+      result.fold((failure) => fail('Expected Right, got Left($failure)'),
+          (menuResult) {
+        expect(menuResult.menus.map((m) => m.entry.id).toList(),
+            ['orders', 'reports']);
         expect(menuResult.menus.map((m) => m.order).toList(), [1, 5]);
       });
     });
@@ -151,7 +170,11 @@ void main() {
           ServerResponseException(
             statusCode: 500,
             message: 'HTTP 500',
-            data: const {'success': false, 'code': 'SERVICE_UNAVAILABLE', 'message': 'Down'},
+            data: const {
+              'success': false,
+              'code': 'SERVICE_UNAVAILABLE',
+              'message': 'Down'
+            },
           ),
         );
         final registry = FeatureMenuRegistry([
@@ -163,16 +186,19 @@ void main() {
         final result = await repository.getVisibleMenus();
 
         result.fold(
-          (failure) => fail('Expected Right with fallback public modules, got Left($failure)'),
+          (failure) => fail(
+              'Expected Right with fallback public modules, got Left($failure)'),
           (menuResult) {
             expect(menuResult.permissionsUnavailable, isTrue);
-            expect(menuResult.menus.map((m) => m.entry.id).toList(), ['public_app']);
+            expect(menuResult.menus.map((m) => m.entry.id).toList(),
+                ['public_app']);
           },
         );
       },
     );
 
-    test('API failure without public entries returns Left(ServerFailure)', () async {
+    test('API failure without public entries returns Left(ServerFailure)',
+        () async {
       final dataSource = _FailingHomeMenuDataSource(
         ServerResponseException(
           statusCode: 500,

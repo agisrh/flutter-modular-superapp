@@ -13,10 +13,12 @@ class TerminalCommandRunner implements CommandRunner {
   Future<bool> exists(String command) => inner.exists(command);
 
   @override
-  Future<String?> output(String command, List<String> args) => inner.output(command, args);
+  Future<String?> output(String command, List<String> args) =>
+      inner.output(command, args);
 
   @override
-  Future<int> run(String command, List<String> args, {String? workingDirectory}) async {
+  Future<int> run(String command, List<String> args,
+      {String? workingDirectory}) async {
     terminal.suspend();
     try {
       return await inner.run(command, args, workingDirectory: workingDirectory);

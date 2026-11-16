@@ -1,5 +1,4 @@
 import 'dart:io';
-
 import 'package:path/path.dart' as p;
 
 import 'markers.dart';
@@ -45,15 +44,18 @@ class RegistrationContext {
       return null;
     }
     if (!mainAppPubspecFile.existsSync()) {
-      onError('File not found: ${p.relative(mainAppPubspecPath, from: repoRoot)}.');
+      onError(
+          'File not found: ${p.relative(mainAppPubspecPath, from: repoRoot)}.');
       return null;
     }
     if (!demoModulesFile.existsSync()) {
-      onError('File not found: ${p.relative(demoModulesPath, from: repoRoot)}.');
+      onError(
+          'File not found: ${p.relative(demoModulesPath, from: repoRoot)}.');
       return null;
     }
     if (seed && !demoModePubspecFile.existsSync()) {
-      onError('File not found: ${p.relative(demoModePubspecPath, from: repoRoot)}.');
+      onError(
+          'File not found: ${p.relative(demoModePubspecPath, from: repoRoot)}.');
       return null;
     }
 

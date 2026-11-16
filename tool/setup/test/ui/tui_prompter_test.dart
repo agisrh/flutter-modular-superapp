@@ -11,7 +11,8 @@ const _ctrlC = [3];
 List<int> _type(String text) => text.codeUnits;
 
 class _Session {
-  _Session(List<int> bytes, {Ansi ansi = const Ansi(colors: false), int columns = 80}) {
+  _Session(List<int> bytes,
+      {Ansi ansi = const Ansi(colors: false), int columns = 80}) {
     var i = 0;
     prompter = TuiPrompter(
       keys: KeyReader(() => i < bytes.length ? bytes[i++] : -1),
@@ -34,14 +35,20 @@ void main() {
   group('choose', () {
     test('Enter takes the default', () {
       final s = _Session(_enter);
-      expect(s.prompter.choose('UI kit', _kits, defaultValue: 'tecta'), 'tecta');
+      expect(
+          s.prompter.choose('UI kit', _kits, defaultValue: 'tecta'), 'tecta');
     });
 
     test('arrow keys move, and wrap around', () {
       expect(
-          _Session([..._down, ..._enter]).prompter.choose('UI kit', _kits, defaultValue: 'tecta'),
+          _Session([..._down, ..._enter])
+              .prompter
+              .choose('UI kit', _kits, defaultValue: 'tecta'),
           'material');
-      expect(_Session([..._up, ..._enter]).prompter.choose('UI kit', _kits, defaultValue: 'tecta'),
+      expect(
+          _Session([..._up, ..._enter])
+              .prompter
+              .choose('UI kit', _kits, defaultValue: 'tecta'),
           'material');
       expect(
           _Session([..._down, ..._down, ..._enter])
@@ -52,10 +59,13 @@ void main() {
 
     test('a number jumps to that option', () {
       final s = _Session([..._type('2'), ..._enter]);
-      expect(s.prompter.choose('UI kit', _kits, defaultValue: 'tecta'), 'material');
+      expect(s.prompter.choose('UI kit', _kits, defaultValue: 'tecta'),
+          'material');
     });
 
-    test('shows the options with their meaning, then folds the answer into one line', () {
+    test(
+        'shows the options with their meaning, then folds the answer into one line',
+        () {
       final s = _Session([..._down, ..._enter]);
       s.prompter.choose('UI kit', _kits, defaultValue: 'tecta');
 
@@ -88,9 +98,12 @@ void main() {
 
     test('an empty default means empty is allowed', () {
       final s = _Session(_enter);
-      expect(s.prompter.ask('Remote URL (empty = set it later)', defaultValue: ''), '');
+      expect(
+          s.prompter.ask('Remote URL (empty = set it later)', defaultValue: ''),
+          '');
       expect(s.out.toString(), isNot(contains('A value is required.')));
-      expect(s.out.toString(), contains('✔ Remote URL (empty = set it later)  (left empty)'));
+      expect(s.out.toString(),
+          contains('✔ Remote URL (empty = set it later)  (left empty)'));
     });
 
     test('an empty default still takes what was typed', () {
@@ -105,8 +118,17 @@ void main() {
     });
 
     test('an answer the check rejects is explained and asked again', () {
-      final s = _Session([..._type('bad'), ..._enter, 127, 127, 127, ..._type('ok'), ..._enter]);
-      final answer = s.prompter.ask('Id', check: (a) => a.contains('bad') ? 'Not an id.' : null);
+      final s = _Session([
+        ..._type('bad'),
+        ..._enter,
+        127,
+        127,
+        127,
+        ..._type('ok'),
+        ..._enter
+      ]);
+      final answer = s.prompter
+          .ask('Id', check: (a) => a.contains('bad') ? 'Not an id.' : null);
       expect(answer, 'ok');
       expect(s.out.toString(), contains('Not an id.'));
     });
@@ -126,11 +148,28 @@ void main() {
   group('yesNo', () {
     test('Enter takes the default, y and n answer, arrows switch', () {
       expect(_Session(_enter).prompter.yesNo('Go?', defaultYes: true), isTrue);
-      expect(_Session(_enter).prompter.yesNo('Go?', defaultYes: false), isFalse);
-      expect(_Session([..._type('n'), ..._enter]).prompter.yesNo('Go?', defaultYes: true), isFalse);
-      expect(_Session([..._type('Y'), ..._enter]).prompter.yesNo('Go?', defaultYes: false), isTrue);
-      expect(_Session([..._right, ..._enter]).prompter.yesNo('Go?', defaultYes: true), isFalse);
-      expect(_Session([..._left, ..._enter]).prompter.yesNo('Go?', defaultYes: false), isTrue);
+      expect(
+          _Session(_enter).prompter.yesNo('Go?', defaultYes: false), isFalse);
+      expect(
+          _Session([..._type('n'), ..._enter])
+              .prompter
+              .yesNo('Go?', defaultYes: true),
+          isFalse);
+      expect(
+          _Session([..._type('Y'), ..._enter])
+              .prompter
+              .yesNo('Go?', defaultYes: false),
+          isTrue);
+      expect(
+          _Session([..._right, ..._enter])
+              .prompter
+              .yesNo('Go?', defaultYes: true),
+          isFalse);
+      expect(
+          _Session([..._left, ..._enter])
+              .prompter
+              .yesNo('Go?', defaultYes: false),
+          isTrue);
     });
 
     test('Ctrl+C cancels', () {

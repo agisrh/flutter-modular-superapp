@@ -6,7 +6,8 @@ import 'ui/ansi.dart';
 
 /// One tool the project needs and what to do when it is missing.
 class PreflightCheck {
-  const PreflightCheck(this.name, this.ok, {this.fix = '', this.optional = false});
+  const PreflightCheck(this.name, this.ok,
+      {this.fix = '', this.optional = false});
 
   final String name;
   final bool ok;
@@ -44,18 +45,22 @@ class Preflight {
             ? 'cd apps/main_app && fvm install (the wizard can do it for you at the end)'
             : 'install FVM first, then run fvm install in apps/main_app',
       ),
-      PreflightCheck('Java (JDK) for Android builds', await commands.exists('java'),
+      PreflightCheck(
+          'Java (JDK) for Android builds', await commands.exists('java'),
           fix: 'install a JDK 17 or Android Studio', optional: true),
       if (macOS) ...[
-        PreflightCheck('Xcode', await commands.output('xcodebuild', ['-version']) != null,
+        PreflightCheck(
+            'Xcode', await commands.output('xcodebuild', ['-version']) != null,
             fix: 'install Xcode from the App Store and open it once'),
-        PreflightCheck('CocoaPods', await commands.exists('pod'), fix: 'brew install cocoapods'),
+        PreflightCheck('CocoaPods', await commands.exists('pod'),
+            fix: 'brew install cocoapods'),
       ],
     ];
   }
 
   /// A short, readable summary of the checks.
-  static String format(List<PreflightCheck> checks, {Ansi ansi = const Ansi(colors: false)}) {
+  static String format(List<PreflightCheck> checks,
+      {Ansi ansi = const Ansi(colors: false)}) {
     final lines = [
       for (final c in checks)
         ansi.colors

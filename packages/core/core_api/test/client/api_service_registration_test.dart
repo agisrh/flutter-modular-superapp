@@ -33,7 +33,8 @@ ApiServiceSpec _spec(
   String override = '',
   ApiAuthSpec auth = const ApiAuthSpec.none(),
 }) {
-  return ApiServiceSpec(name: name, baseUrls: urls, baseUrlOverride: override, auth: auth);
+  return ApiServiceSpec(
+      name: name, baseUrls: urls, baseUrlOverride: override, auth: auth);
 }
 
 void main() {
@@ -63,11 +64,15 @@ void main() {
   }
 
   group('registerApiServices', () {
-    test('registers a named client per spec in GetIt and in the client registry', () {
+    test(
+        'registers a named client per spec in GetIt and in the client registry',
+        () {
       register([_spec('reports'), _spec('orders')]);
 
-      expect(getIt<CoreApiService>(instanceName: 'reports'), same(clients.byName('reports')));
-      expect(getIt<CoreApiService>(instanceName: 'orders'), same(clients.byName('orders')));
+      expect(getIt<CoreApiService>(instanceName: 'reports'),
+          same(clients.byName('reports')));
+      expect(getIt<CoreApiService>(instanceName: 'orders'),
+          same(clients.byName('orders')));
       expect(clients.services.keys, containsAll(['reports', 'orders']));
     });
 
@@ -75,22 +80,26 @@ void main() {
       register(const []);
 
       expect(clients.services, isEmpty);
-      expect(getIt.isRegistered<CoreApiService>(instanceName: 'reports'), isFalse);
+      expect(
+          getIt.isRegistered<CoreApiService>(instanceName: 'reports'), isFalse);
     });
 
-    test('resolves the base URL from the override, then the flavor URL, then the global URL', () {
+    test(
+        'resolves the base URL from the override, then the flavor URL, then the global URL',
+        () {
       register([
-        _spec(
-          'overridden',
-          override: 'https://override.example.test',
-          urls: {Flavor.production: 'https://flavor.example.test'},
-        ),
-        _spec('flavored', urls: {Flavor.production: 'https://flavor.example.test'}),
+        _spec('overridden',
+            override: 'https://override.example.test',
+            urls: {Flavor.production: 'https://flavor.example.test'}),
+        _spec('flavored',
+            urls: {Flavor.production: 'https://flavor.example.test'}),
         _spec('fallback'),
       ]);
 
-      expect(clients.byName('overridden')!.baseUrl, 'https://override.example.test/');
-      expect(clients.byName('flavored')!.baseUrl, 'https://flavor.example.test/');
+      expect(clients.byName('overridden')!.baseUrl,
+          'https://override.example.test/');
+      expect(
+          clients.byName('flavored')!.baseUrl, 'https://flavor.example.test/');
       expect(clients.byName('fallback')!.baseUrl, 'https://auth.example.test/');
     });
 
@@ -98,15 +107,22 @@ void main() {
       register([
         _spec('none'),
         _spec('session', auth: const ApiAuthSpec.session()),
-        _spec('static', auth: const ApiAuthSpec.staticToken(token: 'static-token')),
+        _spec('static',
+            auth: const ApiAuthSpec.staticToken(token: 'static-token')),
       ]);
 
-      expect(clients.byName('none')!.authInterceptor?.auth?.tokens.current ?? '', isEmpty);
-      expect(clients.byName('session')!.authInterceptor!.auth!.tokens.current, 'session-token');
-      expect(clients.byName('static')!.authInterceptor!.auth!.tokens.current, 'static-token');
+      expect(
+          clients.byName('none')!.authInterceptor?.auth?.tokens.current ?? '',
+          isEmpty);
+      expect(clients.byName('session')!.authInterceptor!.auth!.tokens.current,
+          'session-token');
+      expect(clients.byName('static')!.authInterceptor!.auth!.tokens.current,
+          'static-token');
     });
 
-    test('a service registered after addInterceptor also receives the interceptor', () {
+    test(
+        'a service registered after addInterceptor also receives the interceptor',
+        () {
       final interceptor = _CountingInterceptor();
       clients.addInterceptor(interceptor);
 
@@ -118,7 +134,8 @@ void main() {
     test('fails in strict mode when a resolved URL is not https', () {
       expect(
         () => register([
-          _spec('plain', urls: {Flavor.production: 'http://insecure.example.test'}),
+          _spec('plain',
+              urls: {Flavor.production: 'http://insecure.example.test'})
         ], strict: true),
         throwsA(isA<EnvConfigException>()),
       );
@@ -126,8 +143,10 @@ void main() {
   });
 
   group('ApiServiceRegistry', () {
-    test('rejects two specs with the same name before anything is registered', () {
-      expect(() => ApiServiceRegistry([_spec('dup'), _spec('dup')]), throwsStateError);
+    test('rejects two specs with the same name before anything is registered',
+        () {
+      expect(() => ApiServiceRegistry([_spec('dup'), _spec('dup')]),
+          throwsStateError);
       expect(clients.services, isEmpty);
     });
   });

@@ -1,10 +1,8 @@
 import 'dart:async';
-
 import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
 import 'package:core_config/core_config.dart';
 import 'package:core_storage/core_storage.dart';
-
 import '../auth/api_auth.dart';
 import '../auth/auth_scheme.dart';
 import '../auth/token_refresh_config.dart';
@@ -13,7 +11,11 @@ import '../session/session_event_bus.dart';
 
 /// Endpoints that are excluded from the refresh-token / session-expired flow.
 /// A 401 on these paths means wrong credentials — let the Bloc handle it.
-const _authEndpoints = ['authenticate', 'login', 'refresh-token'];
+const _authEndpoints = [
+  'authenticate',
+  'login',
+  'refresh-token',
+];
 
 /// Whether [path] targets an authentication endpoint.
 ///
@@ -40,10 +42,11 @@ bool isAuthEndpointPath(String path, {String? refreshEndpoint}) {
         .replaceAll(RegExp(r'/+$'), '')
         .toLowerCase();
 
-    final cleanRefresh = (Uri.tryParse(refreshEndpoint)?.path ?? refreshEndpoint)
-        .replaceAll(RegExp(r'^/+'), '')
-        .replaceAll(RegExp(r'/+$'), '')
-        .toLowerCase();
+    final cleanRefresh =
+        (Uri.tryParse(refreshEndpoint)?.path ?? refreshEndpoint)
+            .replaceAll(RegExp(r'^/+'), '')
+            .replaceAll(RegExp(r'/+$'), '')
+            .toLowerCase();
 
     if (cleanRefresh.isNotEmpty &&
         (cleanPath == cleanRefresh || cleanPath.endsWith('/$cleanRefresh'))) {
@@ -55,7 +58,11 @@ bool isAuthEndpointPath(String path, {String? refreshEndpoint}) {
 }
 
 /// The result classification of a token refresh attempt.
-enum RefreshResult { success, invalidToken, transientFailure }
+enum RefreshResult {
+  success,
+  invalidToken,
+  transientFailure,
+}
 
 @lazySingleton
 class CoreAuthInterceptor extends Interceptor {
@@ -76,15 +83,13 @@ class CoreAuthInterceptor extends Interceptor {
     @ignoreParam ApiAuth? auth,
     @ignoreParam String? refreshBaseUrl,
     @ignoreParam Dio? refreshDio,
-  }) : auth =
-           auth ??
-           ApiAuth(
-             scheme: const BearerScheme(),
-             tokens: SessionTokenSource(_storage),
-             refresh: TokenRefreshConfig(),
-           ) {
-    _refreshDio =
-        refreshDio ??
+  }) : auth = auth ??
+            ApiAuth(
+              scheme: const BearerScheme(),
+              tokens: SessionTokenSource(_storage),
+              refresh: TokenRefreshConfig(),
+            ) {
+    _refreshDio = refreshDio ??
         Dio(
           BaseOptions(
             baseUrl: refreshBaseUrl ?? AppEnv.api.baseUrl(),
@@ -96,7 +101,10 @@ class CoreAuthInterceptor extends Interceptor {
         );
   }
 
-  CoreAuthInterceptor.none(this._storage, {Dio? refreshDio}) : auth = null {
+  CoreAuthInterceptor.none(
+    this._storage, {
+    Dio? refreshDio,
+  }) : auth = null {
     _refreshDio = refreshDio ?? Dio();
   }
 
@@ -134,8 +142,12 @@ class CoreAuthInterceptor extends Interceptor {
     }
 
     final path = err.requestOptions.path;
-    final refreshEndpoint = currentAuth.refresh?.endpoint ?? AppEnv.api.refreshTokenEndpoint;
-    final isAuthEndpoint = isAuthEndpointPath(path, refreshEndpoint: refreshEndpoint);
+    final refreshEndpoint =
+        currentAuth.refresh?.endpoint ?? AppEnv.api.refreshTokenEndpoint;
+    final isAuthEndpoint = isAuthEndpointPath(
+      path,
+      refreshEndpoint: refreshEndpoint,
+    );
 
     if (isAuthEndpoint) {
       // Wrong credentials on login — let the Bloc handle the error normally.

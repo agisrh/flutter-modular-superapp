@@ -29,19 +29,30 @@ void main() {
 
   group('AuthRepositoryImpl.login', () {
     test('stores both tokens and returns the user on success', () async {
-      stubLogin(() async => const UserModel(accessToken: 'a', refreshToken: 'r'));
+      stubLogin(
+        () async => const UserModel(accessToken: 'a', refreshToken: 'r'),
+      );
 
-      final result = await repository.login(identifier: 'demo', password: 'secret');
+      final result = await repository.login(
+        identifier: 'demo',
+        password: 'secret',
+      );
 
       expect(result.isRight(), isTrue);
       verify(() => storage.accessToken = 'a').called(1);
       verify(() => storage.refreshToken = 'r').called(1);
     });
 
-    test('returns AuthFailure with EMPTY_ACCESS_TOKEN and stores nothing', () async {
-      stubLogin(() async => const UserModel(accessToken: '', refreshToken: 'r'));
+    test('returns AuthFailure with EMPTY_ACCESS_TOKEN and stores nothing',
+        () async {
+      stubLogin(
+        () async => const UserModel(accessToken: '', refreshToken: 'r'),
+      );
 
-      final result = await repository.login(identifier: 'demo', password: 'secret');
+      final result = await repository.login(
+        identifier: 'demo',
+        password: 'secret',
+      );
 
       final failure = result.swap().getOrElse(() => const UnknownFailure(''));
       expect(failure, isA<AuthFailure>());
@@ -53,7 +64,10 @@ void main() {
     test('maps datasource exceptions to a Left failure', () async {
       stubLogin(() async => throw Exception('boom'));
 
-      final result = await repository.login(identifier: 'demo', password: 'secret');
+      final result = await repository.login(
+        identifier: 'demo',
+        password: 'secret',
+      );
 
       final failure = result.swap().getOrElse(() => const UnknownFailure(''));
       expect(failure, isA<UnknownFailure>());

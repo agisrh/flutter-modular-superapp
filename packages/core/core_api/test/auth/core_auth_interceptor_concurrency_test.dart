@@ -80,7 +80,10 @@ void main() {
             jsonEncode({
               'success': true,
               'code': 'OK',
-              'data': {'accessToken': 'shared-new-token', 'refreshToken': 'shared-new-refresh'},
+              'data': {
+                'accessToken': 'shared-new-token',
+                'refreshToken': 'shared-new-refresh',
+              },
             }),
             200,
             headers: {

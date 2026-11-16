@@ -11,12 +11,12 @@ extension AuthLocalizationsX on BuildContext {
 /// Label and hint of the login identifier field.
 extension LoginIdentifierL10n on AuthLocalizations {
   String identifierLabel(LoginIdentifier type) => switch (type) {
-    LoginIdentifier.username => loginUsernameLabel,
-    LoginIdentifier.email => loginEmailLabel,
-  };
+        LoginIdentifier.username => loginUsernameLabel,
+        LoginIdentifier.email => loginEmailLabel,
+      };
 
   String identifierHint(LoginIdentifier type) => switch (type) {
-    LoginIdentifier.username => loginUsernameHint,
-    LoginIdentifier.email => loginEmailHint,
-  };
+        LoginIdentifier.username => loginUsernameHint,
+        LoginIdentifier.email => loginEmailHint,
+      };
 }

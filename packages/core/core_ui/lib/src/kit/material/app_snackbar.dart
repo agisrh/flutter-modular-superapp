@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import '../../colors/app_colors.dart';
 import '../app_snackbar_variant.dart';
 
@@ -32,7 +31,10 @@ abstract final class AppSnackbar {
 
     messenger.showSnackBar(
       SnackBar(
-        content: Text(message, style: const TextStyle(color: Colors.white)),
+        content: Text(
+          message,
+          style: const TextStyle(color: Colors.white),
+        ),
         backgroundColor: backgroundColor,
         duration: duration ?? const Duration(seconds: 4),
         behavior: SnackBarBehavior.floating,

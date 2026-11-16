@@ -14,8 +14,11 @@ class _Storage implements AppStorage {
 /// only fails when the app starts.
 void main() {
   for (final environment in ['development', 'staging', 'production']) {
-    test('the $environment environment builds the auth interceptor and the primary client', () {
-      final getIt = GetIt.asNewInstance()..registerSingleton<AppStorage>(_Storage());
+    test(
+        'the $environment environment builds the auth interceptor and the primary client',
+        () {
+      final getIt = GetIt.asNewInstance()
+        ..registerSingleton<AppStorage>(_Storage());
       initCoreApiModule(getIt, environment: environment);
 
       expect(getIt<CoreAuthInterceptor>(), isA<CoreAuthInterceptor>());

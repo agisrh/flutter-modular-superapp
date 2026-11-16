@@ -18,15 +18,16 @@ class AuthModule extends FeatureModule {
 
   @override
   Iterable<LocalizationsDelegate<dynamic>> get localizationsDelegates => [
-    AuthLocalizations.delegate,
-  ];
+        AuthLocalizations.delegate,
+      ];
 
   @override
   String? redirect(BuildContext context, GoRouterState state) {
     final storage = _getIt<AppStorage>();
     final bool loggedIn = storage.accessToken.isNotEmpty;
     final bool onLoginPage = state.matchedLocation == AuthRoutes.login;
-    final bool onForgotPasswordPage = state.matchedLocation == AuthRoutes.forgotPassword;
+    final bool onForgotPasswordPage =
+        state.matchedLocation == AuthRoutes.forgotPassword;
     if (!loggedIn) {
       if (!onLoginPage && !onForgotPasswordPage) {
         return AuthRoutes.login;

@@ -7,8 +7,8 @@ class DemoSessionState {
     this.activeAccount = AuthFormSeed.identifier,
     List<DemoModulePermission>? modulePermissions,
   }) : modulePermissions = modulePermissions != null
-           ? List.from(modulePermissions)
-           : <DemoModulePermission>[];
+            ? List.from(modulePermissions)
+            : <DemoModulePermission>[];
 
   String activeAccount;
   List<DemoModulePermission> modulePermissions;

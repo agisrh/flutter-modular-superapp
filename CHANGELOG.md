@@ -15,8 +15,8 @@ All notable changes to this project are documented here. The format follows
   (`Unresolved reference: util`). It imports `java.util.Properties` now.
 - `melos run setup` (and so the wizard's first setup) only resolved the dependencies of `tool/feature_cli`. `tool/size_check` and
   `tool/setup` are resolved too, so their tests no longer show errors in the editor.
-- `melos run format`, part of `melos run check`, failed on the template itself. The sources are formatted now at 100 columns (set
-  in `analysis_options.yaml`, so every package and the editor agree), and the export formats them every time.
+- `melos run format`, part of `melos run check`, failed on the template itself. The sources are formatted now, in the style of
+  the Dart version the packages declare (`>=3.6`), and the export formats them every time.
 - The template no longer ships `ios/Podfile.lock`. It pinned Firebase pods older than the plugins need, so the first iOS build
   failed with `CocoaPods's specs repository is too out-of-date`. The lock file is created by the first `pod install`.
 

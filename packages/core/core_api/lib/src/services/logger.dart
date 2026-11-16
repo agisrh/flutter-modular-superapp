@@ -1,5 +1,4 @@
 import 'package:injectable/injectable.dart';
-
 import 'crash_reporter.dart';
 
 abstract class AppLogger {

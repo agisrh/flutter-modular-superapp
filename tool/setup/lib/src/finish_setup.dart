@@ -9,7 +9,11 @@ import 'steps/step.dart';
 /// generation and doctor). It only writes inside this project and installs nothing global, so it is offered with a
 /// default of yes; the end of the input is still never a yes.
 class FinishSetup {
-  const FinishSetup({required this.commands, required this.prompter, this.runSetup, this.isMacOS});
+  const FinishSetup(
+      {required this.commands,
+      required this.prompter,
+      this.runSetup,
+      this.isMacOS});
 
   final CommandRunner commands;
   final Prompter prompter;
@@ -47,18 +51,19 @@ class FinishSetup {
             'FVM is not installed, so the setup was skipped. Run: dart pub global activate fvm, then cd apps/main_app && fvm install, then dart run melos run setup.');
         return;
       }
-      final code =
-          await commands.run('fvm', ['install'], workingDirectory: '${repo.root}/apps/main_app');
+      final code = await commands.run('fvm', ['install'],
+          workingDirectory: '${repo.root}/apps/main_app');
       if (code != 0) {
         report.warnings.add(
             'fvm install failed (exit code $code). Run it again in apps/main_app, then dart run melos run setup.');
         return;
       }
     }
-    final code =
-        await commands.run('dart', ['run', 'melos', 'run', 'setup'], workingDirectory: repo.root);
+    final code = await commands.run('dart', ['run', 'melos', 'run', 'setup'],
+        workingDirectory: repo.root);
     if (code == 0) {
-      report.changes.add('Setup: dependencies installed, code generated and doctor checked.');
+      report.changes.add(
+          'Setup: dependencies installed, code generated and doctor checked.');
       await _updatePods(repo, report);
     } else {
       report.warnings.add(
@@ -66,7 +71,8 @@ class FinishSetup {
     }
   }
 
-  bool _macOS(Repo repo) => (isMacOS ?? Platform.isMacOS) && repo.exists(iosPath);
+  bool _macOS(Repo repo) =>
+      (isMacOS ?? Platform.isMacOS) && repo.exists(iosPath);
 
   /// CocoaPods needs a recent spec index to resolve the iOS dependencies; without it the first iOS build stops with
   /// "specs repository is too out-of-date". Refreshing it is local to this computer and can take a few minutes.
@@ -78,11 +84,12 @@ class FinishSetup {
                 'Update the CocoaPods spec index now? The first iOS build needs a recent one; it can take a few minutes.',
                 defaultYes: true));
     if (!go) {
-      report.nextSteps
-          .add('pod repo update   (the first iOS build needs a recent CocoaPods spec index)');
+      report.nextSteps.add(
+          'pod repo update   (the first iOS build needs a recent CocoaPods spec index)');
       return;
     }
-    final code = await commands.run('pod', ['repo', 'update'], workingDirectory: repo.root);
+    final code = await commands.run('pod', ['repo', 'update'],
+        workingDirectory: repo.root);
     if (code == 0) {
       report.changes.add('CocoaPods: spec index updated.');
     } else {

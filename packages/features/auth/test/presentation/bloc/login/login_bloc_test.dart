@@ -27,7 +27,10 @@ void main() {
   group('LoginBloc Unit Tests', () {
     test('seeds initial credentials from AuthConfig when provided', () {
       final config = AuthConfig()
-        ..demoCredentials = const AuthDemoCredentials(identifier: 'demo', password: 'secret');
+        ..demoCredentials = const AuthDemoCredentials(
+          identifier: 'demo',
+          password: 'secret',
+        );
       final seededBloc = LoginBloc(mockLoginUseCase, config);
       expect(seededBloc.state.identifier, 'demo');
       expect(seededBloc.state.password, 'secret');
@@ -44,14 +47,20 @@ void main() {
       'emits updated state when LoginIdentifierChanged is added',
       build: () => loginBloc,
       act: (bloc) => bloc.add(const LoginIdentifierChanged('testuser')),
-      expect: () => [const LoginState(identifier: 'testuser', submissionStatus: InitialStatus())],
+      expect: () => [
+        const LoginState(
+            identifier: 'testuser', submissionStatus: InitialStatus()),
+      ],
     );
 
     blocTest<LoginBloc, LoginState>(
       'emits updated state when LoginPasswordChanged is added',
       build: () => loginBloc,
       act: (bloc) => bloc.add(const LoginPasswordChanged('password123')),
-      expect: () => [const LoginState(password: 'password123', submissionStatus: InitialStatus())],
+      expect: () => [
+        const LoginState(
+            password: 'password123', submissionStatus: InitialStatus()),
+      ],
     );
 
     blocTest<LoginBloc, LoginState>(
@@ -73,7 +82,8 @@ void main() {
     blocTest<LoginBloc, LoginState>(
       'emits Submitting then Success when LoginSubmitted succeeds',
       build: () {
-        when(() => mockLoginUseCase(credentials)).thenAnswer((_) async => const Right(user));
+        when(() => mockLoginUseCase(credentials))
+            .thenAnswer((_) async => const Right(user));
         return loginBloc;
       },
       seed: () => const LoginState(identifier: 'demo', password: 'secret'),
@@ -97,8 +107,12 @@ void main() {
       'emits Submitting then LoginSubmissionFailure carrying the error code',
       build: () {
         when(() => mockLoginUseCase(credentials)).thenAnswer(
-          (_) async =>
-              const Left(AuthFailure('no token', errorCode: AuthErrorCodes.emptyAccessToken)),
+          (_) async => const Left(
+            AuthFailure(
+              'no token',
+              errorCode: AuthErrorCodes.emptyAccessToken,
+            ),
+          ),
         );
         return loginBloc;
       },
@@ -132,7 +146,9 @@ void main() {
     blocTest<LoginBloc, LoginState>(
       'resets the submission status when LoginStatusReset is added',
       build: () => loginBloc,
-      seed: () => const LoginState(submissionStatus: SubmissionFailure('nope')),
+      seed: () => const LoginState(
+        submissionStatus: SubmissionFailure('nope'),
+      ),
       act: (bloc) => bloc.add(const LoginStatusReset()),
       expect: () => [const LoginState()],
     );

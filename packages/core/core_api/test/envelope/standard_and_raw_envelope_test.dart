@@ -30,7 +30,11 @@ void main() {
         'code': 'VALIDATION_ERROR',
         'message': 'Form invalid.',
         'errors': [
-          {'field': 'email', 'code': 'INVALID_EMAIL', 'message': 'Email format wrong.'},
+          {
+            'field': 'email',
+            'code': 'INVALID_EMAIL',
+            'message': 'Email format wrong.',
+          },
         ],
       };
 
@@ -152,7 +156,11 @@ void main() {
         'code': 'UNAUTHORIZED',
         'message': 'Token expired.',
         'errors': [
-          {'field': 'token', 'code': 'EXPIRED', 'message': 'The token has expired.'},
+          {
+            'field': 'token',
+            'code': 'EXPIRED',
+            'message': 'The token has expired.',
+          },
         ],
       };
 
@@ -168,10 +176,16 @@ void main() {
     test('extracts errorCode ignoring numeric HTTP status in status key', () {
       // Numeric status must not be treated as errorCode
       expect(envelope.errorCode({'status': 500}), isNull);
-      expect(envelope.errorCode({'status': 404, 'message': 'Not found'}), isNull);
+      expect(
+        envelope.errorCode({'status': 404, 'message': 'Not found'}),
+        isNull,
+      );
 
       // String status should be extracted
-      expect(envelope.errorCode({'status': 'MODULE_UNAVAILABLE'}), 'MODULE_UNAVAILABLE');
+      expect(
+        envelope.errorCode({'status': 'MODULE_UNAVAILABLE'}),
+        'MODULE_UNAVAILABLE',
+      );
 
       // code or errorCode key accepts num or string
       expect(envelope.errorCode({'code': 'FAIL'}), 'FAIL');
@@ -201,7 +215,13 @@ void main() {
     test('extracts pagination when present', () {
       const bodyWithPagination = {
         'items': <dynamic>[],
-        'pagination': {'page': 1, 'size': 25, 'totalItems': 100, 'totalPages': 4, 'hasNext': true},
+        'pagination': {
+          'page': 1,
+          'size': 25,
+          'totalItems': 100,
+          'totalPages': 4,
+          'hasNext': true,
+        },
       };
 
       final pagination = envelope.pagination(bodyWithPagination);

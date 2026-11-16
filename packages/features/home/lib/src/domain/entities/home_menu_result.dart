@@ -4,7 +4,8 @@ import 'package:home/src/domain/entities/resolved_feature_menu_entity.dart';
 /// Aggregates the resolved home menu cards and whether backend permission API
 /// checks could not be completed.
 class HomeMenuResult extends Equatable {
-  const HomeMenuResult({required this.menus, this.permissionsUnavailable = false});
+  const HomeMenuResult(
+      {required this.menus, this.permissionsUnavailable = false});
 
   /// The list of resolved, ordered feature menu entries visible to the user.
   final List<ResolvedFeatureMenuEntity> menus;

@@ -5,7 +5,8 @@ import 'package:test/test.dart';
 
 import 'support.dart';
 
-SetupAnswers _answers(LicenseKind license, {String holder = 'Acme Corp'}) => SetupAnswers(
+SetupAnswers _answers(LicenseKind license, {String holder = 'Acme Corp'}) =>
+    SetupAnswers(
       appName: 'Acme Ops',
       packageName: 'acme_ops',
       orgId: 'com.acme',
@@ -33,18 +34,22 @@ void main() {
   });
   tearDown(() => dir.deleteSync(recursive: true));
 
-  void apply(SetupAnswers a) => const LicenseStep(year: 2030).apply(repo, a, SetupReport());
+  void apply(SetupAnswers a) =>
+      const LicenseStep(year: 2030).apply(repo, a, SetupReport());
 
   test('proprietary replaces the license and resets the changelog', () {
     apply(_answers(LicenseKind.proprietary));
 
     final license = repo.read('LICENSE');
-    expect(license, contains('Copyright (c) 2030 Acme Corp. All rights reserved.'));
+    expect(license,
+        contains('Copyright (c) 2030 Acme Corp. All rights reserved.'));
     expect(license, isNot(contains('MIT')));
     expect(repo.read('CHANGELOG.md'), contains('## [Unreleased]'));
     expect(repo.read('CHANGELOG.md'), isNot(contains('0.1.0')));
-    expect(repo.read('README.md'),
-        contains('Copyright (c) 2030 Acme Corp. All rights reserved; see [LICENSE](LICENSE).'));
+    expect(
+        repo.read('README.md'),
+        contains(
+            'Copyright (c) 2030 Acme Corp. All rights reserved; see [LICENSE](LICENSE).'));
     expect(repo.read('README.md'), isNot(contains('Released under the [MIT')));
   });
 
@@ -54,7 +59,8 @@ void main() {
     expect(repo.read('LICENSE'), contains('MIT License'));
     expect(repo.read('LICENSE'), contains('Copyright (c) 2030 Jane Doe'));
     expect(repo.read('LICENSE'), isNot(contains('Agis')));
-    expect(repo.read('README.md'), contains('Released under the [MIT License](LICENSE).'));
+    expect(repo.read('README.md'),
+        contains('Released under the [MIT License](LICENSE).'));
   });
 
   test('none removes the license file and the README claim', () {
@@ -62,7 +68,8 @@ void main() {
 
     expect(repo.exists('LICENSE'), isFalse);
     expect(repo.read('README.md'), isNot(contains('MIT License')));
-    expect(repo.read('README.md'), contains('See [CHANGELOG.md](CHANGELOG.md) for release notes.'));
+    expect(repo.read('README.md'),
+        contains('See [CHANGELOG.md](CHANGELOG.md) for release notes.'));
   });
 
   test('keep leaves every file as it is', () {
@@ -80,6 +87,7 @@ void main() {
   test('a README without the section is left alone', () {
     repo.write('README.md', '# My app\n\nNothing about licenses here.\n');
     apply(_answers(LicenseKind.proprietary));
-    expect(repo.read('README.md'), '# My app\n\nNothing about licenses here.\n');
+    expect(
+        repo.read('README.md'), '# My app\n\nNothing about licenses here.\n');
   });
 }

@@ -16,7 +16,8 @@ void main() {
     });
 
     test('handles absolute URLs', () {
-      expect(isAuthEndpointPath('https://auth.example.test/api/v1/auth/login'), isTrue);
+      expect(isAuthEndpointPath('https://auth.example.test/api/v1/auth/login'),
+          isTrue);
     });
 
     test('does not match paths that merely contain an auth word', () {
@@ -29,17 +30,17 @@ void main() {
 
     test('treats the configured refresh endpoint as an auth endpoint', () {
       expect(
-        isAuthEndpointPath('api/v1/auth/refresh', refreshEndpoint: 'api/v1/auth/refresh'),
-        isTrue,
-      );
+          isAuthEndpointPath('api/v1/auth/refresh',
+              refreshEndpoint: 'api/v1/auth/refresh'),
+          isTrue);
       expect(
-        isAuthEndpointPath('/api/v1/auth/refresh?x=1', refreshEndpoint: 'api/v1/auth/refresh'),
-        isTrue,
-      );
+          isAuthEndpointPath('/api/v1/auth/refresh?x=1',
+              refreshEndpoint: 'api/v1/auth/refresh'),
+          isTrue);
       expect(
-        isAuthEndpointPath('api/v1/reports/refresh', refreshEndpoint: 'api/v1/auth/refresh'),
-        isFalse,
-      );
+          isAuthEndpointPath('api/v1/reports/refresh',
+              refreshEndpoint: 'api/v1/auth/refresh'),
+          isFalse);
       expect(isAuthEndpointPath('api/v1/auth/refresh'), isFalse);
     });
 

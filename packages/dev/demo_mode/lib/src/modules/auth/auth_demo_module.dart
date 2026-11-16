@@ -26,7 +26,9 @@ class AuthDemoModule extends DemoModule {
   void seed(GetIt getIt) {
     final config = getIt<AuthConfig>();
     config.demoCredentials = AuthDemoCredentials(
-      identifier: AuthFormSeed.primaryIdentifier(email: config.identifier == LoginIdentifier.email),
+      identifier: AuthFormSeed.primaryIdentifier(
+        email: config.identifier == LoginIdentifier.email,
+      ),
       password: DemoData.password,
     );
   }

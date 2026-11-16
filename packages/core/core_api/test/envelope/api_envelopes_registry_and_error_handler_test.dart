@@ -66,7 +66,10 @@ void main() {
         ServerResponseException(
           statusCode: 500,
           message: 'Server error',
-          data: const {'code': 'DATABASE_DOWN', 'message': 'Cannot connect to database.'},
+          data: const {
+            'code': 'DATABASE_DOWN',
+            'message': 'Cannot connect to database.',
+          },
         ),
       );
 
